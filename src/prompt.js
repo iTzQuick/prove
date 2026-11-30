@@ -214,7 +214,7 @@ function shotProps(state, shot) {
     return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
   }));
 }
-const GROUND_KINDS = ['plane', 'arena_meadow', 'arena_flowers', 'arena_shield', 'persia_ground', 'persia_desert', 'persia_sky', 'persia_clouds'];
+const GROUND_KINDS = ['plane', 'arena_meadow', 'arena_flowers', 'arena_shield', 'persia_ground', 'persia_desert', 'persia_sky', 'persia_clouds', 'torino_ground', 'torino_terrain', 'torino_sky'];
 function setPieces(state, shot) {
   const only = shot && Array.isArray(shot.onlyPieces) ? shot.onlyPieces : null; // pieces really visible in this shot
   return state.objects.filter(o => o.role === 'set' && !o.hidden && !GROUND_KINDS.includes(o.kind) && (!only || only.includes(o.kind)));
@@ -389,7 +389,7 @@ export function getBeats(state, shot) {
 }
 
 // Scenes without people: what moves on its own.
-function isOutdoor(state) { return state.objects.some(o => !o.hidden && /^(arena|persia)_|^tree$/.test(o.kind)); }
+function isOutdoor(state) { return state.objects.some(o => !o.hidden && /^(arena|persia|torino)_|^tree$/.test(o.kind)); }
 const isPersia = (state) => state.objects.some(o => !o.hidden && /^persia_/.test(o.kind) && o.role === 'set');
 const PERSIA_AMBIENT = {
   persia_garden: 'A soft breeze sways the cypress tips and ripples the long pool; the fountain splashes and the lantern flames flicker; the garden stays empty.',

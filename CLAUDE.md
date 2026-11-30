@@ -10,6 +10,10 @@ e routing dei modelli usa la skill `higgsfield-director`.
 - `tools/handoff.cjs` — esporta per ogni shot blockout PNG, video di blocking e `request.json` in `handoff/<SHOT>/`.
 - `src/persia-map.js` + `src/persia.js` — mappa Persia low-poly; `tools/make-persia.mjs` scrive `projects/persia.blocking.json`.
   Ogni shot può avere `loc` (`tag`, `desc`, `time`) e `onlyPieces`: `shotLoc()` in `prompt.js` sceglie la location dello shot.
+- `tools/torino/streets.py` (vie, piazze, Po in coordinate del reticolo) → `tools/torino/export.py` → `src/torino-data.js`
+  (generato, non modificare a mano); `src/torino-map.js` (monumenti, ponti, centri dei pezzi) + `src/torino.js` (geometria);
+  `tools/make-torino.mjs` scrive `projects/torino.blocking.json`. La mappa è allineata al reticolo: -Z = via Roma verso
+  Porta Palazzo (26,5° dal nord vero). Con pezzi `torino_*` la camera usa near 0,4 m (`sceneNear` in objects.js).
 - `higgsfield/elements.json` — copia locale della libreria "My elements" (git-ignored: contiene progetti dell'utente).
 
 ## Connettore Higgsfield: procedura

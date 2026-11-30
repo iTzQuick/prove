@@ -5,6 +5,8 @@ import { buildArenaPiece, isArenaKind } from './arena.js';
 import { KIT_CENTER } from './arena-map.js';
 import { buildPersiaPiece, isPersiaKind } from './persia.js';
 import { PERSIA_CENTER } from './persia-map.js';
+import { buildTorinoPiece, isTorinoKind } from './torino.js';
+import { TORINO_CENTER } from './torino-map.js';
 
 // Named colours: the prompt maps a mannequin colour to its Element tag, so names must be unambiguous.
 export const CHAR_COLORS = [
@@ -72,16 +74,49 @@ export const CATALOG = {
   persia_bazaar: { label: 'Bazar coperto', role: 'set', color: '#f2a01f', en: 'covered bazaar alley', persia: true },
   persia_rooftop: { label: 'Terrazza sul bazar', role: 'set', color: '#c0623a', en: 'rooftop terrace above the bazaar', persia: true },
   persia_mosque: { label: 'Moschea turchese e minareti', role: 'set', color: '#24aeb0', en: 'mosque with a turquoise dome, two minarets and a gold-domed shrine', persia: true },
+  // Torino kit (the centre at real scale; each piece knows where it belongs: `at`).
+  torino_sky: { label: 'Cielo di Torino', role: 'set', color: '#3f78c4', en: 'clear sky', lock: true, torino: true, far: true },
+  torino_alps: { label: 'Alpi innevate', role: 'set', color: '#9fb0c6', en: 'snow-capped Alps on the horizon', lock: true, torino: true, far: true },
+  torino_terrain: { label: 'Pianura e collina', role: 'set', color: '#7f9a55', en: 'Po plain and the wooded Turin hill', lock: true, torino: true, far: true },
+  torino_suburbs: { label: 'Resto della città', role: 'set', color: '#d9c7a6', en: 'outer districts of Turin', lock: true, torino: true, far: true },
+  torino_skyline: { label: 'Grattacieli e Lingotto', role: 'set', color: '#9cb4c4', en: 'Intesa Sanpaolo and Piemonte towers, Lingotto', lock: true, torino: true, far: true },
+  torino_superga: { label: 'Basilica di Superga', role: 'set', color: '#e9dfc9', en: 'Basilica of Superga on the hilltop', lock: true, torino: true, far: true },
+  torino_ground: { label: 'Strade, piazze, giardini', role: 'set', color: '#bdb5a8', en: 'streets, squares and gardens', lock: true, torino: true },
+  torino_houses: { label: 'Isolati del centro', role: 'set', color: '#e8c77e', en: 'arcaded baroque and 19th-century apartment blocks', lock: true, torino: true },
+  torino_trees: { label: 'Alberate (censimento reale)', role: 'set', color: '#4c7a35', en: 'tree-lined avenues', lock: true, torino: true },
+  torino_lamps: { label: 'Lampioni', role: 'set', color: '#3a4a3f', en: 'street lamps', lock: true, torino: true },
+  torino_cars: { label: 'Auto parcheggiate', role: 'set', color: '#8c9196', en: 'parked cars along the kerbs', lock: true, torino: true },
+  torino_po: { label: 'Po, Murazzi e ponti', role: 'set', color: '#4d7a80', en: 'river Po with the Murazzi embankments and stone bridges', torino: true },
+  torino_mole: { label: 'Mole Antonelliana', role: 'set', color: '#ddd6c8', en: 'Mole Antonelliana', torino: true },
+  torino_madama: { label: 'Palazzo Madama', role: 'set', color: '#efeae0', en: 'Palazzo Madama', torino: true },
+  torino_reale: { label: 'Palazzo Reale e piazzetta', role: 'set', color: '#d4bf9f', en: 'Royal Palace with its gate and San Lorenzo', torino: true },
+  torino_duomo: { label: 'Duomo, campanile e Sindone', role: 'set', color: '#f1ede5', en: 'Cathedral, bell tower and the Holy Shroud chapel', torino: true },
+  torino_carignano: { label: 'Palazzo Carignano', role: 'set', color: '#a6593c', en: 'Palazzo Carignano', torino: true },
+  torino_regio: { label: 'Teatro Regio', role: 'set', color: '#9b6f58', en: 'Teatro Regio', torino: true },
+  torino_littoria: { label: 'Torre Littoria', role: 'set', color: '#d9d0bb', en: 'Torre Littoria', torino: true },
+  torino_sancarlo: { label: 'Piazza San Carlo (chiese e Caval \'d Brons)', role: 'set', color: '#e7e1d4', en: 'twin churches and the bronze horse of Piazza San Carlo', torino: true },
+  torino_portanuova: { label: 'Stazione Porta Nuova', role: 'set', color: '#d2c0a4', en: 'Porta Nuova station', torino: true },
+  torino_granmadre: { label: 'Gran Madre di Dio', role: 'set', color: '#ece7dc', en: 'Gran Madre di Dio church', torino: true },
+  torino_cappuccini: { label: 'Monte dei Cappuccini', role: 'set', color: '#e5d8bf', en: 'Monte dei Cappuccini church on its wooded knoll', torino: true },
+  torino_consolata: { label: 'Santuario della Consolata', role: 'set', color: '#dcc9a8', en: 'Consolata sanctuary', torino: true },
+  torino_palatina: { label: 'Porta Palatina', role: 'set', color: '#a3583c', en: 'Roman Palatine Gate', torino: true },
+  torino_portapalazzo: { label: 'Mercato di Porta Palazzo', role: 'set', color: '#2f6f4a', en: 'Porta Palazzo open-air market', torino: true },
+  torino_monuments: { label: 'Monumenti e fontane', role: 'set', color: '#4e4234', en: 'monuments and fountains', torino: true },
   persia_carpet: { label: 'Tappeto volante', role: 'prop', color: '#2b3a8f', en: 'flying carpet', tag: '@prop_flying_carpet_lp_v1', cm: 200 },
   persia_lamp: { label: 'Lampada magica', role: 'prop', color: '#c99a3e', en: 'brass oil lamp', tag: '@prop_magic_lamp_lp_v1', cm: 30 },
 };
 for (const [k, v] of Object.entries(CATALOG)) {
   if (v.arena) v.at = [KIT_CENTER[k][0], 0, KIT_CENTER[k][1]];
   if (v.persia) v.at = [PERSIA_CENTER[k][0], 0, PERSIA_CENTER[k][1]];
+  if (v.torino) v.at = [TORINO_CENTER[k][0], 0, TORINO_CENTER[k][1]];
 }
 // Far clip needed by the scene: the Persia sky and horizon sit kilometres away.
 export function sceneFar(state) {
   return state && state.objects.some(o => !o.hidden && CATALOG[o.kind] && CATALOG[o.kind].far) ? 9500 : 500;
+}
+// Near clip: a whole city needs more depth precision far away than a room does up close.
+export function sceneNear(state) {
+  return state && state.objects.some(o => !o.hidden && /^torino_/.test(o.kind)) ? 0.4 : 0.05;
 }
 
 function std(color, extra = {}) {
@@ -101,6 +136,7 @@ export function buildObject(kind, color) {
   if (kind === 'mannequin') return buildMannequin(color);
   if (isArenaKind(kind)) return buildArenaPiece(kind, color);
   if (isPersiaKind(kind)) return buildPersiaPiece(kind, color);
+  if (isTorinoKind(kind)) return buildTorinoPiece(kind, color);
   const g = new THREE.Group();
   const mat = std(color);
   g.userData.materials = [mat];

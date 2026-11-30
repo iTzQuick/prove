@@ -1,0 +1,864 @@
+{
+  "version": 1,
+  "meta": {
+    "project": "Torino",
+    "scene": "SC01",
+    "look": "realistic",
+    "styleLock": "Look: real Turin, Italy: baroque and 19th-century arcaded apartment blocks in ochre, cream and pale yellow plaster with green wooden shutters and terracotta tile roofs; grey stone squares; tree-lined avenues; the Mole Antonelliana spire above the roofs; the Alps on the horizon; natural daylight.",
+    "locationTag": "",
+    "locationDesc": "the historic centre of Turin at real scale: Piazza Castello with Palazzo Madama and the Royal Palace, Via Roma and Piazza San Carlo, Via Po to Piazza Vittorio Veneto and the river Po with the Murazzi, the Gran Madre and Monte dei Cappuccini across the river, the Mole Antonelliana, the Quadrilatero Romano and Porta Palazzo; the Turin hill and the Alps around",
+    "timeOfDay": "afternoon"
+  },
+  "objects": [
+    {
+      "id": "t0001",
+      "kind": "torino_sky",
+      "name": "Cielo di Torino",
+      "tag": "",
+      "role": "set",
+      "color": "#3f78c4",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0002",
+      "kind": "torino_alps",
+      "name": "Alpi innevate",
+      "tag": "",
+      "role": "set",
+      "color": "#9fb0c6",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0003",
+      "kind": "torino_terrain",
+      "name": "Pianura e collina",
+      "tag": "",
+      "role": "set",
+      "color": "#7f9a55",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0004",
+      "kind": "torino_suburbs",
+      "name": "Resto della città",
+      "tag": "",
+      "role": "set",
+      "color": "#d9c7a6",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0005",
+      "kind": "torino_skyline",
+      "name": "Grattacieli e Lingotto",
+      "tag": "",
+      "role": "set",
+      "color": "#9cb4c4",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -1400,
+          0,
+          886
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0006",
+      "kind": "torino_superga",
+      "name": "Basilica di Superga",
+      "tag": "",
+      "role": "set",
+      "color": "#e9dfc9",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          5170,
+          0,
+          -3840
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0007",
+      "kind": "torino_ground",
+      "name": "Strade, piazze, giardini",
+      "tag": "",
+      "role": "set",
+      "color": "#bdb5a8",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0008",
+      "kind": "torino_houses",
+      "name": "Isolati del centro",
+      "tag": "",
+      "role": "set",
+      "color": "#e8c77e",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t0009",
+      "kind": "torino_trees",
+      "name": "Alberate (censimento reale)",
+      "tag": "",
+      "role": "set",
+      "color": "#4c7a35",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000a",
+      "kind": "torino_lamps",
+      "name": "Lampioni",
+      "tag": "",
+      "role": "set",
+      "color": "#3a4a3f",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000b",
+      "kind": "torino_cars",
+      "name": "Auto parcheggiate",
+      "tag": "",
+      "role": "set",
+      "color": "#8c9196",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          0,
+          0,
+          0
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000c",
+      "kind": "torino_po",
+      "name": "Po, Murazzi e ponti",
+      "tag": "",
+      "role": "set",
+      "color": "#4d7a80",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          1090,
+          0,
+          290
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000d",
+      "kind": "torino_mole",
+      "name": "Mole Antonelliana",
+      "tag": "",
+      "role": "set",
+      "color": "#ddd6c8",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          525,
+          0,
+          -105
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000e",
+      "kind": "torino_madama",
+      "name": "Palazzo Madama",
+      "tag": "",
+      "role": "set",
+      "color": "#efeae0",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -95,
+          0,
+          -45
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000f",
+      "kind": "torino_reale",
+      "name": "Palazzo Reale e piazzetta",
+      "tag": "",
+      "role": "set",
+      "color": "#d4bf9f",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -155,
+          0,
+          -245
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000g",
+      "kind": "torino_duomo",
+      "name": "Duomo, campanile e Sindone",
+      "tag": "",
+      "role": "set",
+      "color": "#f1ede5",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -238,
+          0,
+          -240
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000h",
+      "kind": "torino_carignano",
+      "name": "Palazzo Carignano",
+      "tag": "",
+      "role": "set",
+      "color": "#a6593c",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -6,
+          0,
+          156
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000i",
+      "kind": "torino_regio",
+      "name": "Teatro Regio",
+      "tag": "",
+      "role": "set",
+      "color": "#9b6f58",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          100,
+          0,
+          -78
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000j",
+      "kind": "torino_littoria",
+      "name": "Torre Littoria",
+      "tag": "",
+      "role": "set",
+      "color": "#d9d0bb",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -197,
+          0,
+          54
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000k",
+      "kind": "torino_sancarlo",
+      "name": "Piazza San Carlo (chiese e Caval 'd Brons)",
+      "tag": "",
+      "role": "set",
+      "color": "#e7e1d4",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -170,
+          0,
+          410
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000l",
+      "kind": "torino_portanuova",
+      "name": "Stazione Porta Nuova",
+      "tag": "",
+      "role": "set",
+      "color": "#d2c0a4",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -177,
+          0,
+          1100
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000m",
+      "kind": "torino_granmadre",
+      "name": "Gran Madre di Dio",
+      "tag": "",
+      "role": "set",
+      "color": "#ece7dc",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          1268,
+          0,
+          336
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000n",
+      "kind": "torino_cappuccini",
+      "name": "Monte dei Cappuccini",
+      "tag": "",
+      "role": "set",
+      "color": "#e5d8bf",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          1258,
+          0,
+          703
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000o",
+      "kind": "torino_consolata",
+      "name": "Santuario della Consolata",
+      "tag": "",
+      "role": "set",
+      "color": "#dcc9a8",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -647,
+          0,
+          -335
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000p",
+      "kind": "torino_palatina",
+      "name": "Porta Palatina",
+      "tag": "",
+      "role": "set",
+      "color": "#a3583c",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -332,
+          0,
+          -434
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000q",
+      "kind": "torino_portapalazzo",
+      "name": "Mercato di Porta Palazzo",
+      "tag": "",
+      "role": "set",
+      "color": "#2f6f4a",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -550,
+          0,
+          -640
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    },
+    {
+      "id": "t000r",
+      "kind": "torino_monuments",
+      "name": "Monumenti e fontane",
+      "tag": "",
+      "role": "set",
+      "color": "#4e4234",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -95,
+          0,
+          20
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "SC01_SH01",
+      "duration": 8,
+      "aspect": "16:9",
+      "resolution": "1080p",
+      "model": "cs4",
+      "rig": "drone",
+      "easing": "smooth",
+      "panel": {
+        "genre": "Epic",
+        "era": "2020s",
+        "tempo": "Single shot",
+        "body": "35mm Film",
+        "lens": "Clean Sharp",
+        "aperture": "f/4 Moderate",
+        "light": "Custom",
+        "palette": ""
+      },
+      "light": {
+        "az": 160,
+        "el": 32,
+        "intensity": 2.4,
+        "color": "#fff4e2",
+        "fill": 0.55,
+        "soft": 0.4
+      },
+      "camBase": {
+        "p": [
+          1235,
+          70,
+          700
+        ],
+        "target": [
+          465,
+          55,
+          -145
+        ],
+        "focal": 35
+      },
+      "camKeys": [
+        {
+          "t": 0,
+          "p": [
+            1235,
+            70,
+            700
+          ],
+          "target": [
+            465,
+            55,
+            -145
+          ],
+          "focal": 35
+        },
+        {
+          "t": 8,
+          "p": [
+            1215,
+            72,
+            665
+          ],
+          "target": [
+            465,
+            55,
+            -145
+          ],
+          "focal": 35
+        }
+      ],
+      "tracks": {},
+      "beats": [],
+      "purpose": "Classic view of Turin from Monte dei Cappuccini on a clear afternoon: the river Po and the Murazzi below, Piazza Vittorio Veneto and Via Po leading to the city centre, the Mole Antonelliana rising above the roofs, the snow-capped Alps on the horizon",
+      "audio": "Light wind on the hill, distant city hum, church bells far away. No music, no dialogue, no narration.",
+      "locks": "no text, no logos",
+      "loc": {
+        "tag": "",
+        "desc": "",
+        "time": "clear afternoon"
+      },
+      "onlyPieces": [
+        "torino_mole",
+        "torino_po",
+        "torino_houses",
+        "torino_granmadre",
+        "torino_alps"
+      ],
+      "musicVideo": false,
+      "useBlockingVideo": true,
+      "useStartFrame": true,
+      "move": "push"
+    }
+  ],
+  "current": 0
+}

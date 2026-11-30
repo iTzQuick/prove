@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { POSES, JOINTS, JOINT_LABELS, applyPose, readPose, clonePose, setMannequinColor } from './mannequin.js';
-import { CATALOG, CHAR_COLORS, buildObject, setObjectColor, colorName, sceneFar } from './objects.js';
+import { CATALOG, CHAR_COLORS, buildObject, setObjectColor, colorName, sceneFar, sceneNear } from './objects.js';
 import { sampleObject, sampleCam, setKey, removeKeyNear, ASPECTS, applyCamToThree } from './anim.js';
 import {
   MODELS, RIGS, PANEL, LIGHT_PRESETS, refName, autoBeats, getBeats, cameraMove, buildVideoPrompt, buildKeyframePrompt,
@@ -177,7 +177,7 @@ function renameTagEverywhere(oldTag, newTag) {
   }
 }
 function libPill(tag) {
-  if (!tag) return null;
+  if (!tag) return ''; // empty text, not null: some panels append it directly
   if (!app.lib.length) return el('div', { class: 'field-help' }, 'Libreria Elements non caricata: Progetto → Importa libreria Elements.');
   const e = findElement(app.lib, tag);
   return e ? el('div', { class: 'field-help', style: 'color:#7fd18f' }, `✓ Element trovato su Higgsfield (${e.category.replace('auto:', '')})`)
@@ -312,8 +312,10 @@ function applyTime(t) {
   const aspect = ASPECTS[sh.aspect] || 16 / 9;
   const c = sampleCam(sh, t);
   const far = sceneFar(S()); // the Persia sky and horizon are kilometres away
+  const near = sceneNear(S()); // a whole city (Torino) needs depth precision far away
   if (shotCam.far !== far) shotCam.far = far;
-  if (editorCam.far < far) { editorCam.far = far; editorCam.updateProjectionMatrix(); }
+  if (shotCam.near !== near) shotCam.near = near;
+  if (editorCam.far < far || editorCam.near !== near) { editorCam.far = Math.max(editorCam.far, far); editorCam.near = near; editorCam.updateProjectionMatrix(); }
   applyCamToThree(shotCam, c, aspect);
   shotCam.updateProjectionMatrix();
   if (!shotOrbitBusy) { shotOrbit.target.set(...c.target); }
@@ -660,6 +662,7 @@ function buildAddMenu() {
     ['Set', ['plane', 'wall', 'doorway', 'window', 'stairs', 'column', 'table', 'chair', 'sofa', 'bed', 'tree', 'lamp']],
     ['Oggetti', ['car', 'phone', 'bottle', 'case']],
     ['Arena (dalla mappa)', ['arena_meadow', 'arena_flowers', 'arena_ridge', 'arena_forest', 'arena_river', 'arena_pond', 'arena_hub', 'arena_plates', 'arena_shield']],
+    ['Torino (centro reale)', ['torino_mole', 'torino_madama', 'torino_reale', 'torino_duomo', 'torino_carignano', 'torino_regio', 'torino_littoria', 'torino_sancarlo', 'torino_portanuova', 'torino_granmadre', 'torino_cappuccini', 'torino_consolata', 'torino_palatina', 'torino_portapalazzo', 'torino_monuments', 'torino_po', 'torino_houses', 'torino_trees', 'torino_lamps', 'torino_cars', 'torino_ground', 'torino_terrain', 'torino_suburbs', 'torino_skyline', 'torino_superga', 'torino_alps', 'torino_sky']],
     ['Persia (mappa low-poly)', ['persia_palace', 'persia_garden', 'persia_meydan', 'persia_bazaar', 'persia_rooftop', 'persia_mosque', 'persia_houses', 'persia_walls', 'persia_ground', 'persia_desert', 'persia_pyramids', 'persia_mountains', 'persia_clouds', 'persia_sky', 'persia_carpet', 'persia_lamp']],
   ];
   const menu = el('div', { class: 'menu left', id: 'addMenuList' });
@@ -1408,6 +1411,7 @@ function fileAction(act) {
   else if (act === 'lib') $('#libInput').click();
   else if (act === 'arena') loadBundledProject('projects/arena.blocking.json');
   else if (act === 'persia') loadBundledProject('projects/persia.blocking.json', 'Persia caricata: 4 shot, uno per ogni Element location');
+  else if (act === 'torino') loadBundledProject('projects/torino.blocking.json', 'Torino caricata: il centro a scala reale');
   else if (act === 'persiaclip') loadBundledProject('projects/persia-clip.blocking.json', 'Videoclip Persia: 9 shot con Lova e la Principessa');
 }
 $('#fileInput').addEventListener('change', async (e) => {

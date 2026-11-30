@@ -73,6 +73,21 @@ I pezzi sono nel menu *Aggiungi → Persia*. Per rigenerare il progetto: `node t
 
 Per rigenerarlo: `node tools/make-persia-clip.mjs`.
 
+## Torino (centro a scala reale)
+
+*Progetto → Carica Torino (centro reale)* apre il centro storico di Torino in metri veri, circa 3 × 2 km, dalla Crocetta e da Porta Susa fino alla Gran Madre:
+- **4.238 edifici** su 390 isolati a corte, ricavati dalla rete stradale reale. Le facciate hanno finestre e persiane, piano terra con negozi e tetti a falde in coppi; colori e altezze cambiano per quartiere (centro barocco, Quadrilatero, Borgo Nuovo, Vanchiglia, Borgo Dora, Borgo Po);
+- **portici percorribili** su via Roma, via Po, via Cernaia, via Pietro Micca e corso Vittorio a Porta Nuova, oltre che intorno a piazza Castello, San Carlo, Vittorio, Carlo Felice, Statuto, Solferino e Repubblica;
+- piazze, giardini, cortili, marciapiedi, binari del tram, **6.511 alberi** nelle posizioni del censimento comunale (altezza e specie reali), lampioni e auto parcheggiate;
+- **monumenti**: Mole Antonelliana (167,5 m), Palazzo Madama, Palazzo Reale con la cancellata e i Dioscuri, San Lorenzo, Duomo con campanile e Sindone, Palazzo Carignano, Teatro Regio, Torre Littoria, piazza San Carlo con le chiese gemelle e il Caval 'd Brons, Porta Nuova, Gran Madre, Monte dei Cappuccini, Consolata, Porta Palatina, mercato di Porta Palazzo, Mastio della Cittadella, colonna di Vittorio Emanuele II e monumento del Frejus;
+- il **Po** con i Murazzi e i ponti Vittorio Emanuele I, Umberto I e Regina Margherita; la collina con i boschi e Superga; il resto della città in versione semplificata; il Valentino; i grattacieli Intesa Sanpaolo e Regione con il Lingotto; le **Alpi** innevate all'orizzonte.
+
+La mappa segue il reticolo delle strade e non il nord geografico. -Z va verso Porta Palazzo lungo via Roma, cioè a 26,5° rispetto al nord vero; +X va verso il Po lungo via Garibaldi. L'origine è piazza Castello.
+I pezzi sono nel menu *Aggiungi → Torino*. Auto, lampioni e alberi sono pezzi separati: puoi nasconderli con l'occhio nella lista *Scena*.
+
+Dati usati: assi stradali e fermate GTT per la posizione delle vie, sagome degli edifici Overture per allineare gli isolati, censimento delle alberate del Comune di Torino, punti dei monumenti geolocalizzati da OpenStreetMap, misure da Wikipedia (Mole, piazza San Carlo, piazza Vittorio).
+Per rigenerare: `python3 tools/torino/export.py` scrive `src/torino-data.js` partendo da `tools/torino/streets.py`, che contiene vie, piazze e Po. Poi `node tools/make-torino.mjs` scrive il progetto. Serve `pip install shapely`.
+
 ## Cosa fa
 
 | Area | Funzioni |
