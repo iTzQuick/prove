@@ -17,27 +17,23 @@ export function bearing(deg, d) {
 
 // Landmarks, in grid coordinates (u, v): footprint corners and heights in metres.
 export const LM = {
-  madama: { u: -95, v: 45 },                       // Palazzo Madama, centre of Piazza Castello, Juvarra front faces Via Garibaldi (west)
-  reale: { u0: -215, u1: -92, v0: 205, v1: 300 },  // Palazzo Reale behind Piazzetta Reale
-  piazzetta: { u0: -190, u1: -128, v: 160 },       // Palagi's gate with the Dioscuri
-  chiablese: { u0: -215, u1: -190, v0: 160, v1: 238 },
-  sanlorenzo: { u: -217, v: 140, r: 10 },          // Guarini's dome on the north-west corner of Piazza Castello
-  prefettura: { u0: -128, u1: 40, v0: 160, v1: 190 },
-  duomo: { u0: -255, u1: -221, v0: 195, v1: 285, bell: [-264, 199], sindone: [-238, 294] },
-  carignano: { u0: -50, u1: 38, v0: -204, v1: -108 },
-  regio: { u0: 52, u1: 148, v0: 20, v1: 136 },
-  mole: { u: 525, v: 105, side: 50, h: 167.5 },
-  littoria: { u: -197, v: -54, side: 15, h: 87 },
-  sancarlo: { u: -170, v0: -498, v1: -320, w: 76, cristina: -197, carlo: -143 },
-  portanuova: { u0: -262, u1: -92, v: -1050 },
-  carlofelice: { u0: -218, u1: -136, v0: -1000, v1: -832 },
-  vittorio: { u0: 650, u1: 1000 },
-  granmadre: { u: 1268, v: -336 },
-  cappuccini: { u: 1258, v: -703, h: 48 },
-  consolata: { u0: -678, u1: -616, v0: 314, v1: 356 },
-  palatina: { u: -332, v: 434 },
-  repubblica: { u0: -720, u1: -380, v0: 560, v1: 720 },
-  cittadella: { u: -963, v: -396 },
+  madama: { u: -101, v: 41 },                      // Palazzo Madama, centre of Piazza Castello, Juvarra front faces Via Garibaldi (west)
+  piazzetta: { u0: -200, u1: -122, v: 127 },       // Palagi's gate with the Dioscuri, between Piazza Castello and Piazzetta Reale
+  sanlorenzo: { u: -236, v: 122 },                 // Guarini's dome on the north-west corner of Piazza Castello
+  duomo: { bell: [-270, 294], sindone: [-207, 266], dome: [-238, 262] },
+  carignano: { dome: [-40, -165] },
+  regio: { fly: [85, 75] },
+  mole: { u: 519, v: 108, side: 50, h: 167.5 },
+  littoria: { u: -205, v: -71, side: 15, h: 87 },
+  sancarlo: { u: -167, v: -392, v0: -469, cristina: -153, carlo: -185 },
+  portanuova: { u0: -262, u1: -92, v: -1045 },
+  vittorio: { u0: 688, u1: 1024 },
+  granmadre: { u: 1270, v: -346 },
+  cappuccini: { u: 1290, v: -680, h: 48 },
+  consolata: { dome: [-866, 380], bell: [-832, 354] },
+  palatina: { u: -381, v: 404 },
+  repubblica: { u0: -650, u1: -432, v0: 375, v1: 690 },
+  cittadella: { u: -975, v: -400 },
   superga: { u: 5170, v: 3840, h: 430 },
   intesa: { u: -1400, v: -886, h: 167 },          // grattacielo Intesa Sanpaolo, Porta Susa
   regione: { u: 420, v: -5000, h: 205 },          // grattacielo della Regione Piemonte, Lingotto
@@ -61,18 +57,18 @@ export const TORINO_CENTER = {
   torino_po: P(1090, -290),
   torino_mole: P(LM.mole.u, LM.mole.v),
   torino_madama: P(LM.madama.u, LM.madama.v),
-  torino_reale: P(-155, 245),
-  torino_duomo: P(-238, 240),
-  torino_carignano: P(-6, -156),
-  torino_regio: P(100, 78),
-  torino_sancarlo: P(LM.sancarlo.u, -410),
+  torino_reale: P(-180, 250),
+  torino_duomo: P(-238, 262),
+  torino_carignano: P(-12, -165),
+  torino_regio: P(73, 73),
+  torino_sancarlo: P(LM.sancarlo.u, LM.sancarlo.v),
   torino_littoria: P(LM.littoria.u, LM.littoria.v),
   torino_portanuova: P(-177, -1100),
   torino_granmadre: P(LM.granmadre.u, LM.granmadre.v),
   torino_cappuccini: P(LM.cappuccini.u, LM.cappuccini.v),
-  torino_consolata: P(-647, 335),
+  torino_consolata: P(-861, 377),
   torino_palatina: P(LM.palatina.u, LM.palatina.v),
-  torino_portapalazzo: P(-550, 640),
+  torino_portapalazzo: P(-541, 530),
   torino_monuments: P(-95, -20),
   torino_skyline: P(LM.intesa.u, LM.intesa.v),
   torino_superga: P(LM.superga.u, LM.superga.v),

@@ -247,6 +247,46 @@ function building(B, pts, o) {
     B.cap(G_ROOF, pts, h, o.roof);
   }
 }
+// Real (OpenStreetMap) building: rings [outer, ...courtyards], arcades on street fronts, hip roof when `in` is given.
+function osmBuilding(B, rec, opts = {}) {
+  const h = rec.h, g = Math.min(GROUND_H, h), color = opts.color || rec.c, roof = opts.roof || rec.r;
+  rec.g.forEach((pts, k) => {
+    const n = pts.length / 2, s = (ringArea(pts) > 0 ? -1 : 1) * (k ? -1 : 1);
+    for (let i = 0; i < n; i++) {
+      const p0 = [pts[2 * i], pts[2 * i + 1]], p1 = [pts[(2 * i + 2) % (2 * n)], pts[(2 * i + 3) % (2 * n)]];
+      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); if (L < 0.05) continue;
+      const out = [s * -(p1[1] - p0[1]) / L, s * (p1[0] - p0[0]) / L];
+      if (rec.s || opts.plain || k) { B.wall(k ? G_UP : G_PLAIN, p0, p1, 0, h, k ? '#e4dccb' : color, out, BAY, FLOOR, k ? -g / FLOOR : 0); continue; }
+      const arc = !k && ((rec.a >> i) & 1);
+      if (arc && L > 6) {
+        const d = 4.5, q0 = [p0[0] - out[0] * d, p0[1] - out[1] * d], q1 = [p1[0] - out[0] * d, p1[1] - out[1] * d];
+        B.wall(G_PORT, p0, p1, 0, g, color, out, BAY, g);
+        B.wall(G_SHOP, q0, q1, 0, g - 0.6, color, out, BAY, g - 0.6);
+        const y = g - 0.6, a = new THREE.Vector3(p0[0], y, p0[1]), b = new THREE.Vector3(p1[0], y, p1[1]), c = new THREE.Vector3(q1[0], y, q1[1]), e = new THREE.Vector3(q0[0], y, q0[1]);
+        B.quad(G_PLAIN, a, b, c, e, [[0, 0], [1, 0], [1, 1], [0, 1]], '#e2dbcd', new THREE.Vector3(0, -1, 0));
+        B.wall(G_PLAIN, q0, q1, g - 0.6, g, '#e2dbcd', out);
+      } else B.wall(G_SHOP, p0, p1, 0, g, color, out, BAY, g);
+      if (h > g + 0.1) B.wall(opts.v2 ? G_UP2 : G_UP, p0, p1, g, h, color, out);
+    }
+  });
+  if (rec.in) {
+    // Hip roof: sloped skirt from every wall top to the inset ring, flat ridge on top.
+    const top = h + rec.rise, up = new THREE.Vector3(0, 1, 0);
+    rec.g.forEach((pts, k) => {
+      const ins = rec.in[k], n = pts.length / 2;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const a = new THREE.Vector3(pts[2 * i], h, pts[2 * i + 1]), b = new THREE.Vector3(pts[2 * j], h, pts[2 * j + 1]);
+        const c = new THREE.Vector3(ins[2 * j], top, ins[2 * j + 1]), d = new THREE.Vector3(ins[2 * i], top, ins[2 * i + 1]);
+        const L = a.distanceTo(b) / 4, r = rec.rise / 3;
+        B.quad(G_ROOF, a, b, c, d, [[0, 0], [L, 0], [L, r], [0, r]], roof, up);
+      }
+    });
+    B.cap(G_ROOF, rec.in[0], top, roof, 1, rec.in.slice(1));
+  } else {
+    B.cap(G_ROOF, rec.g[0], h, roof, 1, rec.g.slice(1));
+  }
+}
 // Box building in grid coordinates (u0..u1, v0..v1), with textured walls.
 function boxBuilding(B, u0, u1, v0, v1, o) {
   building(B, [u0, -v0, u1, -v0, u1, -v1, u0, -v1], o);
@@ -255,23 +295,20 @@ function boxBuilding(B, u0, u1, v0, v1, o) {
 // ------------------------------------------------------------------ the city: houses, ground, trees
 function houses() {
   const B = new Builder(), chim = [], r = rng(1706);
-  for (const hs of D.houses) {
-    const [h, col, roof, gable, arc] = hs, pts = hs.slice(5);
-    building(B, pts, { h, color: PAL[col], roof: ROOF[roof], gable, arcade: arc, v2: r() < 0.38 });
-    // Chimneys: two or three per house on the roof.
-    const n = pts.length / 2; let cx = 0, cz = 0;
-    for (let i = 0; i < n; i++) { cx += pts[2 * i]; cz += pts[2 * i + 1]; }
-    cx /= n; cz /= n;
-    const k = 1 + Math.floor(r() * 3);
+  for (const rec of D.houses) {
+    osmBuilding(B, rec, { v2: r() < 0.38 });
+    if (rec.s) continue;
+    // Chimneys: a few per house, on the roof.
+    const pts = rec.in ? rec.in[0] : rec.g[0], n = pts.length / 2, y = rec.h + (rec.rise || 0);
+    let cx = 0, cz = 0; for (let i = 0; i < n; i++) { cx += pts[2 * i]; cz += pts[2 * i + 1]; } cx /= n; cz /= n;
+    const k = Math.min(6, 1 + Math.floor(r() * 2 + rec.g[0].length / 24));
     for (let j = 0; j < k; j++) {
-      const i = Math.floor(r() * n), t = 0.25 + r() * 0.5;
-      const x = cx + (pts[2 * i] - cx) * t, z = cz + (pts[2 * i + 1] - cz) * t;
-      chim.push({ x, y: h + 1.2 + (gable ? 1.5 : 0), z, sx: 0.8 + r() * 0.5, sy: 2.4, sz: 0.8 + r() * 0.5, ry: r() * 3 });
+      const i = Math.floor(r() * n), t = 0.15 + r() * 0.7;
+      const x = pts[2 * i] + (cx - pts[2 * i]) * t * 0.3, z = pts[2 * i + 1] + (cz - pts[2 * i + 1]) * t * 0.3;
+      chim.push({ x, y: y + 0.6, z, sx: 0.8 + r() * 0.5, sy: 2.2, sz: 0.8 + r() * 0.5, ry: r() * 3 });
     }
   }
-  const out = [B.mesh()];
-  out.push(instanced(new THREE.BoxGeometry(1, 1, 1), mat('#8a6a5a'), chim, { shadow: false }));
-  return out;
+  return [B.mesh(), instanced(new THREE.BoxGeometry(1, 1, 1), mat('#8a6a5a'), chim, { shadow: false })];
 }
 
 function ringShape(ring) {
@@ -290,25 +327,21 @@ function flatLayer(out, rings, color, y, offset, extra = {}) {
 function ground() {
   const out = [];
   flatLayer(out, D.ground, C.asphalt, 0, 0);
-  flatLayer(out, D.piazze, C.piazza, 0.1, 1);
-  flatLayer(out, D.sidewalks, C.sidewalk, 0.2, 2);
+  flatLayer(out, D.sidewalks, C.sidewalk, 0.16, 1);
+  flatLayer(out, D.piazze, C.piazza, 0.22, 2);
   flatLayer(out, D.gardens, C.lawn, 0.26, 3);
-  flatLayer(out, D.courts, C.court, 0.3, 3);
-  // Gravel walks across the gardens of Piazza Carlo Felice, Piazza Cavour and Piazza Solferino, and the Palatina park.
-  const g = mat('#c6b89a', { flatShading: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: 0 });
-  for (const [u, v0, v1] of [[-177, -995, -838], [543, -730, -545], [-610, -555, -330]]) { const s = boxG(out, g, u - 2.5, u + 2.5, 0.26, 0.34, v0, v1); s.castShadow = false; }
-  const park = mat(C.lawn, { flatShading: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: 0 });
-  { const s = boxG(out, park, -374, -291, 0.1, 0.26, 400, 468); s.castShadow = false; }
-  // Piazza Gran Madre and the square in front of the church, east of the bridge.
-  const pz = mat(C.piazza, { flatShading: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: 0 });
-  { const d = add(out, new THREE.CircleGeometry(30, 24, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2), pz, 1228, 0.12, 336); d.castShadow = false; }
-  { const s = boxG(out, pz, 1182, 1232, 0.1, 0.12, -370, -300); s.castShadow = false; }
-  // Tram rails on Via XX Settembre, Corso Vittorio Emanuele II and Via Po.
-  const rail = mat('#8d8f92', { metalness: 0.6, roughness: 0.4 });
+  // Piazza Gran Madre, in front of the church east of the bridge.
+  const pz = mat(C.piazza, { flatShading: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: 0 });
+  { const [x, z] = P(LM.granmadre.u - 45, LM.granmadre.v); const d = add(out, new THREE.CircleGeometry(30, 24, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2), pz, x, 0.2, z); d.castShadow = false; }
+  // Tram rails along the real GTT tracks.
   const rails = [];
-  for (const dz of [-0.72, 0.72, 2.28, 3.72]) rails.push({ x: -281 + dz - 1.5, y: 0.03, z: 287, sx: 0.08, sy: 0.05, sz: 1700 });
-  for (const dz of [-0.72, 0.72]) rails.push({ x: 0, y: 0.03, z: 1020 + dz, sx: 2200, sy: 0.05, sz: 0.08 });
-  out.push(instanced(new THREE.BoxGeometry(1, 1, 1), rail, rails, { shadow: false }));
+  for (const line of D.trams) for (let i = 0; i + 3 < line.length; i += 2) {
+    const x0 = line[i], z0 = line[i + 1], x1 = line[i + 2], z1 = line[i + 3], L = Math.hypot(x1 - x0, z1 - z0);
+    if (L < 0.3) continue;
+    const dx = (x1 - x0) / L, dz = (z1 - z0) / L, ry = -Math.atan2(dz, dx);
+    for (const o of [-0.72, 0.72]) rails.push({ x: (x0 + x1) / 2 - dz * o, y: 0.04, z: (z0 + z1) / 2 + dx * o, sx: L + 0.05, sy: 0.06, sz: 0.09, ry });
+  }
+  out.push(instanced(new THREE.BoxGeometry(1, 1, 1), mat('#8d8f92', { metalness: 0.6, roughness: 0.4 }), rails, { shadow: false }));
   return out;
 }
 
@@ -330,57 +363,14 @@ function trees() {
   return out;
 }
 
-// ------------------------------------------------------------------ street furniture: lamps and parked cars
-// Sidewalk rings bucketed in 100 m cells, to test whether a point is on a pavement next to a building.
-let SIDE_IDX = null;
-function onSidewalk(x, z) {
-  if (!SIDE_IDX) {
-    SIDE_IDX = new Map();
-    D.sidewalks.forEach((ring, i) => {
-      const o = ring[0]; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-      for (let k = 0; k < o.length; k += 2) { x0 = Math.min(x0, o[k]); x1 = Math.max(x1, o[k]); z0 = Math.min(z0, o[k + 1]); z1 = Math.max(z1, o[k + 1]); }
-      for (let a = Math.floor(x0 / 100); a <= Math.floor(x1 / 100); a++) for (let b = Math.floor(z0 / 100); b <= Math.floor(z1 / 100); b++) {
-        const key = a + ',' + b; if (!SIDE_IDX.has(key)) SIDE_IDX.set(key, []); SIDE_IDX.get(key).push(i);
-      }
-    });
-  }
-  const list = SIDE_IDX.get(Math.floor(x / 100) + ',' + Math.floor(z / 100)) || [];
-  for (const i of list) {
-    const o = D.sidewalks[i][0]; let c = false;
-    for (let a = 0, b = o.length - 2; a < o.length; b = a, a += 2) {
-      const xi = o[a], zi = o[a + 1], xj = o[b], zj = o[b + 1];
-      if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
-    }
-    if (c) return true;
-  }
-  return false;
-}
-function alongStreets(each) {
-  for (const st of D.streets) {
-    const w = st[0], ped = st[1], pts = st.slice(2);
-    for (let i = 0; i + 3 < pts.length; i += 2) {
-      const x0 = pts[i], z0 = pts[i + 1], x1 = pts[i + 2], z1 = pts[i + 3];
-      const L = Math.hypot(x1 - x0, z1 - z0); if (L < 10) continue;
-      each({ w, ped, x0, z0, dx: (x1 - x0) / L, dz: (z1 - z0) / L, L });
-    }
-  }
-}
+// ------------------------------------------------------------------ street furniture: lamps and parked cars on the real kerbs
 function lamps() {
   const poles = [], heads = [], arms = [];
-  alongStreets(({ w, x0, z0, dx, dz, L }) => {
-    const off = w / 2 - 2.6 + 0.6, step = w > 25 ? 26 : 32;
-    let side = 1;
-    for (let s = 10; s < L - 6; s += step) {
-      const sides = w > 20 ? [-1, 1] : [side]; side = -side;
-      for (const k of sides) {
-        const x = x0 + dx * s - dz * off * k, z = z0 + dz * s + dx * off * k;
-        if (!onSidewalk(x - dz * 1.2 * k, z + dx * 1.2 * k)) continue;
-        poles.push({ x, y: 3.6, z, sx: 1, sy: 7.2, sz: 1 });
-        arms.push({ x: x + dz * 0.6 * k, y: 7.1, z: z - dx * 0.6 * k, sx: 0.08, sy: 0.08, sz: 1.3, ry: Math.atan2(dx, dz) + Math.PI / 2 });
-        heads.push({ x: x + dz * 1.2 * k, y: 6.8, z: z - dx * 1.2 * k, sx: 0.55, sy: 0.6, sz: 0.55 });
-      }
-    }
-  });
+  for (const [x, z, ax, az] of D.lamps) {
+    poles.push({ x, y: 3.6, z, sx: 1, sy: 7.2, sz: 1 });
+    arms.push({ x: x + ax * 0.6, y: 7.1, z: z + az * 0.6, sx: 1.3, sy: 0.08, sz: 0.08, ry: -Math.atan2(az, ax) });
+    heads.push({ x: x + ax * 1.2, y: 6.8, z: z + az * 1.2, sx: 0.55, sy: 0.6, sz: 0.55 });
+  }
   const green = mat('#3a4a3f', { metalness: 0.3, roughness: 0.6 });
   return [
     instanced(new THREE.CylinderGeometry(0.07, 0.12, 1, 6), green, poles, { shadow: false }),
@@ -389,22 +379,14 @@ function lamps() {
   ];
 }
 function cars() {
-  const r = rng(5), body = [], cabin = [], wheels = [];
+  const body = [], cabin = [], wheels = [];
   const cols = ['#e8e8e8', '#1d1f22', '#8c9196', '#a7acb2', '#3b4f6b', '#7d1f22', '#f2f2ee', '#4b5a4a', '#c9c3b5', '#2c3e64', '#b0b5ba', '#5d5f63'];
-  alongStreets(({ w, ped, x0, z0, dx, dz, L }) => {
-    if (ped || w - 5.2 < 6) return;
-    const off = w / 2 - 2.6 - 1.05, sides = w >= 13 ? [-1, 1] : [1];
-    const ry = -Math.atan2(dz, dx);
-    for (const k of sides) for (let s = 9; s < L - 9; s += 5.4 + r() * 0.8) {
-      if (r() < 0.22) continue;
-      const x = x0 + dx * s - dz * off * k, z = z0 + dz * s + dx * off * k;
-      if (!onSidewalk(x - dz * 2.6 * k, z + dx * 2.6 * k)) continue;
-      const c = cols[Math.floor(r() * cols.length)], len = 3.8 + r() * 0.9;
-      body.push({ x, y: 0.62, z, sx: len, sy: 0.62, sz: 1.74, ry, c });
-      cabin.push({ x: x - dx * 0.25, y: 1.2, z: z - dz * 0.25, sx: len * 0.52, sy: 0.55, sz: 1.56, ry, c });
-      wheels.push({ x, y: 0.3, z, sx: len * 0.82, sy: 0.6, sz: 1.8, ry });
-    }
-  });
+  for (const [x, z, ry, ci, len] of D.cars) {
+    const c = cols[ci % cols.length], dx = Math.cos(-ry), dz = Math.sin(-ry);
+    body.push({ x, y: 0.62, z, sx: len, sy: 0.62, sz: 1.74, ry, c });
+    cabin.push({ x: x - dx * 0.25, y: 1.2, z: z - dz * 0.25, sx: len * 0.52, sy: 0.55, sz: 1.56, ry, c });
+    wheels.push({ x, y: 0.3, z, sx: len * 0.82, sy: 0.6, sz: 1.8, ry });
+  }
   return [
     instanced(new THREE.BoxGeometry(1, 1, 1), mat('#ffffff', { roughness: 0.4, metalness: 0.3 }), body),
     instanced(new THREE.CylinderGeometry(0.42, 0.5, 1, 4, 1).rotateY(Math.PI / 4).scale(1.41, 1, 1.41), mat('#a9b2ba', { roughness: 0.15, metalness: 0.5 }), cabin, { shadow: false }),
@@ -558,15 +540,14 @@ function river() {
   // Embankments: stone walls from the river bed to the street, with the arches of the Murazzi on the west bank.
   const B = new Builder();
   const stone = '#cfc7b8';
-  const bank = (line, side) => {
-    for (let i = 0; i < line.length - 1; i++) {
-      const p0 = line[i], p1 = line[i + 1];
-      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-      const out2 = [side * (p1[1] - p0[1]) / L, side * -(p1[0] - p0[0]) / L];
-      B.wall(G_PLAIN, p0, p1, BED_Y, 0.2, stone, out2);
+  for (const ring of D.bank) {
+    const s = ringArea(ring) > 0 ? -1 : 1, n = ring.length / 2;
+    for (let i = 0; i < n; i++) {
+      const p0 = [ring[2 * i], ring[2 * i + 1]], p1 = [ring[(2 * i + 2) % (2 * n)], ring[(2 * i + 3) % (2 * n)]];
+      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); if (L < 0.05) continue;
+      B.wall(G_PLAIN, p0, p1, BED_Y, 0.2, stone, [s * -(p1[1] - p0[1]) / L, s * (p1[0] - p0[0]) / L]);
     }
-  };
-  bank(D.poWest, 1); bank(D.poEast, -1);
+  }
   out.push(B.mesh());
   // Murazzi: the vaulted boat houses under Lungo Po, between Piazza Vittorio and Corso San Maurizio.
   const mz = new Builder();
@@ -781,39 +762,21 @@ function madama() {
 
 function reale() {
   const out = [], B = new Builder();
-  const wall = '#d4bf9f', roofC = '#5e6168';
-  const { u0, u1, v0, v1 } = LM.reale;
-  // Palazzo Reale: U-shaped around the cortile d'onore, slate roofs, corner pavilions.
-  boxBuilding(B, u0, u1, v0, v0 + 24, { h: 25, color: wall, roof: roofC, shops: false });
-  boxBuilding(B, u0, u0 + 22, v0 + 24, v1, { h: 25, color: wall, roof: roofC, shops: false });
-  boxBuilding(B, u1 - 22, u1, v0 + 24, v1, { h: 25, color: wall, roof: roofC, shops: false });
-  boxBuilding(B, u0 + 22, u1 - 22, v1 - 18, v1, { h: 22, color: wall, roof: roofC, shops: false });
-  for (const [a, b] of [[u0, u0 + 24], [u1 - 24, u1]]) boxBuilding(B, a, b, v0, v0 + 26, { h: 28, color: '#cfb894', roof: roofC, shops: false });
-  // Palazzo Chiablese (west of Piazzetta Reale) and the Prefettura with the Armeria Reale (north side of Piazza Castello).
-  const ch = LM.chiablese; boxBuilding(B, ch.u0, ch.u1, ch.v0, ch.v1, { h: 21, color: '#dcc6a4', roof: '#7a6a62', shops: false });
-  const pf = LM.prefettura; boxBuilding(B, pf.u0, pf.u1, pf.v0, pf.v1, { h: 20, color: '#d9c7a8', roof: roofC, arcade: 1 });
-  // San Lorenzo: a palace-like body with Guarini's dome on top.
-  const sl = LM.sanlorenzo; boxBuilding(B, sl.u - 19, sl.u + 17, sl.v - 22, sl.v + 20, { h: 19, color: '#d6c4a6', roof: '#8a7d72', shops: false });
+  // Palazzo Reale, the Manica Nuova and San Lorenzo on their real (OpenStreetMap) footprints, slate hip roofs.
+  for (const rec of D.landmarks.reale || []) osmBuilding(B, rec, { plain: false });
   out.push(B.mesh());
-  const sr = mat(roofC), [sx, sz] = P(sl.u, sl.v);
-  cylW(out, mat('#cdbb9c'), 9, 9, 10, sx, 19, sz, 8);
-  add(out, lathe([[9.4, 0], [9, 2], [7.5, 5.5], [5, 8.5], [2.6, 10.5], [0, 11]], 8, Math.PI / 8), sr, sx, 29, sz);
-  cylW(out, mat('#e2d6c0'), 1.8, 2.2, 6, sx, 39, sz, 8); add(out, new THREE.ConeGeometry(2.2, 4, 8), sr, sx, 47, sz);
-  // Roof ridges on the palace wings.
-  const roofM = mat(roofC);
-  prismRoof(out, roofM, u0, u1, -(v0 + 24), -v0, 25, 6);
-  prismRoof(out, roofM, u0, u0 + 22, -v1, -(v0 + 24), 25, 6);
-  prismRoof(out, roofM, u1 - 22, u1, -v1, -(v0 + 24), 25, 6);
-  for (const [a, b] of [[u0, u0 + 24], [u1 - 24, u1]]) add(out, new THREE.ConeGeometry(17, 7, 4).rotateY(Math.PI / 4), roofM, (a + b) / 2, 31.5, -(v0 + 13));
+  const sr = mat('#5e6168'), [sx, sz] = P(LM.sanlorenzo.u, LM.sanlorenzo.v);
+  cylW(out, mat('#cdbb9c'), 9, 9, 9, sx, 19, sz, 8);
+  add(out, lathe([[9.4, 0], [9, 2], [7.5, 5.5], [5, 8.5], [2.6, 10.5], [0, 11]], 8, Math.PI / 8), sr, sx, 28, sz);
+  cylW(out, mat('#e2d6c0'), 1.8, 2.2, 6, sx, 38, sz, 8); add(out, new THREE.ConeGeometry(2.2, 4, 8), sr, sx, 46, sz);
   // Palagi's cast-iron gate across Piazzetta Reale with the two Dioscuri on horseback.
   const pz = LM.piazzetta, bars = [];
   for (let u = pz.u0 + 1; u < pz.u1; u += 0.9) bars.push({ x: u, y: 2.4, z: -pz.v, sx: 0.12, sy: 4.8, sz: 0.12 });
   out.push(instanced(new THREE.BoxGeometry(1, 1, 1), metal(C.iron), bars, { shadow: false }));
   boxW(out, metal(C.iron), pz.u0, pz.u1, 4.6, 5, -pz.v - 0.1, -pz.v + 0.1);
-  for (const u of [pz.u0 + 22, pz.u1 - 22]) { boxW(out, mat(C.granite), u - 1.6, u + 1.6, 0, 5.5, -pz.v - 2.5, -pz.v + 2.5); horse(out, u, 5.5, -pz.v, 1.1, Math.PI / 2); }
+  for (const u of [pz.u0 + 24, pz.u1 - 24]) { boxW(out, mat(C.granite), u - 1.6, u + 1.6, 0, 5.5, -pz.v - 2.5, -pz.v + 2.5); horse(out, u, 5.5, -pz.v, 1.1, Math.PI / 2); }
   return out;
 }
-// A bronze horse with rider (equestrian monument), scale k (1 = life size x2), facing ry.
 function horse(out, x, y, z, k = 1, ry = 0) {
   const g = new THREE.Group(); const b = mat(C.bronze); const parts = [];
   boxW(parts, b, -1.3, 1.3, 1.5, 2.6, -0.45, 0.45);                     // body
@@ -829,32 +792,21 @@ function horse(out, x, y, z, k = 1, ry = 0) {
 
 function duomo() {
   const out = [], d = LM.duomo, B = new Builder();
-  boxBuilding(B, d.u0 + 8, d.u1 - 8, d.v0, d.v1, { h: 22, color: '#e8e2d6', roof: '#7b6e66', shops: false, plain: true });
-  boxBuilding(B, d.u0, d.u0 + 8, d.v0 + 3, d.v1 - 6, { h: 14, color: '#e2dbcd', roof: '#7b6e66', shops: false, plain: true });
-  boxBuilding(B, d.u1 - 8, d.u1, d.v0 + 3, d.v1 - 6, { h: 14, color: '#e2dbcd', roof: '#7b6e66', shops: false, plain: true });
-  boxBuilding(B, d.u0 - 3, d.u1 + 3, d.v0 + 44, d.v0 + 58, { h: 20, color: '#e8e2d6', roof: '#7b6e66', shops: false, plain: true }); // transept
+  // Cathedral body on its real footprint (front on Piazza San Giovanni, apse towards the Royal Palace).
+  for (const rec of D.landmarks.duomo || []) osmBuilding(B, rec, { plain: true, color: '#ebe6dc', roof: '#7b6e66' });
   out.push(B.mesh());
-  const marble = mat('#f1ede5'), roofM = mat('#7b6e66'), [cx] = [(d.u0 + d.u1) / 2];
-  // Renaissance marble front on Piazza San Giovanni: three portals, pediment and volutes.
-  boxG(out, marble, d.u0 - 1, d.u1 + 1, 0, 16, d.v0 - 1.2, d.v0);
-  boxG(out, marble, cx - 9, cx + 9, 16, 25, d.v0 - 1.2, d.v0);
-  pediment(out, marble, cx - 9.5, cx + 9.5, 25, 4.5, -d.v0, -d.v0 + 1.2, 'z');
-  for (const s of [-1, 1]) add(out, new THREE.CylinderGeometry(3.4, 3.4, 1.2, 12, 1, false, 0, Math.PI / 2).rotateX(Math.PI / 2).rotateZ(s > 0 ? 0 : Math.PI / 2), marble, cx + s * 9, 16, -d.v0 + 0.6);
-  const dark = mat('#3a3633');
-  for (const [u, w, h] of [[cx, 4, 8], [cx - 11, 2.6, 6], [cx + 11, 2.6, 6]]) boxG(out, dark, u - w / 2, u + w / 2, 0, h, d.v0 - 1.3, d.v0 - 1.2);
-  prismRoof(out, roofM, d.u0 + 8, d.u1 - 8, -d.v1, -d.v0, 22, 5);
-  // Octagonal dome at the crossing.
-  const [qx, qz] = P(cx, d.v0 + 51);
+  const roofM = mat('#7b6e66');
+  const [qx, qz] = P(...d.dome);
   cylW(out, mat('#e3ddd0'), 7.5, 7.5, 9, qx, 20, qz, 8);
   add(out, lathe([[7.8, 0], [7.3, 2.5], [5.6, 5.5], [3, 7.4], [0, 8]], 8, Math.PI / 8), roofM, qx, 29, qz);
   cylW(out, mat('#e3ddd0'), 1.4, 1.4, 3, qx, 37, qz, 8);
-  // Campanile (bell tower), brick with Juvarra's belfry, detached at the left of the front.
-  const [bx, bz] = P(...d.bell);
+  // Campanile (60 m): brick with Juvarra's belfry.
+  const [bx, bz] = P(...d.bell), dark = mat('#3a3633');
   boxW(out, mat(C.brick), bx - 5, bx + 5, 0, 48, bz - 5, bz + 5);
   boxW(out, mat('#e0d8c8'), bx - 5.4, bx + 5.4, 48, 57, bz - 5.4, bz + 5.4);
   for (const s of [-1, 1]) { boxW(out, dark, bx - 2, bx + 2, 50, 55.5, bz + s * 5.45 - 0.05, bz + s * 5.45 + 0.05); boxW(out, dark, bx + s * 5.45 - 0.05, bx + s * 5.45 + 0.05, 50, 55.5, bz - 2, bz + 2); }
   add(out, new THREE.ConeGeometry(4.6, 5, 4).rotateY(Math.PI / 4), mat('#5d6064'), bx, 59.5, bz);
-  // Guarini's Cappella della Sindone behind the apse: drum and stacked, rotated tiers of arches.
+  // Guarini's Cappella della Sindone: drum and stacked, rotated tiers of arches.
   const [sx, sz] = P(...d.sindone), dk = mat('#4f4b47'), dk2 = mat('#3e3a37');
   cylW(out, dk, 10.5, 10.5, 12, sx, 18, sz, 12);
   for (let k = 0; k < 6; k++) { const r0 = 10 - k * 1.45; add(out, new THREE.CylinderGeometry(r0 - 1.2, r0, 3.2, 6, 1, false, k * Math.PI / 6), k % 2 ? dk2 : dk, sx, 31.6 + k * 3.2, sz); }
@@ -862,38 +814,24 @@ function duomo() {
   add(out, new THREE.ConeGeometry(1.6, 9, 6), dk2, sx, 57.5, sz);
   return out;
 }
-
 function carignano() {
-  const out = [], c = LM.carignano, B = new Builder();
-  const brick = '#a6593c';
-  boxBuilding(B, c.u0, c.u1, c.v0, c.v0 + 22, { h: 24, color: brick, roof: '#6c6c6c', shops: false });
-  boxBuilding(B, c.u0, c.u1, c.v1 - 22, c.v1, { h: 24, color: brick, roof: '#6c6c6c', shops: false });
-  boxBuilding(B, c.u0, c.u0 + 22, c.v0 + 22, c.v1 - 22, { h: 24, color: brick, roof: '#6c6c6c', shops: false });
-  boxBuilding(B, c.u1 - 18, c.u1, c.v0 + 22, c.v1 - 22, { h: 24, color: '#c9886a', roof: '#6c6c6c', shops: false }); // 19th-century front on Piazza Carlo Alberto
+  const out = [], B = new Builder();
+  for (const rec of D.landmarks.carignano || []) osmBuilding(B, rec);
   out.push(B.mesh());
-  // Guarini's undulating brick front on Piazza Carignano: convex centre between concave wings.
-  const br = mat('#a85b3d'), vm = (c.v0 + c.v1) / 2;
-  const e = add(out, new THREE.CylinderGeometry(13, 13, 26, 24, 1, false, Math.PI, Math.PI), br, c.u0, 13, -vm);
-  e.scale.set(0.75, 1, 1);
-  for (const s of [-1, 1]) { const w = add(out, new THREE.CylinderGeometry(10, 10, 24, 16, 1, true, s > 0 ? Math.PI * 1.5 : Math.PI * 0.5, Math.PI / 2), br, c.u0 - 3, 12, -vm + s * 22); w.scale.set(0.4, 1, 1); }
-  cylW(out, mat('#9a5236'), 7, 7, 7, c.u0 + 10, 24, -vm, 16);
-  add(out, new THREE.SphereGeometry(7, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#6e6e6e'), c.u0 + 10, 31, -vm);
+  const [x, z] = P(...LM.carignano.dome);
+  cylW(out, mat('#9a5236'), 7, 7, 7, x, 24, z, 16);
+  add(out, new THREE.SphereGeometry(7, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#6e6e6e'), x, 31, z);
+  cylW(out, mat('#9a5236'), 1.2, 1.2, 3, x, 37.5, z, 8);
   return out;
 }
-
 function regio() {
-  const out = [], r = LM.regio, B = new Builder();
-  boxBuilding(B, r.u0, r.u1, r.v0, r.v1, { h: 21, color: '#9b6f58', roof: '#5f5550', shops: false });
-  boxBuilding(B, r.u0, r.u0 + 10, r.v0, r.v1, { h: 20, color: '#d6c3a3', roof: '#6b6560', arcade: 0b0010 });
-  boxBuilding(B, r.u0 + 40, r.u0 + 78, r.v0 + 30, r.v1 - 30, { h: 33, color: '#8d6450', roof: '#4d4744', shops: false, plain: true }); // fly tower
+  const out = [], B = new Builder();
+  for (const rec of D.landmarks.regio || []) osmBuilding(B, rec);
   out.push(B.mesh());
-  // Mastroianni's bronze gate "Odissea musicale" along the front.
-  const bars = [];
-  for (let v = r.v0 + 30; v < r.v1 - 30; v += 1.1) bars.push({ x: r.u0 - 3, y: 3, z: -v, sx: 0.25, sy: 6, sz: 0.25 + (v * 7 % 3) * 0.2 });
-  out.push(instanced(new THREE.BoxGeometry(1, 1, 1), mat(C.bronze), bars, { shadow: false }));
+  const [x, z] = P(...LM.regio.fly);
+  boxW(out, mat('#8d6450'), x - 16, x + 16, 0, 33, z - 14, z + 14);                       // fly tower
   return out;
 }
-
 function littoria() {
   const out = [], { u, v, side, h } = LM.littoria, [x, z] = P(u, v), a = side / 2, B = new Builder();
   boxBuilding(B, u - a, u + a, v - a, v + a, { h: h - 8, color: '#d9d0bb', roof: '#a9a08f', shops: false });
@@ -921,7 +859,7 @@ function sancarlo() {
   }
   out.push(instanced(new THREE.BoxGeometry(1, 1, 1), st, stat));
   // Caval 'd Brons: Emanuele Filiberto sheathing his sword, Marochetti 1838.
-  const [x, z] = P(s.u, -410);
+  const [x, z] = P(s.u, s.v);
   boxW(out, mat(C.granite), x - 2.2, x + 2.2, 0, 1, z - 4, z + 4);
   boxW(out, mat('#a9a399'), x - 1.6, x + 1.6, 1, 5, z - 3.2, z + 3.2);
   horse(out, x, 5, z, 1.35, Math.PI / 2);
@@ -988,19 +926,18 @@ function cappuccini() {
 
 function consolata() {
   const out = [], c = LM.consolata, B = new Builder();
-  boxBuilding(B, c.u0, c.u1, c.v0, c.v1, { h: 17, color: '#dcc9a8', roof: '#7c6a5f', shops: false });
+  for (const rec of D.landmarks.consolata || []) osmBuilding(B, rec);
   out.push(B.mesh());
-  const [x, z] = P((c.u0 + c.u1) / 2 + 4, (c.v0 + c.v1) / 2);
+  const [x, z] = P(...c.dome);
   cylW(out, mat('#e3d4b8'), 10, 10, 9, x, 17, z, 12);
   add(out, lathe([[10.4, 0], [9.6, 3], [7.2, 6.4], [3.8, 8.6], [0, 9.3]], 12), mat(C.lead), x, 26, z);
   cylW(out, mat('#e3d4b8'), 1.6, 1.6, 4, x, 35, z, 8);
-  const [bx, bz] = P(c.u0 + 5, c.v1 - 5);                                   // Romanesque bell tower of Sant'Andrea
+  const [bx, bz] = P(...c.bell);                                                           // Romanesque bell tower of Sant'Andrea (40 m)
   boxW(out, mat(C.brick), bx - 4, bx + 4, 0, 40, bz - 4, bz + 4);
   const dk = mat('#3b3633'); for (const y of [30, 35]) for (const s of [-1, 1]) boxW(out, dk, bx - 1.4, bx + 1.4, y, y + 3, bz + s * 4.02 - 0.04, bz + s * 4.02 + 0.04);
   add(out, new THREE.ConeGeometry(4.2, 7, 4).rotateY(Math.PI / 4), mat(C.brickDark), bx, 43.5, bz);
   return out;
 }
-
 function palatina() {
   const out = [], [x, z] = P(LM.palatina.u, LM.palatina.v), br = mat('#a3583c'), dk = mat('#2f2b28');
   // Roman Porta Palatina: two sixteen-sided towers and the gate with two rows of windows above four arches.
@@ -1042,8 +979,8 @@ function monuments() {
   const out = [], g = mat(C.granite), br = mat(C.bronze), st = mat('#e9e3d8');
   const ped = (u, v, w, h) => { const [x, z] = P(u, v); boxW(out, g, x - w / 2, x + w / 2, 0, h, z - w / 2, z + w / 2); return [x, z]; };
   // Alfiere dell'Esercito Sardo (in front of Palazzo Madama) and the Monumento al Duca d'Aosta (behind it).
-  { const [x, z] = ped(-150, 45, 3, 4); boxW(out, br, x - 0.5, x + 0.5, 4, 7, z - 0.5, z + 0.5); }
-  { const [x, z] = ped(-35, 45, 5, 3); boxW(out, br, x - 1.6, x + 1.6, 3, 7, z - 1, z + 1); }
+  { const [x, z] = ped(-160, 41, 3, 4); boxW(out, br, x - 0.5, x + 0.5, 4, 7, z - 0.5, z + 0.5); }
+  { const [x, z] = ped(-40, 41, 5, 3); boxW(out, br, x - 1.6, x + 1.6, 3, 7, z - 1, z + 1); }
   // Colonna di Vittorio Emanuele II on Largo Vittorio Emanuele.
   { const [x, z] = ped(-885, -1020, 9, 7); cylW(out, g, 1.7, 1.9, 30, x, 7, z, 16); boxW(out, g, x - 2, x + 2, 37, 38.5, z - 2, z + 2); boxW(out, br, x - 0.8, x + 0.8, 38.5, 42.5, z - 0.8, z + 0.8); }
   // Monumento al Traforo del Frejus in Piazza Statuto: a mound of Alpine rocks with the titans.
@@ -1051,8 +988,8 @@ function monuments() {
     for (let k = 0; k < 40; k++) { const t = k / 40, s = 2.5 + r() * 2.5; rocks.push({ x: x + (r() - 0.5) * 16 * (1 - t), y: t * 10, z: z + (r() - 0.5) * 16 * (1 - t), sx: s, sy: s * 0.8, sz: s, ry: r() * 6, c: ['#8f8a80', '#a29c90', '#7e796f'][Math.floor(r() * 3)] }); }
     out.push(instanced(new THREE.DodecahedronGeometry(1, 0), mat('#ffffff'), rocks)); boxW(out, st, x - 0.7, x + 0.7, 11, 15, z - 0.7, z + 0.7); }
   // Carlo Alberto on horseback in Piazza Carlo Alberto, Cavour in Piazza Carlo Emanuele II, Ferdinando in Piazza Solferino.
-  { const [x, z] = ped(72, -155, 6, 7); horse(out, x, 7, z, 1.2, Math.PI / 2); }
-  { const [x, z] = ped(302, -325, 4, 5); boxW(out, st, x - 0.8, x + 0.8, 5, 8.5, z - 0.8, z + 0.8); }
+  { const [x, z] = ped(62, -166, 6, 7); horse(out, x, 7, z, 1.2, Math.PI / 2); }
+  { const [x, z] = ped(350, -311, 4, 5); boxW(out, st, x - 0.8, x + 0.8, 5, 8.5, z - 0.8, z + 0.8); }
   { const [x, z] = ped(-610, -470, 5, 5); horse(out, x, 5, z, 1.1, 0); }
   // Fontana Angelica in Piazza Solferino and the Tritoni fountain in the Giardini Reali.
   for (const [u, v, r] of [[-610, -395, 7], [150, 350, 18]]) { const [x, z] = P(u, v); cylW(out, g, r, r, 0.8, x, 0, z, 28); cylW(out, mat(C.water, { roughness: 0.2 }), r - 0.6, r - 0.6, 0.1, x, 0.7, z, 28); cylW(out, st, 0.7, 1, 2.6, x, 0.7, z, 10); }
