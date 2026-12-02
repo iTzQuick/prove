@@ -5,6 +5,8 @@ import { services } from "@/content/services";
 import { getPublicContactEmail, site } from "@/content/site";
 import { defaultLocale, localeSettings } from "@/i18n/config";
 
+import { isPublishable } from "./readiness";
+
 /**
  * URL pubblico del sito, da NEXT_PUBLIC_SITE_URL (vedi .env.example).
  * Finché non è impostato il sito NON è indicizzabile: noindex su tutte le pagine,
@@ -102,7 +104,7 @@ export function pageMetadata(key: PageKey): Metadata {
     description: page.description,
     path: page.path,
     absoluteTitle: key === "home",
-    noindex: page.status !== "live",
+    noindex: !isPublishable(key),
   });
 }
 

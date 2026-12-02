@@ -54,6 +54,9 @@ public/
 Il sito è in italiano. Per aggiungere l'inglese: aggiungere `"en"` in `src/i18n/config.ts` e
 creare `src/app/(en)/en/` con il proprio root layout. Gli URL italiani non cambiano.
 
-### Contatti
+### Configurazione
 
-L'indirizzo email di contatto si modifica in un solo punto: `contactEmail` in `src/content/site.ts`.
+Dominio, email professionale, ricezione del modulo contatti, prenotazione delle consulenze e
+dati legali si configurano con variabili d'ambiente (vedi `.env.example`) e in
+`src/content/legal.ts`. Senza configurazione nessun dato provvisorio viene mostrato: la guida
+completa è in [`docs/CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md).

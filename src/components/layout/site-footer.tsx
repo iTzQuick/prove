@@ -21,6 +21,10 @@ import { CurrentYear } from "./current-year";
 export function SiteFooter() {
   const email = getPublicContactEmail();
   const footerNav = [{ label: "Home", href: pages.home.path }, ...primaryNav, contactNav];
+  const legalNav = [
+    { label: "Privacy", href: pages.privacy.path },
+    { label: "Cookie", href: pages.cookie.path },
+  ];
   const legal = [
     site.legal.companyName,
     site.legal.vatNumber ? `P.IVA ${site.legal.vatNumber}` : undefined,
@@ -101,6 +105,20 @@ export function SiteFooter() {
             © <CurrentYear buildYear={new Date().getFullYear()} /> {site.name}
             {legal.length > 0 ? ` · ${legal.join(" · ")}` : null}
           </p>
+          <nav aria-label="Note legali">
+            <ul className="flex gap-6">
+              {legalNav.map((item) => (
+                <li key={item.href}>
+                  <SmartLink
+                    href={item.href}
+                    className="inline-flex min-h-8 items-center transition-colors duration-200 hover:text-ink"
+                  >
+                    {item.label}
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p className="font-display text-ink">{site.payoff}</p>
           <TextLink
             variant="standalone"

@@ -1,5 +1,7 @@
 import type { Locale } from "@/i18n/config";
 
+import { legal } from "./legal";
+
 type SiteConfig = {
   name: string;
   payoff: string;
@@ -33,12 +35,15 @@ export const site: SiteConfig = {
     it: "QALVIO Labs è un Digital Innovation Studio: esperienze digitali, automazioni, contenuti AI e brand design, progettati per evolvere.",
   },
 
-  // TODO: inserire l'indirizzo email definitivo (es. "nome@dominio.it"). È l'unico punto da modificare:
-  // da quel momento compare automaticamente in footer, menu mobile, pagina Contatti e JSON-LD.
-  contactEmail: "",
+  // Email professionale: si imposta con NEXT_PUBLIC_CONTACT_EMAIL (vedi docs/CONFIGURAZIONE.md).
+  // Finché è vuota non compare da nessuna parte.
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ?? "",
 
-  // TODO: compilare quando disponibili (ragione sociale e partita IVA).
-  legal: {},
+  // Ragione sociale e partita IVA arrivano da src/content/legal.ts (oggi vuoti: attività non ancora aperta).
+  legal: {
+    companyName: legal.controller.name ?? undefined,
+    vatNumber: legal.controller.vatNumber ?? undefined,
+  },
 };
 
 /** Vero se l'email è vuota o è un indirizzo di esempio (dominio riservato). */

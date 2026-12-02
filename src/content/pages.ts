@@ -4,8 +4,10 @@ import { site } from "./site";
 
 /**
  * Registro delle pagine: unica fonte per percorsi, titoli e descrizioni SEO.
- * - live: pubblicata, indicizzabile, inclusa nella sitemap;
+ * - live: pronta per la pubblicazione;
  * - draft: in preparazione, noindex ed esclusa dalla sitemap.
+ * Alcune pagine "live" diventano indicizzabili solo quando sono configurate
+ * (Contatti, Privacy, Cookie): vedi isPublishable in src/lib/readiness.ts.
  */
 export type PageEntry = {
   path: Route;
@@ -41,14 +43,28 @@ export const pages = {
     path: "/studio",
     title: "Studio",
     description:
-      "QALVIO Labs è un Digital Innovation Studio: approccio, metodo e valori con cui progettiamo.",
-    status: "draft",
+      "QALVIO Labs è uno studio digitale indipendente: perché nasce, visione, metodo e le cinque aree con cui accompagna imprese e professionisti.",
+    status: "live",
   },
   contacts: {
     path: "/contatti",
     title: "Contatti",
-    description: "Scrivi a QALVIO Labs per raccontare il tuo progetto digitale.",
-    status: "draft",
+    description:
+      "Richiedi un progetto o una consulenza a QALVIO Labs: racconta obiettivi e tempi, ti ricontatteremo per capire insieme come procedere.",
+    status: "live",
+  },
+  privacy: {
+    path: "/privacy",
+    title: "Informativa sulla privacy",
+    description:
+      "Quali dati tratta il sito di QALVIO Labs, per quali finalità e con quali strumenti.",
+    status: "live",
+  },
+  cookie: {
+    path: "/cookie",
+    title: "Cookie",
+    description: "Informazioni sull'uso di cookie e tecnologie simili nel sito di QALVIO Labs.",
+    status: "live",
   },
 } satisfies Record<string, PageEntry>;
 

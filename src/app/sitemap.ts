@@ -4,15 +4,18 @@ import { portfolioOrder } from "@/content/case-studies";
 import { conceptPath } from "@/content/concepts";
 import { pages } from "@/content/pages";
 import { servicePath, services } from "@/content/services";
+import { isPublishable } from "@/lib/readiness";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
- * Sitemap generata dal registro delle pagine: include solo le pagine pubblicate ("live").
+ * Sitemap generata dal registro delle pagine: include solo le pagine pubblicabili
+ * (vedi isPublishable: Contatti, Privacy e Cookie entrano solo quando sono configurate).
  * Nessuna data di modifica inventata: lastModified verrà aggiunto con i contenuti reali.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages: MetadataRoute.Sitemap = Object.values(pages)
-    .filter((page) => page.status === "live")
+  const staticPages: MetadataRoute.Sitemap = (Object.keys(pages) as (keyof typeof pages)[])
+    .filter((key) => isPublishable(key))
+    .map((key) => pages[key])
     .map((page) => ({
       url: absoluteUrl(page.path),
       changeFrequency: "monthly",
