@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Section } from "@/components/ui/section";
 import { Tag } from "@/components/ui/tag";
 import { ConceptArtwork } from "@/components/visuals/concept-artwork";
-import { concepts } from "@/content/concepts";
+import { conceptPath, concepts } from "@/content/concepts";
 import type { ServicePageContent } from "@/content/service-pages";
 
 /**
@@ -69,12 +69,12 @@ export function ServiceExamples({ examples }: { examples: ServicePageContent["ex
                   <Tag dot>Concept dimostrativo</Tag>
                   <span className="tracking-[0.1em]">{concept.kind}</span>
                 </CardMeta>
-                <CardTitle href={`/progetti#${concept.slug}`}>{concept.name}</CardTitle>
+                <CardTitle href={conceptPath(concept.slug)}>{concept.name}</CardTitle>
                 <CardDescription className="max-w-prose text-body">
                   {concept.summary}
                 </CardDescription>
                 <p className="mt-8 flex items-center gap-2 text-small font-medium text-ink">
-                  Scopri il concept
+                  Leggi il case study
                   <Icon
                     name="arrow-right"
                     size={18}

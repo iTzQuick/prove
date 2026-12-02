@@ -34,8 +34,8 @@ export const pages = {
     path: "/progetti",
     title: "Progetti",
     description:
-      "Concept dimostrativi che mostrano l'approccio di QALVIO Labs a siti, piattaforme, automazioni e identità visive.",
-    status: "draft",
+      "Concept dimostrativi di QALVIO Labs: STOCKFLOW, MODA DISTRICT, MONOFORM e NEON LAB. Scenari ipotetici che mostrano l'approccio dello studio a web app, ecommerce, identità visive e campagne AI.",
+    status: "live",
   },
   studio: {
     path: "/studio",

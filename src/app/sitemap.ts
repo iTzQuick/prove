@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { portfolioOrder } from "@/content/case-studies";
+import { conceptPath } from "@/content/concepts";
 import { pages } from "@/content/pages";
 import { servicePath, services } from "@/content/services";
 import { absoluteUrl } from "@/lib/seo";
@@ -23,5 +25,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...servicePages];
+  const conceptPages: MetadataRoute.Sitemap = portfolioOrder.map((slug) => ({
+    url: absoluteUrl(conceptPath(slug)),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...staticPages, ...servicePages, ...conceptPages];
 }

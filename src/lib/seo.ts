@@ -172,3 +172,40 @@ export function serviceJsonLd({ title, slug, description }: ServiceJsonLdInput) 
 
   return { "@context": "https://schema.org", "@graph": [service, ...breadcrumbs] };
 }
+
+type ConceptJsonLdInput = { name: string; slug: string; description: string; genre: string };
+
+/**
+ * Dati strutturati di un case study: CreativeWork esplicitamente marcato come concept
+ * dimostrativo (creativeWorkStatus), creato da QALVIO Labs. Nessun cliente o committente.
+ */
+export function conceptJsonLd({ name, slug, description, genre }: ConceptJsonLdInput) {
+  const url = absoluteUrl(`/progetti/${slug}`);
+  const work = {
+    "@type": "CreativeWork",
+    name,
+    description,
+    genre,
+    creativeWorkStatus: "Concept dimostrativo",
+    inLanguage: localeSettings[defaultLocale].htmlLang,
+    ...(indexingEnabled ? { url } : {}),
+    creator: indexingEnabled
+      ? { "@id": `${siteUrl}/#organization` }
+      : { "@type": "Organization", name: site.name },
+  };
+
+  const breadcrumbs = indexingEnabled
+    ? [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+            { "@type": "ListItem", position: 2, name: "Progetti", item: absoluteUrl("/progetti") },
+            { "@type": "ListItem", position: 3, name, item: url },
+          ],
+        },
+      ]
+    : [];
+
+  return { "@context": "https://schema.org", "@graph": [work, ...breadcrumbs] };
+}

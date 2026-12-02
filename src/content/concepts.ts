@@ -1,7 +1,9 @@
+import type { Route } from "next";
+
 /**
  * Concept dimostrativi: progetti ideati dallo studio per mostrare il proprio approccio.
  * NON sono lavori commissionati da clienti reali e vanno sempre etichettati come tali.
- * I case study completi arriveranno nella Fase 5 (/progetti/<slug>).
+ * Il case study di ogni concept è su /progetti/<slug> (contenuti in case-studies.ts).
  */
 export type Concept = {
   slug: string;
@@ -52,3 +54,12 @@ export const concepts: Concept[] = [
     tags: ["Immagini AI", "Video AI", "Campagne"],
   },
 ];
+
+/** Percorso del case study di un concept. */
+export function conceptPath(slug: string): Route {
+  return `/progetti/${slug}` as Route;
+}
+
+export function getConcept(slug: string): Concept | undefined {
+  return concepts.find((concept) => concept.slug === slug);
+}
