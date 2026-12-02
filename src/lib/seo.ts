@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { pages, type PageKey } from "@/content/pages";
 import { services } from "@/content/services";
-import { isPlaceholderEmail, site } from "@/content/site";
+import { getPublicContactEmail, site } from "@/content/site";
 import { defaultLocale, localeSettings } from "@/i18n/config";
 
 /**
@@ -111,7 +111,7 @@ export function pageMetadata(key: PageKey): Metadata {
  * URL solo se il dominio è configurato, email solo se non è un segnaposto.
  */
 export function siteJsonLd() {
-  const email = isPlaceholderEmail(site.contactEmail) ? undefined : site.contactEmail;
+  const email = getPublicContactEmail() ?? undefined;
   const organizationId = indexingEnabled ? `${siteUrl}/#organization` : undefined;
 
   const organization = {

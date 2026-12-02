@@ -9,7 +9,7 @@ import { SmartLink } from "@/components/ui/smart-link";
 import { TextLink } from "@/components/ui/text-link";
 import { Wordmark } from "@/components/ui/wordmark";
 import { contactCtaLabel, contactNav, primaryNav } from "@/content/navigation";
-import { site } from "@/content/site";
+import { getPublicContactEmail, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { mailtoHref } from "@/lib/href";
 import { duration, ease, stagger } from "@/lib/motion";
@@ -57,6 +57,7 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
   const [state, setState] = useState<MenuState>("closed");
   const reduceMotion = useReducedMotion() ?? false;
   const variants = useMemo(() => menuVariants(reduceMotion), [reduceMotion]);
+  const email = getPublicContactEmail();
 
   const baseId = useId();
   const dialogId = `${baseId}-menu`;
@@ -228,9 +229,11 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
                 {contactCtaLabel}
               </ButtonLink>
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <TextLink variant="standalone" href={mailtoHref(site.contactEmail)}>
-                  {site.contactEmail}
-                </TextLink>
+                {email ? (
+                  <TextLink variant="standalone" href={mailtoHref(email)}>
+                    {email}
+                  </TextLink>
+                ) : null}
                 <p className="font-display text-small text-ink-muted">{site.payoff}</p>
               </div>
             </motion.div>

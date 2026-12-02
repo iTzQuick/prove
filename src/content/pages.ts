@@ -19,7 +19,8 @@ export const pages = {
   home: {
     path: "/",
     title: `${site.name} — ${site.payoff}`,
-    description: site.description.it,
+    description:
+      "QALVIO Labs progetta esperienze digitali, sviluppa tecnologia e crea nuove possibilità per le imprese: siti ed ecommerce, web app e automazioni, contenuti AI, brand design e crescita digitale.",
     status: "live",
   },
   services: {

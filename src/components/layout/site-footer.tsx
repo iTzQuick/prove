@@ -8,7 +8,8 @@ import { Wordmark } from "@/components/ui/wordmark";
 import { contactCtaLabel, contactNav, primaryNav } from "@/content/navigation";
 import { pages } from "@/content/pages";
 import { services } from "@/content/services";
-import { site } from "@/content/site";
+import { getPublicContactEmail, site } from "@/content/site";
+import { defaultLocale } from "@/i18n/config";
 import { mailtoHref } from "@/lib/href";
 
 import { CurrentYear } from "./current-year";
@@ -18,6 +19,7 @@ import { CurrentYear } from "./current-year";
  * I dati legali compaiono solo se compilati in src/content/site.ts.
  */
 export function SiteFooter() {
+  const email = getPublicContactEmail();
   const footerNav = [{ label: "Home", href: pages.home.path }, ...primaryNav, contactNav];
   const legal = [
     site.legal.companyName,
@@ -29,15 +31,26 @@ export function SiteFooter() {
       <Container>
         <Grid className="gap-y-14 pt-section-sm pb-14">
           <div className="col-span-4 md:col-span-8 lg:col-span-6">
-            <Eyebrow>Contatti</Eyebrow>
-            <p className="mt-6 max-w-[14ch] font-display text-h2">Hai un progetto in mente?</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
-              <ButtonLink href={contactNav.href} size="lg">
-                {contactCtaLabel}
-              </ButtonLink>
-              <TextLink variant="standalone" href={mailtoHref(site.contactEmail)}>
-                {site.contactEmail}
-              </TextLink>
+            {/* Le pagine con un invito finale proprio (data-final-cta) evitano il doppione */}
+            <div className="[body:has([data-final-cta])_&]:hidden">
+              <Eyebrow>Contatti</Eyebrow>
+              <p className="mt-6 max-w-[14ch] font-display text-h2">Hai un progetto in mente?</p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
+                <ButtonLink href={contactNav.href} size="lg">
+                  {contactCtaLabel}
+                </ButtonLink>
+                {email ? (
+                  <TextLink variant="standalone" href={mailtoHref(email)}>
+                    {email}
+                  </TextLink>
+                ) : null}
+              </div>
+            </div>
+            <div className="hidden [body:has([data-final-cta])_&]:block">
+              <Eyebrow>{site.positioning}</Eyebrow>
+              <p className="mt-6 max-w-[30ch] text-lead text-ink-muted">
+                {site.description[defaultLocale]}
+              </p>
             </div>
           </div>
 

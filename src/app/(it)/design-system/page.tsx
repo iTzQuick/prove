@@ -853,8 +853,8 @@ export default function DesignSystemPage() {
                   </TextLink>
                 </li>
                 <li>
-                  <TextLink variant="standalone" href={mailtoHref(site.contactEmail)}>
-                    {site.contactEmail}
+                  <TextLink variant="standalone" href={mailtoHref("nome@example.com")}>
+                    Link email (esempio)
                   </TextLink>
                 </li>
               </ul>

@@ -1,32 +1,28 @@
-import { Reveal } from "@/components/motion/reveal";
-import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
-import { Text } from "@/components/ui/text";
-import { Wordmark } from "@/components/ui/wordmark";
-import { site } from "@/content/site";
+import { Approach } from "@/components/home/approach";
+import { FinalCta } from "@/components/home/final-cta";
+import { Hero } from "@/components/home/hero";
+import { Manifesto } from "@/components/home/manifesto";
+import { SelectedWork } from "@/components/home/selected-work";
+import { Services } from "@/components/home/services";
+import { WhyQalvio } from "@/components/home/why-qalvio";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata("home");
 
 /**
- * Pagina temporanea: verrà sostituita dalla Home nella Fase 3.
+ * Homepage. Alternanza di superfici: scuro (hero) → chiaro (manifesto) → scuro (servizi)
+ * → chiaro (concept) → scuro (metodo) → chiaro (perché QALVIO) → scuro (invito finale).
  */
 export default function HomePage() {
   return (
-    <Section spacing="none" className="flex min-h-[70dvh] items-center py-section">
-      <Container>
-        <Reveal trigger="mount">
-          <h1>
-            <Wordmark size="lg" />
-          </h1>
-          <Text size="lead" tone="muted" className="mt-6">
-            {site.payoff}
-          </Text>
-          <Text size="small" tone="muted" className="mt-16">
-            Sito in costruzione.
-          </Text>
-        </Reveal>
-      </Container>
-    </Section>
+    <>
+      <Hero />
+      <Manifesto />
+      <Services />
+      <SelectedWork />
+      <Approach />
+      <WhyQalvio />
+      <FinalCta />
+    </>
   );
 }
