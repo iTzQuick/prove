@@ -27,8 +27,8 @@ export const pages = {
     path: "/servizi",
     title: "Servizi",
     description:
-      "Le cinque aree di QALVIO Labs: Digital Experience, Business Automation, AI Creative, Brand & Design e Digital Growth.",
-    status: "draft",
+      "Le cinque aree di QALVIO Labs: Digital Experience, Business Automation, AI Creative, Brand & Design e Digital Growth. Dall'idea alla crescita di un progetto digitale.",
+    status: "live",
   },
   projects: {
     path: "/progetti",

@@ -1,6 +1,9 @@
+import type { Route } from "next";
+
 /**
  * Le cinque aree di business di QALVIO Labs.
- * Lo slug diventerà l'URL della pagina di dettaglio (/servizi/<slug>) nella Fase 4.
+ * Ogni area ha una pagina di dettaglio su /servizi/<slug> e una sezione con id="<slug>"
+ * nella pagina /servizi (destinazione dei link /servizi#<slug> della homepage).
  */
 export type Service = {
   index: string;
@@ -48,3 +51,12 @@ export const services: Service[] = [
     capabilities: ["Manutenzione", "Ottimizzazione", "Supporto"],
   },
 ];
+
+/** Percorso della pagina di dettaglio di un'area. */
+export function servicePath(slug: string): Route {
+  return `/servizi/${slug}` as Route;
+}
+
+export function getService(slug: string): Service | undefined {
+  return services.find((service) => service.slug === slug);
+}

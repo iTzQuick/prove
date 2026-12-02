@@ -136,3 +136,39 @@ export function siteJsonLd() {
 
   return { "@context": "https://schema.org", "@graph": [organization, website] };
 }
+
+type ServiceJsonLdInput = { title: string; slug: string; description: string };
+
+/**
+ * Dati strutturati di una pagina servizio: Service (fornito da QALVIO Labs) e, solo con il
+ * dominio configurato, BreadcrumbList con URL assoluti.
+ */
+export function serviceJsonLd({ title, slug, description }: ServiceJsonLdInput) {
+  const url = absoluteUrl(`/servizi/${slug}`);
+  const service = {
+    "@type": "Service",
+    name: title,
+    serviceType: title,
+    description,
+    inLanguage: localeSettings[defaultLocale].htmlLang,
+    ...(indexingEnabled ? { url } : {}),
+    provider: indexingEnabled
+      ? { "@id": `${siteUrl}/#organization` }
+      : { "@type": "Organization", name: site.name },
+  };
+
+  const breadcrumbs = indexingEnabled
+    ? [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+            { "@type": "ListItem", position: 2, name: "Servizi", item: absoluteUrl("/servizi") },
+            { "@type": "ListItem", position: 3, name: title, item: url },
+          ],
+        },
+      ]
+    : [];
+
+  return { "@context": "https://schema.org", "@graph": [service, ...breadcrumbs] };
+}
