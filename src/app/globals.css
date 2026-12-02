@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/*
+ * Fase 0 (setup): solo l'import di Tailwind CSS v4.
+ * I design token (colori, tipografia, spaziature, motion) verranno definiti nella Fase 1
+ * con la direttiva @theme, direttamente in questo file.
+ */
