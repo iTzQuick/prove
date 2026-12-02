@@ -25,6 +25,7 @@ import { Tag } from "@/components/ui/tag";
 import { Text } from "@/components/ui/text";
 import { TextLink } from "@/components/ui/text-link";
 import { Wordmark } from "@/components/ui/wordmark";
+import { services } from "@/content/services";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { mailtoHref } from "@/lib/href";
@@ -265,34 +266,6 @@ const semanticSpacing = [
     use: "Ritmo delle sezioni compatte",
   },
   { token: "section", className: "w-section", range: "80 → 176px", use: "Ritmo delle sezioni" },
-] as const;
-
-const businessAreas = [
-  {
-    index: "01",
-    title: "Digital Experience",
-    description: "Siti web, ecommerce, landing page e UX/UI.",
-  },
-  {
-    index: "02",
-    title: "Business Automation",
-    description: "Web app, dashboard, automazioni e gestione dati.",
-  },
-  {
-    index: "03",
-    title: "AI Creative",
-    description: "Immagini, video e campagne realizzati con l'intelligenza artificiale.",
-  },
-  {
-    index: "04",
-    title: "Brand & Design",
-    description: "Branding, identità visiva e comunicazione.",
-  },
-  {
-    index: "05",
-    title: "Digital Growth",
-    description: "Manutenzione, ottimizzazione e supporto continuativo.",
-  },
 ] as const;
 
 const durations = [
@@ -1019,8 +992,14 @@ export default function DesignSystemPage() {
         >
           <DsBlock title="Indice editoriale" note="Le cinque aree di QALVIO Labs" divider={false}>
             <IndexList>
-              {businessAreas.map((area) => (
-                <IndexListItem key={area.index} href="#interattivi" {...area} />
+              {services.map((service) => (
+                <IndexListItem
+                  key={service.slug}
+                  href="#interattivi"
+                  index={service.index}
+                  title={service.title}
+                  description={service.summary}
+                />
               ))}
             </IndexList>
           </DsBlock>

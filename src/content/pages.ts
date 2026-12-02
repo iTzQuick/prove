@@ -1,0 +1,54 @@
+import type { Route } from "next";
+
+import { site } from "./site";
+
+/**
+ * Registro delle pagine: unica fonte per percorsi, titoli e descrizioni SEO.
+ * - live: pubblicata, indicizzabile, inclusa nella sitemap;
+ * - draft: in preparazione, noindex ed esclusa dalla sitemap.
+ */
+export type PageEntry = {
+  path: Route;
+  /** Titolo breve: diventa "<titolo> — QALVIO Labs". */
+  title: string;
+  description: string;
+  status: "live" | "draft";
+};
+
+export const pages = {
+  home: {
+    path: "/",
+    title: `${site.name} — ${site.payoff}`,
+    description: site.description.it,
+    status: "live",
+  },
+  services: {
+    path: "/servizi",
+    title: "Servizi",
+    description:
+      "Le cinque aree di QALVIO Labs: Digital Experience, Business Automation, AI Creative, Brand & Design e Digital Growth.",
+    status: "draft",
+  },
+  projects: {
+    path: "/progetti",
+    title: "Progetti",
+    description:
+      "Concept dimostrativi che mostrano l'approccio di QALVIO Labs a siti, piattaforme, automazioni e identità visive.",
+    status: "draft",
+  },
+  studio: {
+    path: "/studio",
+    title: "Studio",
+    description:
+      "QALVIO Labs è un Digital Innovation Studio: approccio, metodo e valori con cui progettiamo.",
+    status: "draft",
+  },
+  contacts: {
+    path: "/contatti",
+    title: "Contatti",
+    description: "Scrivi a QALVIO Labs per raccontare il tuo progetto digitale.",
+    status: "draft",
+  },
+} satisfies Record<string, PageEntry>;
+
+export type PageKey = keyof typeof pages;

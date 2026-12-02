@@ -1,15 +1,19 @@
 import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
+import { Section } from "@/components/ui/section";
 import { Text } from "@/components/ui/text";
 import { Wordmark } from "@/components/ui/wordmark";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("home");
 
 /**
  * Pagina temporanea: verrà sostituita dalla Home nella Fase 3.
  */
 export default function HomePage() {
   return (
-    <main className="flex min-h-dvh flex-col justify-center">
+    <Section spacing="none" className="flex min-h-[70dvh] items-center py-section">
       <Container>
         <Reveal trigger="mount">
           <h1>
@@ -23,6 +27,6 @@ export default function HomePage() {
           </Text>
         </Reveal>
       </Container>
-    </main>
+    </Section>
   );
 }
