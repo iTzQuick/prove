@@ -1,7 +1,237 @@
 @import "tailwindcss";
 
 /*
- * Fase 0 (setup): solo l'import di Tailwind CSS v4.
- * I design token (colori, tipografia, spaziature, motion) verranno definiti nella Fase 1
- * con la direttiva @theme, direttamente in questo file.
+ * QALVIO Labs — Design token
+ * ---------------------------------------------------------------------------------------------
+ * Unica fonte dei valori visivi del sito. Tailwind CSS v4 genera le utility da @theme
+ * (es. --color-canvas → bg-canvas, --text-h1 → text-h1, --spacing-gutter → px-gutter).
+ *
+ * Le scale di default di Tailwind per colori, dimensioni del testo, font e raggi sono azzerate
+ * di proposito: si possono usare solo i valori del sistema.
  */
+
+/* ── 1. Primitivi e scale ─────────────────────────────────────────────────────────────────── */
+
+/* "static": tutte le variabili sono sempre emesse, anche se nessuna utility le usa ancora */
+@theme static {
+  /* Palette approvata */
+  --color-*: initial;
+  --color-graphite-900: #0f1116; /* Graphite: sfondo principale */
+  --color-graphite-800: #1e222a; /* Graphite soft: superfici */
+  --color-lime: #d8ff43; /* Electric Lime: accento, con moderazione */
+  --color-warm-white: #f4f2ed; /* Warm White: testo su scuro, sfondo delle sezioni chiare */
+  --color-steel: #8a9099; /* Steel Gray: testo secondario su scuro */
+
+  /*
+   * Token semantici — tema scuro (default).
+   * I componenti usano SOLO questi token; il tema chiaro li ridefinisce più sotto.
+   * Valori derivati (non in palette) ottenuti miscelando i colori approvati:
+   *   #2A2C30 = Warm White 12% su Graphite      #E9E7E2 = Graphite 5% su Warm White
+   *   #D4D3CF = Graphite 14% su Warm White       #53575E = Steel 55% + Graphite 45%
+   *   #DFFC6E = Warm White 25% su Lime
+   */
+  --color-canvas: #0f1116; /* sfondo di pagina */
+  --color-surface: #1e222a; /* card e pannelli */
+  --color-ink: #f4f2ed; /* testo primario */
+  --color-ink-muted: #8a9099; /* testo secondario (5.87:1 su canvas, 4.96:1 su surface) */
+  --color-line: #2a2c30; /* filetti decorativi */
+  --color-line-strong: #8a9099; /* bordi dei controlli (≥ 3:1) */
+  --color-accent: #d8ff43; /* enfasi per testo e segni */
+  --color-action: #d8ff43; /* sfondo dell'azione primaria */
+  --color-action-hover: #dffc6e;
+  --color-on-action: #0f1116; /* testo sull'azione primaria */
+  --color-focus: #d8ff43; /* anello di focus */
+
+  /* Famiglie: vedi @theme inline (le variabili arrivano da next/font) */
+  --font-*: initial;
+
+  /*
+   * Scala tipografica fluida: min a 390px, max a 1440px.
+   * Display e titoli in Space Grotesk, testi e interfaccia in Inter.
+   */
+  --text-*: initial;
+  --text-display: clamp(3.25rem, 1.6rem + 7.2vw, 9rem);
+  --text-display--line-height: 0.92;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 500;
+  --text-h1: clamp(2.5rem, 1.5rem + 4.5vw, 5.5rem);
+  --text-h1--line-height: 0.98;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h1--font-weight: 500;
+  --text-h2: clamp(2rem, 1.35rem + 2.8vw, 3.75rem);
+  --text-h2--line-height: 1.04;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h2--font-weight: 500;
+  --text-h3: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --text-h3--line-height: 1.12;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h3--font-weight: 500;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.3;
+  --text-h4--letter-spacing: -0.01em;
+  --text-h4--font-weight: 500;
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.005em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.55;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.14em;
+  --text-label--font-weight: 500;
+
+  /*
+   * Spaziature. L'unità base resta 4px (p-1 = 4px, p-6 = 24px, …).
+   * Token semantici fluidi per il ritmo di pagina.
+   */
+  --spacing-gutter: clamp(1.25rem, 0.5rem + 3.2vw, 3rem); /* margini laterali: 20 → 48px */
+  --spacing-grid-gap: clamp(1rem, 0.6rem + 1.4vw, 1.5rem); /* gap della griglia: 16 → 24px */
+  --spacing-section-sm: clamp(3.5rem, 2rem + 5vw, 6.5rem); /* sezioni compatte: 56 → 104px */
+  --spacing-section: clamp(5rem, 2.5rem + 9vw, 11rem); /* sezioni: 80 → 176px */
+
+  /* Larghezze massime */
+  --container-site: 90rem; /* 1440px */
+  --container-narrow: 60rem; /* 960px */
+  --container-prose: 42rem; /* 672px: misura di lettura */
+
+  /* Breakpoint: valori standard di Tailwind (sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536) */
+
+  /* Raggi: angoli quasi netti; rounded-full resta disponibile per tag e indicatori */
+  --radius-*: initial;
+  --radius-xs: 0.125rem; /* 2px */
+  --radius-sm: 0.25rem; /* 4px */
+
+  /* Curve di movimento (rispecchiate in src/lib/motion.ts per Motion) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── 2. Temi ──────────────────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* Ridichiarati per poter annidare una sezione scura dentro una chiara */
+  [data-theme="dark"] {
+    --color-canvas: #0f1116;
+    --color-surface: #1e222a;
+    --color-ink: #f4f2ed;
+    --color-ink-muted: #8a9099;
+    --color-line: #2a2c30;
+    --color-line-strong: #8a9099;
+    --color-accent: #d8ff43;
+    --color-action: #d8ff43;
+    --color-action-hover: #dffc6e;
+    --color-on-action: #0f1116;
+    --color-focus: #d8ff43;
+  }
+
+  /*
+   * Tema chiaro (sezioni editoriali su Warm White).
+   * Il Lime non è leggibile su chiaro (1.03:1): qui accento, azione e focus diventano Graphite.
+   */
+  [data-theme="light"] {
+    color-scheme: light;
+    --color-canvas: #f4f2ed;
+    --color-surface: #e9e7e2;
+    --color-ink: #0f1116;
+    --color-ink-muted: #53575e; /* 6.49:1 su canvas, 5.87:1 su surface */
+    --color-line: #d4d3cf;
+    --color-line-strong: #53575e;
+    --color-accent: #0f1116;
+    --color-action: #0f1116;
+    --color-action-hover: #2a2c30;
+    --color-on-action: #f4f2ed;
+    --color-focus: #0f1116;
+  }
+}
+
+/* ── 3. Base ──────────────────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-graphite-900);
+  }
+
+  /* Focus sempre visibile da tastiera, mai rimosso */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  /* Movimento ridotto: transizioni e animazioni CSS praticamente istantanee */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ── 4. Utility del sistema ───────────────────────────────────────────────────────────────── */
+
+/* Sottolineatura animata: filetto di base + linea d'accento che cresce al passaggio del mouse */
+@utility link-underline {
+  background-image:
+    linear-gradient(var(--color-accent), var(--color-accent)),
+    linear-gradient(var(--color-line-strong), var(--color-line-strong));
+  background-repeat: no-repeat;
+  background-position:
+    0 100%,
+    0 100%;
+  background-size:
+    0% 1px,
+    100% 1px;
+  padding-bottom: 0.2em;
+  transition: background-size 500ms var(--ease-out-expo);
+}
+
+@utility link-underline-active {
+  background-size:
+    100% 1px,
+    100% 1px;
+}
