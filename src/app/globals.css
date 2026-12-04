@@ -205,8 +205,10 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }
@@ -234,4 +236,108 @@
   background-size:
     100% 1px,
     100% 1px;
+}
+
+/* ── 5. Comparse ──────────────────────────────────────────────────────────────────────────── */
+
+/*
+ * Animazioni di comparsa dei componenti in src/components/motion (Reveal, RevealText, Stagger,
+ * DrawLine). Il contenuto è sempre visibile nell'HTML:
+ * - data-reveal-state="play" anima subito (trigger "mount"), anche senza JavaScript;
+ * - "pending" nasconde un elemento ancora fuori dallo schermo: lo imposta RevealController
+ *   solo quando JavaScript è attivo, poi passa a "play" quando l'elemento entra nello schermo.
+ * Proprietà non ereditate: ritardi e distanze non passano agli elementi annidati.
+ */
+@property --qv-delay {
+  syntax: "<time>";
+  inherits: false;
+  initial-value: 0s;
+}
+
+@property --qv-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 24px;
+}
+
+@keyframes qv-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--qv-y), 0);
+  }
+}
+
+@keyframes qv-word {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+}
+
+@keyframes qv-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes qv-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Dissolvenza con leggero spostamento verso l'alto (Reveal, StaggerItem) */
+[data-reveal="rise"][data-reveal-state="pending"],
+[data-reveal="group"][data-reveal-state="pending"] > [data-reveal-item] {
+  opacity: 0;
+  transform: translate3d(0, var(--qv-y), 0);
+}
+
+[data-reveal="rise"][data-reveal-state="play"],
+[data-reveal="group"][data-reveal-state="play"] > [data-reveal-item] {
+  animation: qv-rise 700ms var(--ease-out-expo) var(--qv-delay) both;
+}
+
+/* Titoli parola per parola, da una maschera (RevealText) */
+[data-reveal="words"][data-reveal-state="pending"] [data-reveal-word] {
+  transform: translate3d(0, 110%, 0);
+}
+
+[data-reveal="words"][data-reveal-state="play"] [data-reveal-word] {
+  animation: qv-word 1000ms var(--ease-out-expo) var(--qv-delay) both;
+}
+
+/* Filetti che si disegnano (DrawLine) */
+[data-reveal="draw-x"][data-reveal-state="pending"] {
+  transform: scaleX(0);
+}
+
+[data-reveal="draw-y"][data-reveal-state="pending"] {
+  transform: scaleY(0);
+}
+
+[data-reveal="draw-x"][data-reveal-state="play"] {
+  animation: qv-draw-x 1400ms var(--ease-in-out-quart) var(--qv-delay) both;
+}
+
+[data-reveal="draw-y"][data-reveal-state="play"] {
+  animation: qv-draw-y 1400ms var(--ease-in-out-quart) var(--qv-delay) both;
+}
+
+/* Movimento ridotto e stampa: tutto subito nella posizione finale */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal-item],
+  [data-reveal-word] {
+    animation: none !important;
+  }
+}
+
+@media print {
+  [data-reveal],
+  [data-reveal-item],
+  [data-reveal-word] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

@@ -1,7 +1,15 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type TransitionEvent,
+} from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -12,38 +20,32 @@ import { contactCtaLabel, contactNav, primaryNav } from "@/content/navigation";
 import { getPublicContactEmail, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { mailtoHref } from "@/lib/href";
-import { duration, ease, stagger } from "@/lib/motion";
+import { stagger } from "@/lib/motion";
 import { isActivePath } from "@/lib/navigation";
 
 type MenuState = "closed" | "open" | "closing";
 
 const desktopQuery = "(min-width: 48rem)";
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-function menuVariants(reduceMotion: boolean) {
-  const time = (seconds: number) => (reduceMotion ? 0 : seconds);
+/** Tempo massimo della chiusura animata: oltre, il menu si chiude comunque. */
+const CLOSE_FALLBACK_MS = 800;
 
-  const panel: Variants = {
-    closed: {
-      clipPath: "inset(0% 0% 100% 0%)",
-      transition: { duration: time(duration.base + 0.1), ease: ease.inOutQuart },
-    },
-    open: {
-      clipPath: "inset(0% 0% 0% 0%)",
-      transition: {
-        duration: time(duration.slow),
-        ease: ease.inOutQuart,
-        delayChildren: time(0.25),
-        staggerChildren: time(stagger.base * 0.75),
-      },
-    },
-  };
+/**
+ * Animazioni in CSS (curve e durate del sistema di movimento):
+ * il pannello si apre dall'alto con clip-path (700ms, in-out-quart) e si chiude in 500ms;
+ * le voci compaiono in sequenza dopo 250ms (700ms, out-expo) e spariscono in 200ms.
+ */
+const panelClasses =
+  "[clip-path:inset(0%_0%_100%_0%)] transition-[clip-path] duration-500 ease-in-out-quart data-[state=open]:[clip-path:inset(0%_0%_0%_0%)] data-[state=open]:duration-700";
 
-  const item: Variants = {
-    closed: { opacity: 0, y: reduceMotion ? 0 : 24, transition: { duration: time(duration.fast) } },
-    open: { opacity: 1, y: 0, transition: { duration: time(duration.slow), ease: ease.outExpo } },
-  };
+const itemClasses =
+  "translate-y-6 opacity-0 transition-[opacity,translate] duration-200 group-data-[state=open]/menu:translate-y-0 group-data-[state=open]/menu:opacity-100 group-data-[state=open]/menu:delay-(--item-delay) group-data-[state=open]/menu:duration-700 group-data-[state=open]/menu:ease-out-expo motion-reduce:translate-y-0";
 
-  return { panel, item };
+function itemDelay(position: number) {
+  return {
+    "--item-delay": `${250 + Math.round(position * stagger.base * 0.75 * 1000)}ms`,
+  } as CSSProperties;
 }
 
 /**
@@ -54,9 +56,9 @@ function menuVariants(reduceMotion: boolean) {
  */
 export function MobileMenu({ pathname, className }: { pathname: string; className?: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
   const [state, setState] = useState<MenuState>("closed");
-  const reduceMotion = useReducedMotion() ?? false;
-  const variants = useMemo(() => menuVariants(reduceMotion), [reduceMotion]);
   const email = getPublicContactEmail();
 
   const baseId = useId();
@@ -66,6 +68,7 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
 
   const finishClose = useCallback(
     (restoreFocus: boolean) => {
+      window.clearTimeout(closeTimer.current);
       const dialog = dialogRef.current;
       if (dialog?.open) dialog.close();
       document.documentElement.style.removeProperty("overflow");
@@ -76,17 +79,30 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
   );
 
   const requestClose = useCallback(() => {
-    if (reduceMotion) finishClose(true);
-    else setState("closing");
-  }, [reduceMotion, finishClose]);
+    if (window.matchMedia(reducedMotionQuery).matches) {
+      finishClose(true);
+      return;
+    }
+    setState("closing");
+    // Se la transizione non termina (scheda in background, stili non caricati) si chiude comunque.
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => finishClose(true), CLOSE_FALLBACK_MS);
+  }, [finishClose]);
 
   function openMenu() {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
     dialog.showModal();
+    // Calcola lo stato chiuso prima di aprire, così la transizione parte da lì.
+    void panelRef.current?.getBoundingClientRect();
     document.documentElement.style.overflow = "hidden";
     setState("open");
     document.getElementById(closeId)?.focus();
+  }
+
+  function onPanelTransitionEnd(event: TransitionEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget || event.propertyName !== "clip-path") return;
+    if (state === "closing") finishClose(true);
   }
 
   // Se lo schermo diventa desktop con il menu aperto, il menu si chiude.
@@ -102,6 +118,7 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
   // Sblocca lo scroll se il componente viene smontato a menu aperto.
   useEffect(
     () => () => {
+      window.clearTimeout(closeTimer.current);
       document.documentElement.style.removeProperty("overflow");
     },
     [],
@@ -144,15 +161,12 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
         onClick={onDialogClick}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-transparent p-0 text-ink backdrop:bg-transparent"
       >
-        <motion.div
+        <div
+          ref={panelRef}
           data-menu-backdrop
-          variants={variants.panel}
-          initial="closed"
-          animate={state === "open" ? "open" : "closed"}
-          onAnimationComplete={(definition) => {
-            if (definition === "closed" && state === "closing") finishClose(true);
-          }}
-          className="flex min-h-full flex-col bg-canvas"
+          data-state={state === "open" ? "open" : "closed"}
+          onTransitionEnd={onPanelTransitionEnd}
+          className={cn("group/menu flex min-h-full flex-col bg-canvas", panelClasses)}
         >
           <Container className="flex h-16 shrink-0 items-center justify-between gap-6 border-b border-line">
             <SmartLink
@@ -184,10 +198,10 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
               {primaryNav.map((item, index) => {
                 const active = isActivePath(pathname, item.href);
                 return (
-                  <motion.li
+                  <li
                     key={item.href}
-                    variants={variants.item}
-                    className="border-t border-line"
+                    style={itemDelay(index)}
+                    className={cn("border-t border-line", itemClasses)}
                   >
                     <SmartLink
                       href={item.href}
@@ -211,14 +225,17 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
                         />
                       ) : null}
                     </SmartLink>
-                  </motion.li>
+                  </li>
                 );
               })}
             </ul>
           </Container>
 
           <Container data-menu-backdrop className="pb-10">
-            <motion.div variants={variants.item} className="flex flex-col gap-8">
+            <div
+              style={itemDelay(primaryNav.length)}
+              className={cn("flex flex-col gap-8", itemClasses)}
+            >
               <ButtonLink
                 href={contactNav.href}
                 size="lg"
@@ -236,9 +253,9 @@ export function MobileMenu({ pathname, className }: { pathname: string; classNam
                 ) : null}
                 <p className="font-display text-small text-ink-muted">{site.payoff}</p>
               </div>
-            </motion.div>
+            </div>
           </Container>
-        </motion.div>
+        </div>
       </dialog>
     </>
   );

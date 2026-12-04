@@ -7,11 +7,30 @@ nascosta o disattivata e lo dichiara apertamente.
 Le variabili d'ambiente vengono lette **durante la build**: dopo ogni modifica serve una nuova
 build (o un nuovo deploy). L'elenco completo, con i commenti, è in [`.env.example`](../.env.example).
 
+La checklist per la pubblicazione è al [punto 8](#8-checklist-per-il-lancio).
+
+## Stato attuale
+
+**Già operativo, senza configurazione**
+
+- Tutte le pagine: homepage, servizi (indice e cinque aree), portfolio con i quattro concept,
+  Studio, Contatti, Privacy, Cookie, 404.
+- SEO tecnica: titoli e descrizioni, dati strutturati, sitemap e `robots.txt` generati in
+  automatico, `noindex` sulle pagine incomplete.
+- Modulo contatti lato sito: validazione, accessibilità, campo trappola per i bot,
+  funzionamento anche senza JavaScript, messaggi onesti quando l'invio non è possibile.
+- Header di sicurezza (Content Security Policy e altri, in `next.config.ts`).
+- Nessun cookie, nessuna archiviazione locale, nessuna richiesta a domini terzi.
+- Contenuti visibili anche senza JavaScript; animazioni ridotte quando il sistema lo chiede.
+
+**Richiede configurazione**: le voci della tabella seguente. Finché mancano, nulla di
+provvisorio è mostrato.
+
 ## Riepilogo
 
 | Cosa                                                             | Dove                                                  | Senza valore                                    |
 | ---------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
-| Dominio definitivo e URL canonico                                | `NEXT_PUBLIC_SITE_URL`                                | Sito non indicizzabile, URL relativi            |
+| Dominio definitivo e URL canonico                                | `NEXT_PUBLIC_SITE_URL`                                | Sito non indicizzabile, nessun canonical        |
 | Email professionale                                              | `NEXT_PUBLIC_CONTACT_EMAIL`                           | Nessuna email mostrata nel sito                 |
 | Ricezione del modulo contatti                                    | `CONTACT_FORM_ENDPOINT` (+ `CONTACT_FORM_ACCESS_KEY`) | Modulo visibile, invio disattivato e dichiarato |
 | Prenotazione consulenze                                          | `BOOKING_URL`                                         | Blocco di prenotazione nascosto                 |
@@ -23,7 +42,11 @@ build (o un nuovo deploy). L'elenco completo, con i commenti, è in [`.env.examp
 `NEXT_PUBLIC_SITE_URL=https://www.dominio.it` (senza barra finale), **solo in produzione**.
 
 Con questo valore canonical, Open Graph, sitemap e `robots.txt` usano il dominio definitivo e il
-sito diventa indicizzabile. Nelle anteprime va lasciato vuoto: le pagine restano `noindex`.
+sito diventa indicizzabile. Nelle anteprime va lasciato vuoto: le pagine restano `noindex`,
+`robots.txt` chiude tutto e non viene emesso alcun canonical (eviterebbe di puntare a un host
+provvisorio). Anche con il dominio configurato restano sempre `noindex` la 404 e
+`/design-system`; Contatti, Privacy e Cookie restano `noindex` finché non sono complete
+(punti 3 e 5).
 
 ## 2. Email professionale
 
@@ -138,3 +161,57 @@ Per questo non c'è un banner di consenso.
 Dopo la pubblicazione va verificato che il fornitore di hosting non aggiunga propri cookie.
 Se in futuro si aggiungono statistiche, pixel, video o mappe incorporati, la pagina `/cookie`
 va aggiornata **prima** dell'attivazione e va valutato il banner di consenso.
+
+## 7. Hosting e sicurezza
+
+- Serve un hosting con **runtime Node.js** (Node 20.9 o superiore), non un semplice hosting di
+  file statici: il modulo contatti usa un'azione server e gli URL inesistenti sono gestiti dal
+  server con risposta 404. Vanno bene, ad esempio, Vercel, Netlify o un server Node con
+  `npm run build` e `npm run start`.
+- Il sito va servito solo in **https** (l'header `Strict-Transport-Security` è già impostato).
+- Gli header di sicurezza sono definiti in `next.config.ts`. La Content Security Policy consente
+  solo risorse del sito stesso: se in futuro si aggiungono servizi esterni (statistiche, video,
+  mappe, widget), vanno autorizzati lì, insieme all'aggiornamento della pagina Cookie.
+- Le chiavi (`CONTACT_FORM_ACCESS_KEY`) vanno inserite solo nel pannello dell'hosting, mai nel
+  codice. Le variabili senza prefisso `NEXT_PUBLIC_` non arrivano al browser.
+- Consigliato: un limite di frequenza per le richieste a `/contatti` dalle regole dell'hosting.
+
+## 8. Checklist per il lancio
+
+Ogni voce dipende da una scelta o da un account che il sito non può creare da solo.
+
+**Prima del deploy**
+
+- [ ] **Dominio** acquistato e collegato all'hosting, con certificato https.
+- [ ] **Email professionale** attiva sul dominio → `NEXT_PUBLIC_CONTACT_EMAIL`.
+- [ ] **Hosting** scelto (punto 7) → `providers.hosting` in `legal.ts`.
+- [ ] **Variabili d'ambiente** inserite nel pannello dell'hosting, solo in produzione:
+      `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`, `CONTACT_FORM_ENDPOINT`
+      (+ `CONTACT_FORM_ACCESS_KEY` se richiesta), `BOOKING_URL`.
+- [ ] **Servizio di ricezione del modulo** scelto e attivato (punto 3) →
+      `providers.contactForm` in `legal.ts`.
+- [ ] **Piattaforma di prenotazione** con un evento pubblico (punto 4) → `providers.booking`.
+- [ ] **Dati legali** compilati con un consulente (punto 5): titolare, P.IVA, sede, email
+      privacy, tempi di conservazione, base giuridica, data di revisione.
+- [ ] **Privacy e Cookie** riviste dal consulente: l'avviso "Bozza" sparisce da solo quando
+      `legal.ts` è completo.
+- [ ] Facoltativo: nome del fondatore (`founder.name`), logo SVG definitivo, fasce di budget.
+
+**Dopo il deploy**
+
+- [ ] `https://<dominio>/robots.txt` consente l'accesso e indica la sitemap.
+- [ ] `https://<dominio>/sitemap.xml` elenca solo pagine complete, tutte sul dominio definitivo.
+- [ ] Il codice sorgente di una pagina mostra `canonical` e `og:url` sul dominio definitivo e
+      `robots` con `index, follow`; la 404 e `/design-system` restano `noindex`.
+- [ ] L'anteprima di condivisione di un link (es. in un'app di messaggistica) mostra
+      l'immagine `/og-image.png`.
+- [ ] Gli header di sicurezza sono presenti (es. con gli strumenti per sviluppatori del
+      browser, scheda Rete) e la console non mostra violazioni della CSP.
+- [ ] Il browser non mostra cookie per il dominio (verifica del punto 6 sull'hosting reale).
+- [ ] **Invio di prova del modulo**: la richiesta arriva davvero al servizio scelto e solo
+      allora il sito mostra "Richiesta inviata".
+- [ ] Il link di prenotazione apre la piattaforma corretta in una nuova scheda.
+- [ ] Un URL inesistente risponde con stato 404 e mostra la pagina del sito.
+- [ ] Misura delle prestazioni sul sito pubblicato (es. PageSpeed Insights); i dati reali degli
+      utenti (Core Web Vitals) saranno disponibili solo dopo alcune settimane di traffico.
+- [ ] Facoltativo: registrazione del dominio in Google Search Console e invio della sitemap.

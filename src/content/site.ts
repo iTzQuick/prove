@@ -24,7 +24,7 @@ type SiteConfig = {
 
 /**
  * Dati generali del sito: unica fonte per nome, payoff, contatti e dati legali.
- * I valori segnati con TODO vanno compilati prima della pubblicazione.
+ * Email e dati legali si configurano senza toccare questo file: vedi docs/CONFIGURAZIONE.md.
  */
 export const site: SiteConfig = {
   name: "QALVIO Labs",

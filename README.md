@@ -6,7 +6,8 @@ Sito ufficiale di **QALVIO Labs** — _Designed to evolve._
 
 - [Next.js](https://nextjs.org) 16 (App Router) · React 19 · TypeScript 5.9 (strict)
 - Tailwind CSS 4 (configurazione CSS-first con `@theme` in `src/app/globals.css`)
-- Motion (Framer Motion) per le animazioni, con supporto a `prefers-reduced-motion`
+- Animazioni di comparsa in CSS (contenuto visibile anche senza JavaScript) e Motion (Framer
+  Motion) per le transizioni interattive, con supporto a `prefers-reduced-motion`
 - ESLint 9 (`eslint-config-next`) · Prettier 3 (con ordinamento delle classi Tailwind)
 
 ## Requisiti
@@ -39,7 +40,7 @@ src/
 │   ├── ui/              # componenti base (Button, Heading, Container, …)
 │   ├── layout/          # Header, Footer, menu mobile
 │   ├── sections/        # blocchi di pagina (Hero, indice servizi, …)
-│   └── motion/          # componenti di animazione (client component)
+│   └── motion/          # comparse (Reveal, RevealText, Stagger, DrawLine) e RevealController
 ├── content/             # contenuti tipizzati (site.ts: nome, payoff, email di contatto)
 ├── i18n/                # configurazione lingue (oggi solo "it")
 ├── lib/                 # utility (cn, …)

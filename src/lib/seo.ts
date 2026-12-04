@@ -81,12 +81,13 @@ export function buildMetadata({
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    // Canonical e og:url solo con il dominio definitivo: senza, punterebbero a un host provvisorio.
+    ...(indexingEnabled ? { alternates: { canonical: path } } : {}),
     openGraph: {
       type: "website",
       locale: ogLocale,
       siteName: site.name,
-      url: path,
+      ...(indexingEnabled ? { url: path } : {}),
       title: fullTitle,
       description,
       images: [ogImage],
@@ -95,6 +96,13 @@ export function buildMetadata({
     robots: index ? { index: true, follow: true } : { index: false, follow: indexingEnabled },
   };
 }
+
+/** Pagina 404: mai indicizzata, né seguita. Usata da not-found.tsx e dalla rotta [...percorso]. */
+export const notFoundMetadata: Metadata = {
+  title: "Pagina non trovata",
+  description: "La pagina richiesta non esiste o è stata spostata.",
+  robots: { index: false, follow: false },
+};
 
 /** Metadati di una pagina del registro (src/content/pages.ts). */
 export function pageMetadata(key: PageKey): Metadata {

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
-import { MotionProvider } from "@/components/motion/motion-provider";
+import { RevealController } from "@/components/motion/reveal-controller";
 import { JsonLd } from "@/components/seo/json-ld";
 import { localeSettings, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
@@ -29,7 +29,8 @@ export default function ItalianRootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <JsonLd data={siteJsonLd()} />
-        <MotionProvider>{children}</MotionProvider>
+        {children}
+        <RevealController />
       </body>
     </html>
   );

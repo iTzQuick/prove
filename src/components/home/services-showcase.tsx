@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useState, type SyntheticEvent } from "react";
 
 import { Grid } from "@/components/ui/grid";
@@ -48,18 +48,21 @@ export function ServicesShowcase({ services }: { services: Service[] }) {
       <div aria-hidden="true" className="hidden lg:col-span-4 lg:col-start-9 lg:block">
         <div className="sticky top-28">
           <div className="relative aspect-square overflow-hidden rounded-xs border border-line">
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={current.slug}
-                className="absolute inset-0 p-6"
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: duration.base, ease: ease.outExpo }}
-              >
-                <ServiceGlyph slug={current.slug} />
-              </motion.div>
-            </AnimatePresence>
+            {/* Movimento ridotto: niente scala, solo il cambio di glifo */}
+            <MotionConfig reducedMotion="user">
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={current.slug}
+                  className="absolute inset-0 p-6"
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: duration.base, ease: ease.outExpo }}
+                >
+                  <ServiceGlyph slug={current.slug} />
+                </motion.div>
+              </AnimatePresence>
+            </MotionConfig>
           </div>
           <div className="mt-6 flex items-baseline gap-4">
             <span className="font-display text-small text-accent tabular-nums">

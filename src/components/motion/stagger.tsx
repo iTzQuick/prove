@@ -1,58 +1,64 @@
-"use client";
+import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 
-import { motion, type Variants } from "motion/react";
-import type { ReactNode } from "react";
+import { stagger } from "@/lib/motion";
 
-import { distance, duration, ease, inViewport, stagger } from "@/lib/motion";
+import { revealStyle, triggerAttributes, type RevealTrigger } from "./reveal-attributes";
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: stagger.base } },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: distance.md },
-  visible: { opacity: 1, y: 0, transition: { duration: duration.slow, ease: ease.outExpo } },
-};
-
-const containers = { div: motion.div, ul: motion.ul, ol: motion.ol };
-const items = { div: motion.div, li: motion.li, article: motion.article };
+type StaggerElement = "div" | "ul" | "ol";
+type StaggerItemElement = "div" | "li" | "article";
 
 type StaggerProps = {
-  as?: keyof typeof containers;
+  as?: StaggerElement;
   children: ReactNode;
   className?: string;
-  trigger?: "inView" | "mount";
+  trigger?: RevealTrigger;
 };
 
-/** Fa comparire in sequenza gli StaggerItem contenuti. */
-export function Stagger({ as = "div", children, className, trigger = "inView" }: StaggerProps) {
-  const Element = containers[as] as typeof motion.div;
+/**
+ * Fa comparire in sequenza (80ms di intervallo) gli StaggerItem figli diretti,
+ * quando il contenitore entra nello schermo o subito (trigger "mount").
+ */
+export function Stagger({
+  as: Tag = "div",
+  children,
+  className,
+  trigger = "inView",
+}: StaggerProps) {
+  let position = 0;
+  const sequenced = Children.map(children, (child) =>
+    isValidElement<StaggerItemProps>(child) && child.type === StaggerItem
+      ? cloneElement(child, { position: position++ })
+      : child,
+  );
+
   return (
-    <Element
-      className={className}
-      variants={containerVariants}
-      initial="hidden"
-      {...(trigger === "mount"
-        ? { animate: "visible" }
-        : { whileInView: "visible", viewport: inViewport })}
-    >
-      {children}
-    </Element>
+    <Tag className={className} data-reveal="group" {...triggerAttributes(trigger)}>
+      {sequenced}
+    </Tag>
   );
 }
 
 type StaggerItemProps = {
-  as?: keyof typeof items;
+  as?: StaggerItemElement;
   children: ReactNode;
   className?: string;
+  /** Posizione nella sequenza: la assegna Stagger. */
+  position?: number;
 };
 
-export function StaggerItem({ as = "div", children, className }: StaggerItemProps) {
-  const Element = items[as] as typeof motion.div;
+export function StaggerItem({
+  as: Tag = "div",
+  children,
+  className,
+  position = 0,
+}: StaggerItemProps) {
   return (
-    <Element className={className} variants={itemVariants}>
+    <Tag
+      className={className}
+      data-reveal-item=""
+      style={revealStyle({ delay: position * stagger.base })}
+    >
       {children}
-    </Element>
+    </Tag>
   );
 }

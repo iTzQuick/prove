@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-
 import { SiteShell } from "@/components/layout/site-shell";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -11,12 +9,9 @@ import { Section } from "@/components/ui/section";
 import { Text } from "@/components/ui/text";
 import { contactCtaLabel, contactNav, primaryNav } from "@/content/navigation";
 import { pages } from "@/content/pages";
+import { notFoundMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Pagina non trovata",
-  description: "La pagina richiesta non esiste o è stata spostata.",
-  robots: { index: false, follow: false },
-};
+export const metadata = notFoundMetadata;
 
 /** Pagina 404: stessa struttura del sito, con le strade per continuare la navigazione. */
 export default function NotFound() {
@@ -33,8 +28,8 @@ export default function NotFound() {
                 Questa pagina non esiste. O non ancora.
               </Heading>
               <Text size="lead" tone="muted" className="mt-8 max-w-prose">
-                Il collegamento potrebbe essere errato oppure la pagina è stata spostata. Il sito è
-                in evoluzione: alcune sezioni sono ancora in preparazione.
+                Il collegamento potrebbe essere errato oppure la pagina è stata spostata. Puoi
+                ripartire dalla home o da una delle sezioni qui sotto.
               </Text>
               <div className="mt-10 flex flex-wrap gap-3">
                 <ButtonLink href={pages.home.path} size="lg">

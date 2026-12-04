@@ -1,10 +1,14 @@
 /**
- * Token di movimento per Motion. Le curve rispecchiano --ease-* in globals.css.
+ * Token di movimento. Le curve rispecchiano --ease-* in globals.css.
+ *
+ * Le comparse (Reveal, RevealText, Stagger, DrawLine) e il menu mobile sono animati in CSS,
+ * così il contenuto è visibile anche prima che JavaScript sia caricato. Motion resta per le
+ * transizioni interattive (Disclosure, pannello dei servizi in homepage).
  *
  * Principi:
  * - il movimento accompagna la lettura, non la interrompe: niente scroll-jacking o parallax;
  * - le animazioni di comparsa avvengono una sola volta;
- * - con prefers-reduced-motion le trasformazioni sono disattivate (vedi MotionProvider).
+ * - con prefers-reduced-motion le trasformazioni sono disattivate.
  */
 
 type CubicBezier = [number, number, number, number];

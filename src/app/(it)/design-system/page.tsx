@@ -300,7 +300,7 @@ const a11yChecklist = [
   "Il Lime non è mai usato come testo su sfondo chiaro: lì accento, azione e focus diventano Graphite.",
   "Focus sempre visibile da tastiera: anello di 2px con 3px di distanza, mai rimosso.",
   "Aree di tocco di almeno 44px per pulsanti, accordion e righe d'indice.",
-  "Con movimento ridotto Motion disattiva gli spostamenti e le transizioni CSS diventano istantanee.",
+  "Con movimento ridotto comparse, menu e transizioni sono immediati, senza spostamenti.",
   "Link esterni annunciati agli screen reader («si apre in una nuova scheda»).",
   "Icone decorative nascoste alle tecnologie assistive; il significato è sempre anche testuale.",
   'Lingua del documento dichiarata (lang="it") e gerarchia dei titoli continua.',
@@ -853,8 +853,9 @@ export default function DesignSystemPage() {
                   </TextLink>
                 </li>
                 <li>
-                  <TextLink variant="standalone" href={mailtoHref("nome@example.com")}>
-                    Link email (esempio)
+                  {/* Nessun indirizzo: "mailto:" vuoto apre solo un nuovo messaggio */}
+                  <TextLink variant="standalone" href={mailtoHref("")}>
+                    Link email (esempio, senza indirizzo)
                   </TextLink>
                 </li>
               </ul>
@@ -1018,8 +1019,9 @@ export default function DesignSystemPage() {
                   varianti dedicate.
                 </Disclosure>
                 <Disclosure title="Cosa succede con il movimento ridotto?" headingLevel="h4">
-                  Se il sistema operativo lo richiede, Motion disattiva spostamenti e trasformazioni
-                  e le transizioni CSS diventano istantanee. I contenuti restano sempre visibili.
+                  Se il sistema operativo lo richiede, comparse, menu e transizioni diventano
+                  immediati, senza spostamenti. I contenuti restano sempre visibili, anche senza
+                  JavaScript.
                 </Disclosure>
               </DisclosureGroup>
             </Grid>
@@ -1046,7 +1048,7 @@ export default function DesignSystemPage() {
           index={indexOf("motion")}
           label="Motion"
           title="Movimento misurato"
-          description="Il movimento accompagna la lettura e non la interrompe: niente scroll-jacking, parallax o cursori personalizzati. Le comparse avvengono una sola volta."
+          description="Il movimento accompagna la lettura e non la interrompe: niente scroll-jacking, parallax o cursori personalizzati. Le comparse avvengono una sola volta e sono animate in CSS: il contenuto è già nella pagina e resta visibile anche senza JavaScript."
         >
           <DsBlock title="Curve" note="Identiche in CSS (--ease-*) e in Motion (src/lib/motion.ts)">
             <div className="grid gap-grid-gap sm:grid-cols-2 lg:grid-cols-4">
