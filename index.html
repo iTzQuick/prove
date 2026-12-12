@@ -90,7 +90,7 @@ nav.tabs button[aria-current=page]{color:var(--sun)}
 <div class="wrap">
   <section class="intro">
     <h1>Inquadra. Scansiona. Decidi.</h1>
-    <p>ScanRide riconosce l'auto davanti a te, marca e modello compresi: livello di sicurezza, localizzatore, valore di mercato e costo di immatricolazione. In modalità Luoghi completa la collezione dei punti d'interesse di Port Sorrel.</p>
+    <p>Apri la fotocamera, inquadra: ScanRide riconosce l'auto davanti a te, marca e modello compresi: livello di sicurezza, localizzatore, valore di mercato e costo di immatricolazione. In modalità Luoghi completa la collezione dei punti d'interesse di Port Sorrel.</p>
     <small>Concept originale ispirato agli scanner dei giochi open world. Il riconoscimento delle foto è fatto da Claude; valore, sicurezza e localizzatore sono stime di gioco.</small>
   </section>
   <div class="phone">
@@ -185,17 +185,33 @@ function resultHTML(x){
    <div class="acts"><button class="chip" id="again">Nuova scansione</button><button class="chip" id="keep">${x.saved?'Nel garage ✓':'Salva nel garage'}</button></div>
   </div>`}
 
+/* --- camera --- */
+let live=null,camErr='';const vid=document.createElement('video');vid.autoplay=vid.muted=vid.playsInline=true;vid.setAttribute('playsinline','');vid.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+const fp=document.permissionsPolicy||document.featurePolicy;
+const liveOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&fp&&fp.allowsFeature&&fp.allowsFeature('camera'));
+function camBtn(){return liveOK?'<button class="go" id="cam">APRI FOTOCAMERA</button>':'<label class="go" style="display:grid;place-items:center;cursor:pointer">APRI FOTOCAMERA<input type="file" accept="image/*" capture="environment" id="file" style="position:absolute;opacity:0;width:1px;height:1px"></label>'}
+async function startCam(){
+  camErr='';cur=null;last=null;
+  try{live=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false});vid.srcObject=live}
+  catch(e){live=null;camErr='Fotocamera non disponibile o permesso negato. Usa Galleria o una scena di esempio.'}
+  render();
+}
+function stopCam(){if(live){live.getTracks().forEach(t=>t.stop());live=null;vid.srcObject=null}}
+function shoot(){
+  if(!live||!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);
+  cur={id:'photo',img:c.toDataURL('image/jpeg',.9)};stopCam();scan();
+}
 function renderScan(){
   const samples=SAMPLES[mode];
   $('#page').innerHTML=`
   <div class="seg" role="group" aria-label="Modalità"><button id="m-car" aria-pressed="${mode==='car'}">Veicoli</button><button id="m-loc" aria-pressed="${mode==='loc'}">Luoghi</button></div>
   <main>
-   <div class="view${last&&!busy?' locked':''}" id="view">${src()||'<div class="empty">Carica una foto o scegli una scena qui sotto</div>'}<div class="ret"><i></i><i></i><i></i><i></i></div><div class="sweep"></div>${cur?`<span class="hint">${busy?'Analisi in corso…':last?'Bersaglio agganciato':'Pronto'}</span>`:''}</div>
+   <div class="view${last&&!busy?' locked':''}" id="view">${live?'<div id="vslot" style="position:absolute;inset:0"></div>':src()||`<div class="empty">${camErr||'Premi il pulsante per aprire la fotocamera e inquadra '+(mode==='car'?'un\'auto':'un luogo')}</div>`}<div class="ret"><i></i><i></i><i></i><i></i></div><div class="sweep"></div>${live?'<span class="hint">Inquadra e premi Scansiona</span>':cur?`<span class="hint">${busy?'Analisi in corso…':last?'Bersaglio agganciato':'Pronto'}</span>`:''}</div>
    <div class="src">
-    <label class="chip">Carica foto<input type="file" accept="image/*" capture="environment" id="file"></label>
+    <label class="chip">Galleria<input type="file" accept="image/*" id="gal"></label>
     ${samples.map(s=>`<button class="chip" data-s="${s.id}" aria-pressed="${cur&&cur.id===s.id}">${esc(s.label)}</button>`).join('')}
    </div>
-   ${last&&!busy?resultHTML(last):`<button class="go" id="go" ${cur&&!busy?'':'disabled'}>${busy?'SCANSIONE…':mode==='car'?'SCANSIONA VEICOLO':'SCANSIONA LUOGO'}</button>`}
+   ${last&&!busy?resultHTML(last):busy?'<button class="go" disabled>SCANSIONE…</button>':live?`<button class="go" id="shoot">${mode==='car'?'SCANSIONA VEICOLO':'SCANSIONA LUOGO'}</button><button class="clr" id="stopcam">Chiudi fotocamera</button>`:cur?`<button class="go" id="go">${mode==='car'?'SCANSIONA VEICOLO':'SCANSIONA LUOGO'}</button>`:camBtn()}
    <p class="note">${AI&&aiImg?'Le foto caricate vengono riconosciute da Claude: modello, valore e sicurezza sono stime. Le scene di esempio usano dati simulati.':'Riconoscimento non disponibile qui: i dati sono simulati a partire dalla foto.'}</p>
   </main>`;
 }
@@ -214,7 +230,9 @@ function renderLocs(){
 function render(){
   $('#cnt').textContent=db.n+' scansioni';
   for(const t of ["scan","gar","loc"]){const el=$("#t-"+t);tab===t?el.setAttribute("aria-current","page"):el.removeAttribute("aria-current")}
+  if(tab!=='scan')stopCam();
   ({scan:renderScan,gar:renderGarage,loc:renderLocs})[tab]();
+  const sl=$('#vslot');if(sl&&live){sl.appendChild(vid);vid.play().catch(()=>{})}
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
 
@@ -281,17 +299,20 @@ function thumb(){if(!cur)return'';if(cur.svg)return cur.svg;
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='m-car'||b.id==='m-loc'){mode=b.id==='m-car'?'car':'loc';cur=null;last=null;render()}
-  else if(b.dataset.s){cur=SAMPLES[mode].find(s=>s.id===b.dataset.s);last=null;render()}
+  else if(b.id==='cam')startCam();
+  else if(b.id==='shoot')shoot();
+  else if(b.id==='stopcam'){stopCam();render()}
+  else if(b.dataset.s){stopCam();cur=SAMPLES[mode].find(s=>s.id===b.dataset.s);last=null;render()}
   else if(b.id==='go')scan();
-  else if(b.id==='again'){last=null;cur=null;render()}
+  else if(b.id==='again'){last=null;cur=null;if(liveOK)startCam();else render()}
   else if(b.id==='keep'&&!last.saved){last.saved=true;db.cars.push(Object.assign({},last,{thumb:thumb()}));save();toast('Salvata nel garage');render()}
   else if(b.id==='goloc'){tab='loc';render()}
   else if(b.id==='clr'){db.cars=[];save();render()}
   else if(b.id.startsWith('t-')){tab=b.id.slice(2);render()}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id!=='file'||!e.target.files[0])return;
-  const fr=new FileReader();fr.onload=()=>{cur={id:'photo',img:fr.result};last=null;render()};fr.readAsDataURL(e.target.files[0]);
+  const id=e.target.id;if((id!=='file'&&id!=='gal')||!e.target.files[0])return;
+  stopCam();const fr=new FileReader();fr.onload=()=>{cur={id:'photo',img:fr.result};last=null;camErr='';if(id==='file')scan();else render()};fr.readAsDataURL(e.target.files[0]);
 });
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,30000);
 render();
