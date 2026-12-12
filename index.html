@@ -90,8 +90,8 @@ nav.tabs button[aria-current=page]{color:var(--sun)}
 <div class="wrap">
   <section class="intro">
     <h1>Inquadra. Scansiona. Decidi.</h1>
-    <p>ScanRide legge l'auto davanti a te: livello di sicurezza, localizzatore, valore di mercato e costo di immatricolazione. In modalità Luoghi completa la collezione dei punti d'interesse di Port Sorrel.</p>
-    <small>Concept originale ispirato agli scanner dei giochi open world. Tutti i dati sono generati per gioco a partire dalla foto.</small>
+    <p>ScanRide riconosce l'auto davanti a te, marca e modello compresi: livello di sicurezza, localizzatore, valore di mercato e costo di immatricolazione. In modalità Luoghi completa la collezione dei punti d'interesse di Port Sorrel.</p>
+    <small>Concept originale ispirato agli scanner dei giochi open world. Il riconoscimento delle foto è fatto da Claude; valore, sicurezza e localizzatore sono stime di gioco.</small>
   </section>
   <div class="phone">
     <div class="scr">
@@ -115,8 +115,9 @@ nav.tabs button[aria-current=page]{color:var(--sun)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='scanride.v1';
-let db={cars:[],locs:[],n:0};
+let db={cars:[],locs:[],real:[],n:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)db=Object.assign(db,s)}catch(e){}
+if(!Array.isArray(db.real))db.real=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
 
 /* --- sample scenes, drawn --- */
@@ -161,13 +162,19 @@ function secColor(l){return l>=4?'var(--hot)':l===3?'var(--sun)':'var(--sea)'}
 function meter(l){return '<div class="meter" style="--c:'+secColor(l)+'">'+[1,2,3,4,5].map(i=>`<i class="${i<=l?'on':''}"></i>`).join('')+'</div>'}
 
 function resultHTML(x){
+  if(x.type==='none')return `<div class="res"><div><span class="tag warn">Nessun bersaglio</span><h3 style="margin-top:8px">Niente da agganciare</h3><div class="sub">${esc(x.text)}</div></div><div class="acts"><button class="chip" id="again">Riprova</button></div></div>`;
+  if(x.type==='loc'&&x.ai)return `<div class="res"><div><span class="tag ${x.isNew?'ok':'warn'}">${x.isNew?'Nuova scoperta':'Già scoperto'}</span> <span class="tag">Riconosciuto · ${x.conf}%</span><h3 style="margin-top:8px">${esc(x.name)}</h3><div class="sub">${esc([x.kind,x.city].filter(Boolean).join(' · '))}</div></div>
+    ${x.note?`<div class="sub">${esc(x.note)}</div>`:''}
+    <div class="grid"><div class="st"><small>Ricompensa</small><b class="warn">+${x.pts} pt</b></div><div class="st"><small>Scoperte reali</small><b>${db.real.length}</b></div></div>
+    <div class="acts"><button class="chip" id="again">Nuova scansione</button><button class="chip" id="goloc">Vedi collezione</button></div></div>`;
   if(x.type==='loc'){
     const isNew=x.isNew;
     return `<div class="res"><div><span class="tag ${isNew?'ok':'warn'}">${isNew?'Nuovo luogo':'Già in collezione'}</span><h3 style="margin-top:8px">${esc(x.name)}</h3><div class="sub">Punto d'interesse · Port Sorrel</div></div>
     <div class="grid"><div class="st"><small>Ricompensa</small><b class="warn">+${x.pts} pt</b></div><div class="st"><small>Collezione</small><b>${db.locs.length}/${LOCS.length}</b></div></div>
     <div class="acts"><button class="chip" id="again">Nuova scansione</button><button class="chip" id="goloc">Vedi collezione</button></div></div>`}
   return `<div class="res">
-   <div><span class="tag ${x.tracker?'bad':'ok'}">${x.tracker?'Localizzatore attivo':'Nessun localizzatore'}</span><h3 style="margin-top:8px">${esc(x.name)}</h3><div class="sub">${esc(x.cls)} · ${esc(x.color)} · Targa ${esc(x.plate)}</div></div>
+   <div><span class="tag ${x.tracker?'bad':'ok'}">${x.tracker?(x.ai?'Localizzatore probabile':'Localizzatore attivo'):'Nessun localizzatore'}</span> ${x.ai?`<span class="tag">Riconosciuto · ${x.conf}%</span>`:'<span class="tag">Simulato</span>'}<h3 style="margin-top:8px">${esc(x.name)}</h3><div class="sub">${esc([x.cls,x.years,x.color].filter(Boolean).join(' · '))} · Targa ${x.ai&&!x.plateRead?'non leggibile':esc(x.plate)}</div></div>
+   ${x.note?`<div class="sub">${esc(x.note)}</div>`:''}
    <div class="grid">
     <div class="st"><small>Sicurezza</small><b style="color:${secColor(x.sec)}">${secLabel(x.sec)}</b>${meter(x.sec)}</div>
     <div class="st"><small>Valore stimato</small><b class="warn">${fmt(x.val)}</b></div>
@@ -189,18 +196,19 @@ function renderScan(){
     ${samples.map(s=>`<button class="chip" data-s="${s.id}" aria-pressed="${cur&&cur.id===s.id}">${esc(s.label)}</button>`).join('')}
    </div>
    ${last&&!busy?resultHTML(last):`<button class="go" id="go" ${cur&&!busy?'':'disabled'}>${busy?'SCANSIONE…':mode==='car'?'SCANSIONA VEICOLO':'SCANSIONA LUOGO'}</button>`}
-   <p class="note">Dati di gioco generati dalla foto: la stessa immagine dà sempre lo stesso risultato.</p>
+   <p class="note">${AI&&aiImg?'Le foto caricate vengono riconosciute da Claude: modello, valore e sicurezza sono stime. Le scene di esempio usano dati simulati.':'Riconoscimento non disponibile qui: i dati sono simulati a partire dalla foto.'}</p>
   </main>`;
 }
 function renderGarage(){
   const tot=db.cars.reduce((a,c)=>a+c.val,0);
   $('#page').innerHTML=`<main><div class="grid"><div class="st"><small>Auto salvate</small><b>${db.cars.length}</b></div><div class="st"><small>Valore totale</small><b class="warn">${fmt(tot)}</b></div></div>
-  <div class="list">${db.cars.length?db.cars.slice().reverse().map(c=>`<div class="row"><div class="th">${c.thumb||''}</div><div><b>${esc(c.name)}</b><small>${esc(c.cls)} · Sicurezza ${secLabel(c.sec)}${c.tracker?' · tracker':''}</small></div><span class="v">${fmt(c.val)}</span></div>`).join(''):'<p class="note">Il garage è vuoto. Scansiona un veicolo e salvalo.</p>'}</div>
+  <div class="list">${db.cars.length?db.cars.slice().reverse().map(c=>`<div class="row"><div class="th">${c.thumb||''}</div><div><b>${esc(c.name)}</b><small>${esc(c.cls)}${c.years?' · '+esc(c.years):''} · Sicurezza ${secLabel(c.sec)}${c.tracker?' · tracker':''}</small></div><span class="v">${fmt(c.val)}</span></div>`).join(''):'<p class="note">Il garage è vuoto. Scansiona un veicolo e salvalo.</p>'}</div>
   ${db.cars.length?'<button class="clr" id="clr">Svuota garage</button>':''}</main>`;
 }
 function renderLocs(){
   const n=db.locs.length;
   $('#page').innerHTML=`<main><div><h3 style="font-size:22px">Luoghi di Port Sorrel</h3><p class="note" style="text-align:left;margin:4px 0 10px">${n} di ${LOCS.length} trovati</p><div class="prog"><i style="width:${n/LOCS.length*100}%"></i></div></div>
+  ${db.real.length?`<h3 style="font-size:20px;margin-top:6px">Scoperte reali</h3><div class="list">${db.real.slice().reverse().map(l=>`<div class="row"><div><b>${esc(l.name)}</b><small>${esc([l.kind,l.city].filter(Boolean).join(' · '))}</small></div><span class="v">+${l.pts}</span></div>`).join('')}</div><h3 style="font-size:20px;margin-top:6px">Port Sorrel</h3>`:''}
   <div class="locs">${LOCS.map((l,i)=>`<div class="loc${db.locs.includes(i)?' got':''}">${db.locs.includes(i)?esc(l):'?'}</div>`).join('')}</div></main>`;
 }
 function render(){
@@ -210,8 +218,55 @@ function render(){
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
 
-function scan(){
+/* --- recognition with Claude (sample capability) --- */
+let AI=null,aiImg=false;
+if(window.claude&&claude.use)claude.use('sample').then(async s=>{if(!s)return;try{aiImg=!!(await s.limits()).images}catch(e){aiImg=false}AI=s;render()}).catch(()=>{});
+function toBlob(dataUrl){return new Promise(res=>{const im=new Image();im.onload=()=>{const m=1024,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),'image/jpeg',.85)};im.onerror=()=>res(null);im.src=dataUrl})}
+const CAR_PROMPT=`Sei il motore di riconoscimento di un'app scanner di auto in stile videogioco. Guarda la foto e identifica il veicolo principale.
+Rispondi SOLO con un oggetto JSON, senza testo attorno, con queste chiavi:
+{"is_vehicle":bool,"make":string,"model":string,"years":string (es. "2019-2023"),"body":string in italiano (Berlina, Coupé, SUV, Sportiva, Compatta, Pick-up, Supercar, Moto, Furgone...),"color":string in italiano,"value_usd":number (valore di mercato dell'usato stimato in dollari),"security":intero 1-5 (quanto è difficile da rubare: antifurti, chiave keyless, immobilizer, marca),"tracker":bool (probabilità alta di localizzatore/servizi connessi di serie),"condition":intero 0-100 (condizioni visibili della carrozzeria),"plate":string con la targa leggibile oppure "",
+"confidence":numero 0-1,"note":una frase breve in italiano su cosa ti ha fatto riconoscere il modello}
+Se non c'è un veicolo, metti is_vehicle false e lascia vuoti gli altri campi testuali.`;
+const LOC_PROMPT=`Sei il motore di riconoscimento di un'app scanner di luoghi in stile videogioco. Guarda la foto e identifica il luogo o il punto d'interesse.
+Rispondi SOLO con un oggetto JSON, senza testo attorno: {"is_place":bool,"name":string (nome del luogo, o una descrizione breve se non è un luogo famoso),"kind":string in italiano (monumento, spiaggia, edificio, strada, parco, negozio...),"city":string ("" se non si capisce),"famous":bool,"confidence":numero 0-1,"note":una frase breve in italiano}`;
+async function askAI(){
+  const blob=await toBlob(cur.img);if(!blob)throw{message:'Immagine non leggibile'};
+  const prompt=mode==='car'?CAR_PROMPT:LOC_PROMPT;
+  let v;
+  if(AI.json)v=await AI.json(prompt,{images:[blob],modelTier:'default'});
+  else{const r=await AI(prompt,{images:[blob],modelTier:'default'});v=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+  return v||{};
+}
+const num=(v,d)=>Number.isFinite(+v)?+v:d;
+function carFromAI(v,seed){
+  if(!v.is_vehicle)return{type:'none',text:'Nessun veicolo nell\'inquadratura. Avvicinati e riprova.'};
+  const r=rng(seed);const sec=Math.max(1,Math.min(5,Math.round(num(v.security,3))));const tracker=!!v.tracker;const val=Math.max(500,num(v.value_usd,15000));
+  return{type:'car',ai:true,name:[v.make,v.model].filter(Boolean).join(' ')||'Veicolo sconosciuto',years:String(v.years||''),cls:String(v.body||'Veicolo'),color:String(v.color||'—'),val,sec,tracker,
+    reg:val*.06+(tracker?1500:0)+sec*400,plate:String(v.plate||'').trim()||plate(r),plateRead:!!String(v.plate||'').trim(),cond:Math.max(0,Math.min(100,Math.round(num(v.condition,80)))),
+    heat:sec>=4||tracker?'Alto':sec===3?'Medio':'Basso',conf:Math.round(Math.max(0,Math.min(1,num(v.confidence,.5)))*100),note:String(v.note||'')};
+}
+function locFromAI(v){
+  if(!v.is_place)return{type:'none',text:'Nessun luogo riconoscibile. Inquadra un edificio, un monumento o un paesaggio.'};
+  const name=String(v.name||'Luogo senza nome');const key=name.toLowerCase();
+  const isNew=!db.real.some(x=>x.name.toLowerCase()===key);const pts=v.famous?150:60;
+  const L={type:'loc',ai:true,name,kind:String(v.kind||''),city:String(v.city||''),famous:!!v.famous,conf:Math.round(Math.max(0,Math.min(1,num(v.confidence,.5)))*100),note:String(v.note||''),pts,isNew};
+  if(isNew)db.real.push({name,kind:L.kind,city:L.city,pts,at:Date.now()});
+  return L;
+}
+async function scan(){
   if(!cur||busy)return;busy=true;last=null;render();$('#view').classList.add('scanning');
+  const seed=hash((cur.img||cur.svg))^(mode==='loc'?0x5bd1e995:0);
+  if(cur.img&&AI&&aiImg){
+    try{const v=await askAI();last=mode==='car'?carFromAI(v,seed):locFromAI(v);if(last.isNew)toast('Luogo aggiunto alle scoperte');db.n++;save()}
+    catch(e){
+      const c=e&&e.code;
+      if(c==='not_granted'){AI=null}
+      toast(c==='rate_limited'?'Troppe scansioni, aspetta un momento':c==='not_granted'?'Riconoscimento non autorizzato: uso la modalità simulata':'Riconoscimento non riuscito: risultato simulato');
+      last=mode==='car'?makeCar(seed):null;if(!last){const L=makeLoc(seed);L.isNew=!db.locs.includes(L.idx);if(L.isNew)db.locs.push(L.idx);last=L}
+      db.n++;save();
+    }
+    busy=false;render();return;
+  }
   setTimeout(()=>{
     const seed=hash((cur.img||cur.svg))^(mode==='loc'?0x5bd1e995:0);
     if(mode==='car'){last=makeCar(seed)}
