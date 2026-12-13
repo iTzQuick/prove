@@ -1,0 +1,8 @@
+numpy>=1.26
+pillow>=10
+mss>=9,<11
+keyboard==0.13.5
+rapidocr>=3.4,<4
+onnxruntime>=1.18
+ctranslate2>=4.3,<5
+sentencepiece>=0.2,<0.3

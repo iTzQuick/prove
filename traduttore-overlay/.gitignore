@@ -1,0 +1,5 @@
+.venv/
+modello/
+__pycache__/
+config.json
+cache_traduzioni.json

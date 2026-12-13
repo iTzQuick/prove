@@ -1,0 +1,41 @@
+# Nomi da NON tradurre (uno per riga). Le righe che iniziano con # sono ignorate.
+# Aggiungi qui i nomi di personaggi, luoghi o reparti che vedi tradotti male.
+# Esempio: senza questa lista "Price" diventerebbe "Prezzo" e "Soap" diventerebbe "Sapone".
+
+Captain Price
+Price
+Soap
+Ghost
+Gaz
+Kyle
+Roach
+Nikolai
+Laswell
+Farah
+Alex
+Valeria
+Graves
+Shepherd
+Makarov
+Hassan
+Zakhaev
+Barkov
+Hadir
+Alejandro
+Rudy
+Nolan
+Krueger
+Konig
+Horangi
+Keegan
+Hesh
+Logan
+Merrick
+Task Force 141
+Shadow Company
+Konni
+Al-Qatala
+Las Almas
+Urzikstan
+Verdansk
+Kastovia
