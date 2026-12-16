@@ -3,13 +3,23 @@
 Editor 3D da browser per **dirigere una scena con forme e manichini** e trasformarla in materiale pronto per Higgsfield: frame puliti, video di blocking, location pack, prompt Seedance 2.5 / Cinema Studio 4.0 / Kling 4.0 / Veo 3.1, asset bible e shot list.
 Le regole di scrittura seguono la skill **Higgsfield Director**.
 
+## Visualizzatore di Lova City
+
+La pagina principale (`index.html`, cioè il sito) mostra **solo Lova City**:
+- **punti di vista** pronti in basso: boulevard, vista aerea, Neon Street, studio, terrazza, camera rosa, marciapiede, ingresso dello studio;
+- **Tramonto / Notte**;
+- **Orbita**: trascini per ruotare; con due dita o il tasto destro ti sposti, con la rotella o pizzicando fai lo zoom;
+- **Cammina**: trascini per guardarti intorno e ti muovi con WASD o le frecce (Maiusc per correre, Q/E per scendere e salire); sul telefono c'è un cerchio da trascinare.
+
+Il codice è `src/viewer.js`. L'editor completo resta in `editor.html` (non collegato dal sito) e serve agli strumenti `tools/handoff.cjs` e `tools/location-pack.cjs`.
+
 ## Avvio
 
 Non servono installazioni né build: basta un server statico.
 
 ```bash
 python3 -m http.server 8000
-# poi apri http://localhost:8000
+# poi apri http://localhost:8000 (visualizzatore) o http://localhost:8000/editor.html (editor)
 ```
 
 Al primo avvio si apre una scena demo con due shot. *Progetto → Nuovo progetto* riparte da zero. Il lavoro si salva da solo nel browser; per conservarlo usa *Progetto → Salva progetto (.json)*.

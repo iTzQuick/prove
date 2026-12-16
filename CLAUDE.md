@@ -5,6 +5,9 @@ Parla con l'utente in italiano; prompt, tag e descrizioni Element in inglese. Pe
 e routing dei modelli usa la skill `higgsfield-director`.
 
 ## Struttura
+- `index.html` + `src/viewer.js` — il sito: **solo visualizzatore** di Lova City (punti di vista dagli shot di
+  `projects/lova.blocking.json`, tramonto/notte, orbita/cammina). Richiesta dell'utente: vuole solo guardare l'ambiente.
+- `editor.html` + `src/main.js` — editor completo, non collegato dal sito; lo usano `tools/handoff.cjs` e `tools/location-pack.cjs`.
 - `src/prompt.js` — analisi scena e prompt; `buildMcpRequests()` crea i parametri per il connettore.
 - `src/main.js` — UI; `window.blocking` è l'API headless usata da `tools/handoff.cjs`.
 - `tools/handoff.cjs` — esporta per ogni shot blockout PNG, video di blocking e `request.json` in `handoff/<SHOT>/`.
@@ -53,10 +56,10 @@ Server: `python3 -m http.server 8765`; Playwright è preinstallato (`require('pl
 ## Aggiornamenti e cache del telefono
 Dopo ogni modifica ai file dell'app esegui `node tools/stamp-version.cjs` prima del commit: mette una versione
 negli URL di CSS e moduli (import map), così Safari e l'app sulla schermata Home scaricano i file nuovi.
-La versione si legge nel menu ⋯ del telefono ("Ricarica l'app").
+La versione è nel `<meta name="app-version">` di index.html ed editor.html.
 
 ## Versione online (claude.ai)
 Link privato: https://claude.ai/artifact/9PLHmeN6d7aX3WbCzYDxVJ
-Per aggiornarla: `node tools/stamp-version.cjs && node tools/build-artifact.cjs`, poi ripubblica
+Per aggiornarla: `node tools/stamp-version.cjs && node tools/build-artifact.cjs` (costruisce il visualizzatore), poi ripubblica
 `dist/artifact/index.html` con gli stessi `files` (src/*.js, projects/lova.blocking.json, higgsfield/elements.json).
 Dentro claude.ai i download automatici sono bloccati: `deliverFiles` mostra i file in una finestra (salva con tasto destro / pressione lunga).

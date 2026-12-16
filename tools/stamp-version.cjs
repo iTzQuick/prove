@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Stamps a version on every app file URL in index.html so phones (Safari, home-screen app)
+// Stamps a version on every app file URL in index.html and editor.html so phones (Safari, home-screen app)
 // download fresh files after each update instead of keeping old cached modules.
 // Run after every change: node tools/stamp-version.cjs
 const fs = require('fs');
@@ -18,12 +18,17 @@ const imports = {
 // Relative imports between modules resolve to these URLs, so the import map can version them all.
 for (const f of modules) imports[`./src/${f}`] = `./src/${f}?v=${version}`;
 
-let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/,
-  `<script type="importmap">\n    ${JSON.stringify({ imports }, null, 2).replace(/\n/g, '\n    ')}\n  </script>`);
-html = html.replace(/href="css\/style\.css(\?v=[^"]*)?"/, `href="css/style.css?v=${version}"`);
-html = html.replace(/<script type="module" src="src\/main\.js(\?v=[^"]*)?"><\/script>/, `<script type="module" src="src/main.js?v=${version}"></script>`);
-html = html.replace(/<meta name="app-version" content="[^"]*">\n?\s*/, '');
-html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta name="app-version" content="${version}">`);
-fs.writeFileSync(path.join(ROOT, 'index.html'), html);
+// index.html is the Lova City viewer, editor.html the full editor: both get the same versioned URLs.
+for (const page of ['index.html', 'editor.html']) {
+  const file = path.join(ROOT, page);
+  if (!fs.existsSync(file)) continue;
+  let html = fs.readFileSync(file, 'utf8');
+  html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/,
+    `<script type="importmap">\n    ${JSON.stringify({ imports }, null, 2).replace(/\n/g, '\n    ')}\n  </script>`);
+  html = html.replace(/href="css\/style\.css(\?v=[^"]*)?"/, `href="css/style.css?v=${version}"`);
+  html = html.replace(/<script type="module" src="src\/(\w+)\.js(\?v=[^"]*)?"><\/script>/, (m, name) => `<script type="module" src="src/${name}.js?v=${version}"></script>`);
+  html = html.replace(/<meta name="app-version" content="[^"]*">\n?\s*/, '');
+  html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta name="app-version" content="${version}">`);
+  fs.writeFileSync(file, html);
+}
 console.log('versione', version);

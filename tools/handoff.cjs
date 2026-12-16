@@ -36,7 +36,7 @@ function serve() {
 
 (async () => {
   const srv = await serve();
-  const url = `http://127.0.0.1:${srv.address().port}/`;
+  const url = `http://127.0.0.1:${srv.address().port}/editor.html`;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1400, height: 850 } });
   page.on('pageerror', e => console.error('page error:', e.message));

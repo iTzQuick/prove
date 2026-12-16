@@ -15,7 +15,7 @@ const srv = http.createServer((req, res) => {
 });
 srv.listen(0, '127.0.0.1', async () => {
   const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1400, height: 850 } });
-  await page.goto(`http://127.0.0.1:${srv.address().port}/?layout=desktop`); await page.waitForFunction(() => window.blocking);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/editor.html?layout=desktop`); await page.waitForFunction(() => window.blocking);
   if (proj) await page.evaluate((s) => window.blocking.loadProject(s), JSON.parse(fs.readFileSync(proj, 'utf8')));
   const r = await page.evaluate(() => window.blocking.locationPack(window.blocking.shotIds()[0]));
   fs.mkdirSync(out, { recursive: true });
