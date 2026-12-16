@@ -114,7 +114,6 @@ export const CATALOG = {
   lova_shops: { label: 'Negozi bassi del boulevard', role: 'set', color: '#c97a5a', en: 'two- and three-storey brick and stucco shops with neon strips and awnings', lova: true },
   lova_neon_street: { label: 'Neon Street', role: 'set', color: '#a54bff', en: 'neon-lit street of dark shop fronts with hologram signs', lova: true },
   lova_monorail: { label: 'Monorotaia sopraelevata', role: 'set', color: '#d9d2cc', en: 'elevated monorail viaduct with a white train', lova: true },
-  lova_sign: { label: 'Insegna L.O.V.A.', role: 'set', color: '#ff3fa4', en: 'giant pink neon letters L.O.V.A. on the monorail bridge', lova: true },
   lova_towers: { label: 'Torri bianche e grattacieli', role: 'set', color: '#f1ece6', en: 'white round towers ringed with balconies, twisted towers and glass high-rises', lock: true, lova: true },
   lova_downtown: { label: 'Downtown (skyline in fondo)', role: 'set', color: '#9ab7d8', en: 'downtown skyline of high-rise towers', lock: true, lova: true, far: true },
   lova_studio_tower: { label: 'Torre LOVA Studio', role: 'set', color: '#2d4570', en: 'glass studio tower with a red-lit lobby', lova: true },

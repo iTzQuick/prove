@@ -20,10 +20,9 @@ export const AVE = { hw: 7, walk: 3 };
 export const NEON_Z = -20;
 export const NEON = { x0: 18, x1: 200 }; // neon shop fronts on Neon Street, east of the boulevard (+X)
 
-// Monorail on a concrete viaduct along Neon Street; it crosses the boulevard with the L.O.V.A. sign on top.
+// Monorail on a concrete viaduct along Neon Street; it crosses the boulevard on a bridge.
 export const MONO = { z: NEON_Z, deck: 9, beamW: 1.0, beamH: 1.6, x0: CITY.x0 - 200, x1: CITY.x1 + 200, span: 30,
   trainX: -40, cars: 3, carL: 12, carW: 3, carH: 3.6 };
-export const SIGN = { text: 'L.O.V.A.', h: 7, y: MONO.deck + 2.2 };
 
 // LOVA Studio: glass tower on Neon Street; the recording studio is the penthouse floor, the terrace is the roof.
 export const STUDIO = { x0: 40, x1: 72, z0: -62, z1: -32, floorY: 50.4, roomH: 4.2, h: 55.2 }; // h = roof terrace level
@@ -60,7 +59,6 @@ export const LOVA_CENTER = {
   lova_shops: [-24, 150],
   lova_neon_street: [(NEON.x0 + NEON.x1) / 2, NEON_Z],
   lova_monorail: [0, MONO.z],
-  lova_sign: [0, MONO.z],
   lova_towers: [-90, -200],
   lova_downtown: [0, -900],
   lova_studio_tower: [(STUDIO.x0 + STUDIO.x1) / 2, (STUDIO.z0 + STUDIO.z1) / 2],

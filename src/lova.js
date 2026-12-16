@@ -2,7 +2,7 @@
 // Every piece is built in world coordinates and shifted so its origin sits at LOVA_CENTER[kind].
 import * as THREE from 'three';
 import {
-  rng, CITY, BLVD, BLVD_EDGE, CROSS_Z, CROSS, AVE_X, AVE, NEON_Z, NEON, MONO, SIGN, STUDIO, RESID, BEDROOM,
+  rng, CITY, BLVD, BLVD_EDGE, CROSS_Z, CROSS, AVE_X, AVE, NEON_Z, NEON, MONO, STUDIO, RESID, BEDROOM,
   DOWNTOWN, SUN, RESERVED, inRect, onRoad, LOVA_CENTER,
 } from './lova-map.js';
 
@@ -418,7 +418,7 @@ function downtown() {
   return out;
 }
 
-// ------------------------------------------------------------------ monorail and the L.O.V.A. sign
+// ------------------------------------------------------------------ monorail
 function monorail() {
   const out = [], { z, deck } = MONO, conc = mat(C.concrete), pillars = [];
   boxW(out, conc, MONO.x0, MONO.x1, deck - 1.4, deck, z - 3.2, z + 3.2); // deck
@@ -451,34 +451,6 @@ function monorail() {
   // Rounded nose on the leading car (facing +X).
   const nose = add(out, new THREE.SphereGeometry(1, 10, 6, 0, Math.PI), mat('#f4f4f6', { roughness: 0.35 }), MONO.trainX, y0 + MONO.carH / 2, tz);
   nose.rotation.y = Math.PI / 2; nose.scale.set(MONO.carW / 2, MONO.carH / 2, 2.2);
-  return out;
-}
-
-// L.O.V.A. neon letters standing on the viaduct over the boulevard, reading toward the camera that looks down the boulevard (-Z).
-function sign() {
-  const out = [], { h, y } = SIGN, z = MONO.z + 3.3, sw = 0.7, d = 0.35;
-  const P = neon(C.pink), frame = mat('#2a1f3a');
-  const bar = (x0, y0, x1, y1, m = P) => {
-    const len = Math.hypot(x1 - x0, y1 - y0);
-    const b = add(out, new THREE.BoxGeometry(len, sw, d), m, (x0 + x1) / 2, y + (y0 + y1) / 2, z);
-    b.rotation.z = Math.atan2(y1 - y0, x1 - x0); return b;
-  };
-  const W = 5, gap = 1.8, dot = 1.3;
-  let x = -((W + gap + dot) * 4 - gap) / 2;
-  const letters = {
-    L: (x0) => { bar(x0, 0, x0, h); bar(x0, 0, x0 + W * 0.85, 0); },
-    O: (x0) => { const pts = 10; for (let i = 0; i < pts; i++) { const a0 = i / pts * Math.PI * 2, a1 = (i + 1) / pts * Math.PI * 2, cx = x0 + W / 2, cy = h / 2;
-      bar(cx + Math.cos(a0) * W / 2, cy + Math.sin(a0) * h / 2, cx + Math.cos(a1) * W / 2, cy + Math.sin(a1) * h / 2); } },
-    V: (x0) => { bar(x0, h, x0 + W / 2, 0); bar(x0 + W / 2, 0, x0 + W, h); },
-    A: (x0) => { bar(x0, 0, x0 + W / 2, h); bar(x0 + W / 2, h, x0 + W, 0); bar(x0 + W * 0.25, h * 0.38, x0 + W * 0.75, h * 0.38, neon(C.cyan)); },
-  };
-  for (const ch of ['L', 'O', 'V', 'A']) {
-    letters[ch](x);
-    boxW(out, frame, x - 0.3, x + W + 0.3, MONO.deck + 1.1, y - 0.3, z - 0.3, z + 0.3); // base plinth
-    x += W + gap;
-    add(out, new THREE.BoxGeometry(dot * 0.7, dot * 0.7, d), neon(C.cyan), x - gap / 2 + dot * 0.1, y + 0.4, z);
-    x += dot;
-  }
   return out;
 }
 
@@ -710,7 +682,7 @@ function car() {
 
 const BUILDERS = {
   lova_sky: sky, lova_sky_night: skyNight, lova_ground: ground, lova_boulevard: boulevard, lova_palms: palms, lova_lights: lights,
-  lova_shops: shops, lova_neon_street: neonStreet, lova_monorail: monorail, lova_sign: sign, lova_towers: towers, lova_downtown: downtown,
+  lova_shops: shops, lova_neon_street: neonStreet, lova_monorail: monorail, lova_towers: towers, lova_downtown: downtown,
   lova_studio_tower: studioTower, lova_studio: studio, lova_rooftop: rooftop, lova_residence: residence, lova_bedroom: bedroom,
 };
 const PROPS = { lova_car: car };

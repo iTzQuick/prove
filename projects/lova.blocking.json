@@ -6,7 +6,7 @@
     "look": "stylised low-poly 3D animated film, synthwave neon palette",
     "styleLock": "Look: strongly faceted low-poly 3D world with flat-shaded polygons and crisp edges; Miami-style neon city: palm boulevards, brick and stucco low-rise shops with neon strips, white round towers ringed with balconies, glass high-rises, an elevated monorail; saturated sunset palette of pink, orange and lilac, at night deep purple with magenta and cyan neon; soft real light and shadows, no outlines.",
     "locationTag": "@loc_lova_boulevard_sunset_v1",
-    "locationDesc": "Low-poly four-lane palm boulevard at sunset: double yellow centre line, two- and three-storey brick and stucco shops with pink and cyan neon strips, an elevated monorail bridge crossing the road with giant pink neon letters L.O.V.A. on top, white round towers ringed with balconies and glass high-rises, the sun setting at the end of the road",
+    "locationDesc": "Low-poly four-lane palm boulevard at sunset: double yellow centre line, two- and three-storey brick and stucco shops with pink and cyan neon strips, an elevated monorail bridge crossing the road, white round towers ringed with balconies and glass high-rises, the sun setting at the end of the road",
     "timeOfDay": "sunset"
   },
   "objects": [
@@ -264,34 +264,6 @@
     },
     {
       "id": "l000a",
-      "kind": "lova_sign",
-      "name": "Insegna L.O.V.A.",
-      "tag": "",
-      "role": "set",
-      "color": "#ff3fa4",
-      "desc": "",
-      "hidden": false,
-      "base": {
-        "p": [
-          0,
-          0,
-          -20
-        ],
-        "r": [
-          0,
-          0,
-          0
-        ],
-        "s": [
-          1,
-          1,
-          1
-        ],
-        "pose": null
-      }
-    },
-    {
-      "id": "l000b",
       "kind": "lova_towers",
       "name": "Torri bianche e grattacieli",
       "tag": "",
@@ -319,7 +291,7 @@
       }
     },
     {
-      "id": "l000c",
+      "id": "l000b",
       "kind": "lova_downtown",
       "name": "Downtown (skyline in fondo)",
       "tag": "",
@@ -347,7 +319,7 @@
       }
     },
     {
-      "id": "l000d",
+      "id": "l000c",
       "kind": "lova_studio_tower",
       "name": "Torre LOVA Studio",
       "tag": "",
@@ -375,7 +347,7 @@
       }
     },
     {
-      "id": "l000e",
+      "id": "l000d",
       "kind": "lova_studio",
       "name": "Studio di registrazione",
       "tag": "",
@@ -403,7 +375,7 @@
       }
     },
     {
-      "id": "l000f",
+      "id": "l000e",
       "kind": "lova_rooftop",
       "name": "Terrazza sul tetto",
       "tag": "",
@@ -431,7 +403,7 @@
       }
     },
     {
-      "id": "l000g",
+      "id": "l000f",
       "kind": "lova_residence",
       "name": "Residenza bianca",
       "tag": "",
@@ -459,7 +431,7 @@
       }
     },
     {
-      "id": "l000h",
+      "id": "l000g",
       "kind": "lova_bedroom",
       "name": "Camera rosa",
       "tag": "",
@@ -472,163 +444,6 @@
           -41.25,
           0,
           17.1
-        ],
-        "r": [
-          0,
-          0,
-          0
-        ],
-        "s": [
-          1,
-          1,
-          1
-        ],
-        "pose": null
-      }
-    },
-    {
-      "id": "l000i",
-      "kind": "mannequin",
-      "name": "Lova",
-      "tag": "@char_lova_v1",
-      "role": "character",
-      "color": "#3a6fe0",
-      "desc": "Low-poly Lova: young man, short dark wavy hair, thin moustache, white wraparound sunglasses, iced-out chain with a white broken-heart pendant, black tee with white piping, black shorts with a red graphic, white socks, red-black-white high-top sneakers, silver watch.",
-      "hidden": false,
-      "height": 1.8,
-      "base": {
-        "p": [
-          0,
-          -600,
-          0
-        ],
-        "r": [
-          0,
-          0,
-          0
-        ],
-        "s": [
-          1,
-          1,
-          1
-        ],
-        "pose": {
-          "j": {
-            "shoulder_l": [
-              0,
-              0,
-              8
-            ],
-            "shoulder_r": [
-              0,
-              0,
-              -8
-            ]
-          },
-          "hipsY": 0
-        }
-      }
-    },
-    {
-      "id": "l000j",
-      "kind": "mannequin",
-      "name": "Amico (I love BASS)",
-      "tag": "@char_bass_friend_v1",
-      "role": "character",
-      "color": "#eeeeee",
-      "desc": "Low-poly young man, short dark hair, black sunglasses, white tee printed \"I (heart) BASS\", straight black leather trousers with a red belt, red boots, silver watch.",
-      "hidden": false,
-      "height": 1.8,
-      "base": {
-        "p": [
-          0,
-          -600,
-          0
-        ],
-        "r": [
-          0,
-          0,
-          0
-        ],
-        "s": [
-          1,
-          1,
-          1
-        ],
-        "pose": {
-          "j": {
-            "shoulder_l": [
-              0,
-              0,
-              8
-            ],
-            "shoulder_r": [
-              0,
-              0,
-              -8
-            ]
-          },
-          "hipsY": 0
-        }
-      }
-    },
-    {
-      "id": "l000k",
-      "kind": "mannequin",
-      "name": "Ragazza (riccia)",
-      "tag": "@char_curly_girl_v1",
-      "role": "character",
-      "color": "#d64598",
-      "desc": "Low-poly young woman, long voluminous copper-auburn ringlet curls, warm brown skin, pink cropped tee and pink shorts, barefoot.",
-      "hidden": false,
-      "height": 1.65,
-      "base": {
-        "p": [
-          0,
-          -600,
-          0
-        ],
-        "r": [
-          0,
-          0,
-          0
-        ],
-        "s": [
-          1,
-          1,
-          1
-        ],
-        "pose": {
-          "j": {
-            "shoulder_l": [
-              0,
-              0,
-              8
-            ],
-            "shoulder_r": [
-              0,
-              0,
-              -8
-            ]
-          },
-          "hipsY": 0
-        }
-      }
-    },
-    {
-      "id": "l000l",
-      "kind": "lova_car",
-      "name": "Coupé rossa",
-      "tag": "@prop_red_coupe_v1",
-      "role": "prop",
-      "color": "#d01f26",
-      "desc": "One red American muscle coupe, 4.78 m long, glossy red paint, black wheels, black hood vent, red leather interior with front bucket seats.",
-      "hidden": false,
-      "base": {
-        "p": [
-          0,
-          -600,
-          0
         ],
         "r": [
           0,
@@ -714,367 +529,25 @@
           "focal": 32
         }
       ],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              1.48,
-              0.02,
-              95.42
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -80,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  -80,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  75,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  75,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -55,
-                  0,
-                  10
-                ],
-                "shoulder_r": [
-                  -55,
-                  0,
-                  -10
-                ],
-                "elbow_l": [
-                  -35,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -35,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": -0.54
-            }
-          },
-          {
-            "t": 8,
-            "p": [
-              1.48,
-              0.02,
-              15.42
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -80,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  -80,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  75,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  75,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -55,
-                  0,
-                  10
-                ],
-                "shoulder_r": [
-                  -55,
-                  0,
-                  -10
-                ],
-                "elbow_l": [
-                  -35,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -35,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": -0.54
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              2.32,
-              0.02,
-              95.42
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -80,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  -80,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  75,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  75,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -10,
-                  0,
-                  10
-                ],
-                "shoulder_r": [
-                  -20,
-                  0,
-                  -40
-                ],
-                "elbow_r": [
-                  -90,
-                  0,
-                  0
-                ],
-                "head": [
-                  0,
-                  -20,
-                  0
-                ]
-              },
-              "hipsY": -0.54
-            }
-          },
-          {
-            "t": 8,
-            "p": [
-              2.32,
-              0.02,
-              15.42
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -80,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  -80,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  75,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  75,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -10,
-                  0,
-                  10
-                ],
-                "shoulder_r": [
-                  -20,
-                  0,
-                  -40
-                ],
-                "elbow_r": [
-                  -90,
-                  0,
-                  0
-                ],
-                "head": [
-                  0,
-                  -20,
-                  0
-                ]
-              },
-              "hipsY": -0.54
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              1.9,
-              0,
-              95
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          },
-          {
-            "t": 8,
-            "p": [
-              1.9,
-              0,
-              15
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
-      "beats": [
-        {
-          "t0": 0,
-          "t1": 4,
-          "text": "@prop_red_coupe_v1 accelerates gently down the middle lanes, tail lights glowing."
-        },
-        {
-          "t0": 4,
-          "t1": 8,
-          "text": "It approaches the monorail bridge; the L.O.V.A. letters glow above it against the sun."
-        }
-      ],
-      "purpose": "@prop_red_coupe_v1 with @char_lova_v1 driving and @char_bass_friend_v1 beside him rolls away from the camera down the palm boulevard toward the setting sun, passing under the monorail bridge with the giant pink neon letters L.O.V.A.",
-      "audio": "Engine rumble fading away, warm wind, distant monorail hum.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty palm boulevard at sunset, slow push down the middle lanes toward the setting sun, under the monorail bridge, between the neon shop fronts and the white towers",
+      "audio": "Warm wind in the palms, distant monorail hum.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_boulevard_sunset_v1",
         "time": "sunset, sun low at the end of the boulevard",
-        "desc": "Low-poly four-lane palm boulevard at sunset: double yellow centre line, two- and three-storey brick and stucco shops with pink and cyan neon strips, an elevated monorail bridge crossing the road with giant pink neon letters L.O.V.A. on top, white round towers ringed with balconies and glass high-rises, the sun setting at the end of the road"
+        "desc": "Low-poly four-lane palm boulevard at sunset: double yellow centre line, two- and three-storey brick and stucco shops with pink and cyan neon strips, an elevated monorail bridge crossing the road, white round towers ringed with balconies and glass high-rises, the sun setting at the end of the road"
       },
       "onlyPieces": [
         "lova_boulevard",
         "lova_shops",
         "lova_monorail",
-        "lova_sign",
         "lova_towers",
         "lova_downtown",
         "lova_palms"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "push"
@@ -1148,155 +621,11 @@
           "focal": 28
         }
       ],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              1.9,
-              0,
-              120
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          },
-          {
-            "t": 8,
-            "p": [
-              1.9,
-              0,
-              40
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
+      "tracks": {},
       "beats": [],
-      "purpose": "Aerial establishing shot of the whole low-poly neon city at sunset: the palm boulevard runs straight to the downtown towers and the sun, the monorail crosses it, a red coupe drives toward the bridge",
+      "purpose": "Aerial establishing shot of the whole low-poly neon city at sunset: the palm boulevard runs straight to the downtown towers and the sun, the monorail crosses it",
       "audio": "Wind at altitude, soft city hum below.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_city_aerial_v1",
         "time": "sunset",
@@ -1306,14 +635,13 @@
         "lova_boulevard",
         "lova_shops",
         "lova_monorail",
-        "lova_sign",
         "lova_towers",
         "lova_downtown",
         "lova_studio_tower",
         "lova_residence",
         "lova_neon_street"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "push"
@@ -1387,490 +715,11 @@
           "focal": 28
         }
       ],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              92,
-              0,
-              -21.2
-            ],
-            "r": [
-              0,
-              90,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_r": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  22,
-                  0,
-                  6
-                ],
-                "shoulder_r": [
-                  -22,
-                  0,
-                  -6
-                ],
-                "elbow_l": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 4,
-            "p": [
-              88,
-              0,
-              -21.2
-            ],
-            "r": [
-              0,
-              90,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_r": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_l": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_l": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_r": [
-                  22,
-                  0,
-                  -6
-                ],
-                "shoulder_l": [
-                  -22,
-                  0,
-                  6
-                ],
-                "elbow_r": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_l": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 8,
-            "p": [
-              84,
-              0,
-              -21.2
-            ],
-            "r": [
-              0,
-              90,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_r": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  22,
-                  0,
-                  6
-                ],
-                "shoulder_r": [
-                  -22,
-                  0,
-                  -6
-                ],
-                "elbow_l": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              92.5,
-              0,
-              -19.6
-            ],
-            "r": [
-              0,
-              90,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_r": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_l": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_l": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_r": [
-                  22,
-                  0,
-                  -6
-                ],
-                "shoulder_l": [
-                  -22,
-                  0,
-                  6
-                ],
-                "elbow_r": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_l": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 4,
-            "p": [
-              88.5,
-              0,
-              -19.6
-            ],
-            "r": [
-              0,
-              90,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_r": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  22,
-                  0,
-                  6
-                ],
-                "shoulder_r": [
-                  -22,
-                  0,
-                  -6
-                ],
-                "elbow_l": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 8,
-            "p": [
-              84.5,
-              0,
-              -19.6
-            ],
-            "r": [
-              0,
-              90,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_r": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_l": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_l": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_r": [
-                  22,
-                  0,
-                  -6
-                ],
-                "shoulder_l": [
-                  -22,
-                  0,
-                  6
-                ],
-                "elbow_r": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_l": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
-      "beats": [
-        {
-          "t0": 0,
-          "t1": 4,
-          "text": "@char_lova_v1 and @char_bass_friend_v1 walk toward the camera in step."
-        },
-        {
-          "t0": 4,
-          "t1": 8,
-          "text": "@char_lova_v1 nods to the beat; steam drifts behind them."
-        }
-      ],
-      "purpose": "@char_lova_v1 and @char_bass_friend_v1 walk side by side toward the camera down the wet neon street at night, under the monorail viaduct, neon reflections on the asphalt",
-      "audio": "Neon buzz, footsteps on wet asphalt, a monorail passing overhead.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty wet neon street at night under the monorail viaduct, slow walk forward between the neon-outlined shop fronts and hologram signs",
+      "audio": "Neon buzz, dripping water, a monorail passing overhead.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_neon_street_night_v1",
         "time": "night, wet asphalt",
@@ -1882,10 +731,10 @@
         "lova_studio_tower",
         "lova_palms"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
-      "move": "pull",
+      "move": "push",
       "showKinds": [
         "lova_sky_night"
       ],
@@ -1962,254 +811,11 @@
           "focal": 24
         }
       ],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              47,
-              50.4,
-              -56.3
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -85,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  -85,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  85,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  85,
-                  0,
-                  0
-                ],
-                "spine": [
-                  8,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -50,
-                  0,
-                  12
-                ],
-                "shoulder_r": [
-                  -50,
-                  0,
-                  -12
-                ],
-                "elbow_l": [
-                  -40,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -40,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": -0.42
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              48.6,
-              50.4,
-              -56.4
-            ],
-            "r": [
-              0,
-              220,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 4,
-            "p": [
-              48.4,
-              50.4,
-              -56.7
-            ],
-            "r": [
-              0,
-              225,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_r": [
-                  -70,
-                  0,
-                  -20
-                ],
-                "elbow_r": [
-                  -60,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 8,
-            "p": [
-              48.6,
-              50.4,
-              -56.4
-            ],
-            "r": [
-              0,
-              220,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
-      "beats": [
-        {
-          "t0": 0,
-          "t1": 4,
-          "text": "@char_lova_v1 works the faders, head nodding."
-        },
-        {
-          "t0": 4,
-          "t1": 8,
-          "text": "@char_bass_friend_v1 leans in and they fist-bump; red neon glows above."
-        }
-      ],
-      "purpose": "@char_lova_v1 sits at the long mixing console of the penthouse studio at night, the skyline glowing through the window; @char_bass_friend_v1 steps in and they fist-bump",
-      "audio": "Muffled bass from the monitors, a laugh.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty penthouse recording studio at night: the mixing console facing the window onto the lit skyline, red neon ceiling, the giant red speaker",
+      "audio": "Room tone, faint hum of the equipment.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_studio_night_v1",
         "time": "night",
@@ -2220,7 +826,7 @@
         "lova_downtown",
         "lova_towers"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "right",
@@ -2300,158 +906,11 @@
           "focal": 28
         }
       ],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              60.5,
-              55.25,
-              -61.3
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "spine": [
-                  15,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -45,
-                  0,
-                  10
-                ],
-                "shoulder_r": [
-                  -45,
-                  0,
-                  -10
-                ],
-                "elbow_l": [
-                  -30,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -30,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
-      "beats": [
-        {
-          "t0": 0,
-          "t1": 8,
-          "text": "@char_lova_v1 rests his forearms on the railing and looks out at the city lights."
-        }
-      ],
-      "purpose": "@char_lova_v1 leans on the frameless glass railing of the rooftop terrace at night, looking out over the skyline of white round towers and glass high-rises",
-      "audio": "High wind, distant traffic, a soft synth pad.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty rooftop terrace at night, the glass railing and the skyline of white round towers and glass high-rises under a starry purple sky",
+      "audio": "High wind, distant traffic.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_rooftop_night_v1",
         "time": "night",
@@ -2462,7 +921,7 @@
         "lova_towers",
         "lova_downtown"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "orbit",
@@ -2513,178 +972,11 @@
         "focal": 24
       },
       "camKeys": [],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              -42.7,
-              16.93,
-              17.4
-            ],
-            "r": [
-              0,
-              90,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -90,
-                  25,
-                  35
-                ],
-                "hip_r": [
-                  -90,
-                  -25,
-                  -35
-                ],
-                "knee_l": [
-                  150,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  150,
-                  0,
-                  0
-                ],
-                "shoulder_r": [
-                  -80,
-                  0,
-                  -10
-                ],
-                "elbow_r": [
-                  -100,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -20,
-                  0,
-                  10
-                ],
-                "elbow_l": [
-                  -40,
-                  0,
-                  0
-                ],
-                "head": [
-                  10,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": -0.82
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
-      "beats": [
-        {
-          "t0": 0,
-          "t1": 8,
-          "text": "@char_curly_girl_v1 scrolls her phone, smiles and tilts her head."
-        }
-      ],
-      "purpose": "@char_curly_girl_v1 sits cross-legged on the pink bed with her phone, the neon wave glowing above the headboard and the towers at sunset beyond the window",
-      "audio": "Quiet room tone, a phone notification.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty pink bedroom at sunset: the bed with the pink neon wave above the headboard, the floor-to-ceiling window onto the towers",
+      "audio": "Quiet room tone, distant city.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_pink_bedroom_sunset_v1",
         "time": "sunset, warm light through the window",
@@ -2694,7 +986,7 @@
         "lova_bedroom",
         "lova_towers"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "static"
@@ -2718,7 +1010,7 @@
         "palette": "sunset pink, orange, neon magenta and cyan"
       },
       "light": {
-        "az": 10,
+        "az": 120,
         "el": 6,
         "intensity": 2.6,
         "color": "#ffae6e",
@@ -2727,230 +1019,68 @@
       },
       "camBase": {
         "p": [
-          1.9,
-          1.45,
-          36.4
+          -11.5,
+          1.6,
+          60
         ],
         "target": [
-          1.9,
-          1.05,
-          40.5
+          6,
+          3.5,
+          20
         ],
-        "focal": 35
+        "focal": 28
       },
-      "camKeys": [],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              1.48,
-              0.02,
-              40.42
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -80,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  -80,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  75,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  75,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -55,
-                  0,
-                  10
-                ],
-                "shoulder_r": [
-                  -55,
-                  0,
-                  -10
-                ],
-                "elbow_l": [
-                  -35,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -35,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": -0.54
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              2.32,
-              0.02,
-              40.42
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -80,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  -80,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  75,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  75,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  -10,
-                  0,
-                  10
-                ],
-                "shoulder_r": [
-                  -20,
-                  0,
-                  -40
-                ],
-                "elbow_r": [
-                  -90,
-                  0,
-                  0
-                ],
-                "head": [
-                  0,
-                  -20,
-                  0
-                ]
-              },
-              "hipsY": -0.54
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              1.9,
-              0,
-              40
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
-      "beats": [
+      "camKeys": [
         {
-          "t0": 0,
-          "t1": 8,
-          "text": "@char_lova_v1 drives with one hand, @char_bass_friend_v1 vibes to the music."
+          "t": 0,
+          "p": [
+            -11.5,
+            1.6,
+            60
+          ],
+          "target": [
+            6,
+            3.5,
+            20
+          ],
+          "focal": 28
+        },
+        {
+          "t": 8,
+          "p": [
+            -11.5,
+            1.6,
+            52
+          ],
+          "target": [
+            6,
+            3.5,
+            12
+          ],
+          "focal": 28
         }
       ],
-      "purpose": "Front view through the windscreen of @prop_red_coupe_v1: @char_lova_v1 drives, @char_bass_friend_v1 rides beside him with one arm up, palms and neon shop fronts sliding past behind them",
-      "audio": "Car stereo bass, engine, wind.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty boulevard at sunset seen from the sidewalk, tracking past the palms and the neon shop fronts toward the crosswalk and the traffic lights",
+      "audio": "Palm fronds rustling, a traffic light ticking.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_boulevard_sunset_v1",
-        "time": "sunset, sun behind the camera",
-        "desc": "Low-poly palm boulevard at sunset seen over the bonnet of a red coupe: shops with neon strips, the monorail bridge, white towers"
+        "time": "sunset, sun low at the end of the boulevard",
+        "desc": "Low-poly palm boulevard at sunset seen from the sidewalk: row of tall palms and street lamps, brick and stucco shop fronts with neon strips and awnings, a crosswalk and traffic lights, white round towers beyond"
       },
       "onlyPieces": [
         "lova_boulevard",
         "lova_shops",
         "lova_palms",
+        "lova_lights",
         "lova_towers"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
-      "move": "static"
+      "move": "left"
     },
     {
       "id": "SC01_SH08",
@@ -3021,349 +1151,11 @@
           "focal": 28
         }
       ],
-      "tracks": {
-        "l000i": [
-          {
-            "t": 0,
-            "p": [
-              56.6,
-              0,
-              -27
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_r": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  22,
-                  0,
-                  6
-                ],
-                "shoulder_r": [
-                  -22,
-                  0,
-                  -6
-                ],
-                "elbow_l": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 8,
-            "p": [
-              56.6,
-              0,
-              -31.2
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_r": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_l": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_l": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_r": [
-                  22,
-                  0,
-                  -6
-                ],
-                "shoulder_l": [
-                  -22,
-                  0,
-                  6
-                ],
-                "elbow_r": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_l": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000j": [
-          {
-            "t": 0,
-            "p": [
-              55.4,
-              0,
-              -26.8
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_r": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_l": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_l": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_r": [
-                  22,
-                  0,
-                  -6
-                ],
-                "shoulder_l": [
-                  -22,
-                  0,
-                  6
-                ],
-                "elbow_r": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_l": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          },
-          {
-            "t": 8,
-            "p": [
-              55.4,
-              0,
-              -31
-            ],
-            "r": [
-              0,
-              180,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "hip_l": [
-                  -25,
-                  0,
-                  0
-                ],
-                "knee_l": [
-                  12,
-                  0,
-                  0
-                ],
-                "hip_r": [
-                  20,
-                  0,
-                  0
-                ],
-                "knee_r": [
-                  28,
-                  0,
-                  0
-                ],
-                "ankle_r": [
-                  -10,
-                  0,
-                  0
-                ],
-                "shoulder_l": [
-                  22,
-                  0,
-                  6
-                ],
-                "shoulder_r": [
-                  -22,
-                  0,
-                  -6
-                ],
-                "elbow_l": [
-                  -15,
-                  0,
-                  0
-                ],
-                "elbow_r": [
-                  -25,
-                  0,
-                  0
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000k": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ],
-            "pose": {
-              "j": {
-                "shoulder_l": [
-                  0,
-                  0,
-                  8
-                ],
-                "shoulder_r": [
-                  0,
-                  0,
-                  -8
-                ]
-              },
-              "hipsY": 0
-            }
-          }
-        ],
-        "l000l": [
-          {
-            "t": 0,
-            "p": [
-              0,
-              -600,
-              0
-            ],
-            "r": [
-              0,
-              0,
-              0
-            ],
-            "s": [
-              1,
-              1,
-              1
-            ]
-          }
-        ]
-      },
-      "beats": [
-        {
-          "t0": 0,
-          "t1": 8,
-          "text": "@char_lova_v1 and @char_bass_friend_v1 walk side by side into the red light."
-        }
-      ],
-      "purpose": "Seen from behind, @char_lova_v1 and @char_bass_friend_v1 walk toward the doorway glowing deep red at the base of the studio tower",
-      "audio": "Neon buzz, footsteps, an elevator chime.",
-      "locks": "no brand logos; no extra people; keep the low-poly look",
+      "tracks": {},
+      "beats": [],
+      "purpose": "Slow push toward the doorway glowing deep red at the base of the studio tower, on the empty neon street at night",
+      "audio": "Neon buzz, an elevator chime.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_studio_lobby_night_v1",
         "time": "night",
@@ -3373,7 +1165,7 @@
         "lova_studio_tower",
         "lova_neon_street"
       ],
-      "musicVideo": true,
+      "musicVideo": false,
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "push",
