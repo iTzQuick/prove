@@ -42,10 +42,24 @@ function addGrid(m, nu, nv, f, closeU = false) {
   }
   return { base, cu };
 }
-// Fan cap over one ring of a grid (row j), to a centre point.
+// Fan cap over one ring of a grid (row j), to a centre point. The fan faces away from the centre of the
+// grid, so the two end caps of a tube (or lathe, or loft) both point outward.
 function capRing(m, base, cu, row, center) {
-  const c = m.P.length / 3; m.P.push(...center);
-  for (let i = 0; i < cu; i++) m.I.push(c, base + row * cu + i, base + row * cu + (i + 1) % cu);
+  const P = m.P, n = (P.length / 3) - base;
+  let ix = 0, iy = 0, iz = 0;
+  for (let i = 0; i < n; i++) { const k = 3 * (base + i); ix += P[k]; iy += P[k + 1]; iz += P[k + 2]; }
+  const c = P.length / 3; P.push(...center);
+  const out = [center[0] - ix / n, center[1] - iy / n, center[2] - iz / n];
+  let s = 0;
+  for (let i = 0; i < cu; i++) {
+    const a = 3 * (base + row * cu + i), b = 3 * (base + row * cu + (i + 1) % cu);
+    const ux = P[a] - center[0], uy = P[a + 1] - center[1], uz = P[a + 2] - center[2], vx = P[b] - center[0], vy = P[b + 1] - center[1], vz = P[b + 2] - center[2];
+    s += (uy * vz - uz * vy) * out[0] + (uz * vx - ux * vz) * out[1] + (ux * vy - uy * vx) * out[2];
+  }
+  for (let i = 0; i < cu; i++) {
+    const a = base + row * cu + i, b = base + row * cu + (i + 1) % cu;
+    if (s >= 0) m.I.push(c, a, b); else m.I.push(c, b, a);
+  }
 }
 // Merge coincident vertices, drop collapsed triangles.
 function weld(m, eps = 1e-5) {

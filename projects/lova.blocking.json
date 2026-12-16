@@ -763,21 +763,21 @@
       "light": {
         "az": 200,
         "el": 40,
-        "intensity": 1.2,
+        "intensity": 0.5,
         "color": "#ff6a7e",
-        "fill": 0.9,
+        "fill": 0.3,
         "soft": 0.6
       },
       "camBase": {
         "p": [
-          51,
-          52.1,
-          -52.9
+          42.4,
+          52,
+          -51.2
         ],
         "target": [
-          46.5,
+          47.2,
           51.4,
-          -58.4
+          -58.6
         ],
         "focal": 24
       },
@@ -785,41 +785,41 @@
         {
           "t": 0,
           "p": [
-            51,
-            52.1,
-            -52.9
+            42.4,
+            52,
+            -51.2
           ],
           "target": [
-            46.5,
+            47.2,
             51.4,
-            -58.4
+            -58.6
           ],
           "focal": 24
         },
         {
           "t": 8,
           "p": [
-            52.5,
-            52.1,
-            -52.9
+            43.4,
+            52,
+            -51.2
           ],
           "target": [
-            47,
+            47.8,
             51.4,
-            -58.4
+            -58.6
           ],
           "focal": 24
         }
       ],
       "tracks": {},
       "beats": [],
-      "purpose": "Empty penthouse recording studio at night: the mixing console facing the window onto the lit skyline, red neon ceiling, the giant red speaker",
+      "purpose": "Empty penthouse recording studio at night: the mixing console and the black leather chair, the skyline window, red and magenta neon coves, the glass wall onto the foam-lined vocal booth",
       "audio": "Room tone, faint hum of the equipment.",
       "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
       "loc": {
         "tag": "@loc_lova_studio_night_v1",
         "time": "night",
-        "desc": "Low-poly penthouse recording studio at night: long black mixing console with faders, laptop and MIDI keyboard facing a floor-to-ceiling window onto a skyline of lit towers, red and magenta neon cove lighting in the ceiling, a red velvet sofa, a giant red-ringed speaker, a foam-lined vocal booth with a condenser microphone, a beige lounge sofa"
+        "desc": "Low-poly penthouse recording studio control room at night: black mixing desk on slanted legs with a sloped console of faders and knobs, a screen glowing cyan, a laptop, a MIDI keyboard and an outboard rack, a black leather office chair, red-ringed studio speakers, a wide window onto a skyline of lit towers, a lowered ceiling tray with red and magenta neon coves and downlights, red LED strips at the floor, two red velvet sofas, dark acoustic panels, a glass wall onto a foam-lined vocal booth"
       },
       "onlyPieces": [
         "lova_studio",
@@ -1169,6 +1169,71 @@
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "push",
+      "showKinds": [
+        "lova_sky_night"
+      ],
+      "hideKinds": [
+        "lova_sky"
+      ]
+    },
+    {
+      "id": "SC01_SH09",
+      "duration": 8,
+      "aspect": "16:9",
+      "resolution": "1080p",
+      "model": "cs4",
+      "rig": "tripod",
+      "easing": "smooth",
+      "panel": {
+        "genre": "General",
+        "era": "2020s",
+        "tempo": "Single shot",
+        "body": "35mm Film",
+        "lens": "Clean Sharp",
+        "aperture": "f/4 Moderate",
+        "light": "Custom",
+        "palette": "sunset pink, orange, neon magenta and cyan"
+      },
+      "light": {
+        "az": 200,
+        "el": 40,
+        "intensity": 0.5,
+        "color": "#ff6a7e",
+        "fill": 0.3,
+        "soft": 0.6
+      },
+      "camBase": {
+        "p": [
+          53.5,
+          52,
+          -55.9
+        ],
+        "target": [
+          49.6,
+          51.7,
+          -59.2
+        ],
+        "focal": 24
+      },
+      "camKeys": [],
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty vocal booth lined with black pyramid foam: the condenser microphone with its pop filter, a music stand, headphones on the wall, and through the glass the control room glowing red",
+      "audio": "Dead quiet booth, muffled room tone.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
+      "loc": {
+        "tag": "@loc_lova_vocal_booth_night_v1",
+        "time": "night",
+        "desc": "Low-poly vocal booth at night: walls lined with black pyramid acoustic foam, a silver large-diaphragm condenser microphone in a shock mount with a round pop filter on a boom stand, a perforated music stand, closed-back headphones on a wall hook, a red neon strip near the ceiling, a big glass window onto the red-lit control room"
+      },
+      "onlyPieces": [
+        "lova_studio",
+        "lova_downtown"
+      ],
+      "musicVideo": false,
+      "useBlockingVideo": true,
+      "useStartFrame": true,
+      "move": "static",
       "showKinds": [
         "lova_sky_night"
       ],

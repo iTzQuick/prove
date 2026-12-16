@@ -486,82 +486,224 @@ function studioTower() {
   boxW(out, neon(C.pink), dx - 5, dx + 5, 4.6, 5.3, z1 + 3, z1 + 3.1); // "LOVA STUDIO" light bar
   return out;
 }
+
+// LOVA recording studio, penthouse at 50.4 m (from the reference renders): a control room with a skyline window,
+// a lowered ceiling tray with red and magenta neon coves and downlights, red LED strips at the floor, the mixing
+// desk facing a glass wall onto a foam-lined vocal booth, red velvet sofas, a black leather chair, red-ringed
+// speakers. The furniture and gear are sculpted (sculpt-studio.js). The lounge and the corridor stay to the east.
+function placeSculpt(out, name, x, y, z, ryDeg = 0) {
+  const g = sculptModel(SCULPTS[name]);
+  g.position.set(x, y, z); g.rotation.y = ryDeg * Math.PI / 180; out.push(g); return g;
+}
+// Builds objects in a local frame (front toward -Z), then places and turns the whole group.
+function inFrame(out, x, y, z, ryDeg, build) {
+  const list = []; build(list);
+  const g = new THREE.Group(); for (const m of list) g.add(m);
+  g.position.set(x, y, z); g.rotation.y = ryDeg * Math.PI / 180; out.push(g); return g;
+}
+function glowLight(out, color, intensity, distance, x, y, z) {
+  const l = new THREE.PointLight(color, intensity, distance, 1.6); l.position.set(x, y, z); out.push(l); return l;
+}
+// Pyramid acoustic foam on one wall face: rectangle u0..u1 (along the wall) x v0..v1 (height), facing `dir`.
+function foamWall(list, dir, fixed, u0, u1, v0, v1, cut) {
+  const step = 0.15;
+  for (let u = u0 + step / 2; u < u1; u += step) for (let v = v0 + step / 2; v < v1; v += step) {
+    if (cut && u > cut[0] && u < cut[1] && v > cut[2] && v < cut[3]) continue;
+    if (dir === '+z') list.push({ x: u, y: v, z: fixed, rx: Math.PI / 2 });
+    if (dir === '-z') list.push({ x: u, y: v, z: fixed, rx: -Math.PI / 2 });
+    if (dir === '+x') list.push({ x: fixed, y: v, z: u, rz: -Math.PI / 2 });
+    if (dir === '-x') list.push({ x: fixed, y: v, z: u, rz: Math.PI / 2 });
+  }
+}
+// Mixing desk in its own frame: the engineer sits at +Z and looks toward -Z.
+function mixingDesk(list) {
+  const top = mat('#1d1c22', { roughness: 0.4, metalness: 0.2 }), leg = mat('#141318', { roughness: 0.5, metalness: 0.3 });
+  boxW(list, top, -1.6, 1.6, 0.74, 0.8, -0.45, 0.5);
+  // Slanted A-frame legs, a foot bar and a back panel.
+  for (const x of [-1.45, 1.45]) for (const s of [-1, 1]) {
+    const b = add(list, new THREE.BoxGeometry(0.07, 0.86, 0.08), leg, x, 0.37, s * 0.21); b.rotation.x = -s * 0.5;
+  }
+  for (const x of [-1.45, 1.45]) boxW(list, leg, x - 0.035, x + 0.035, 0, 0.04, -0.44, 0.44);
+  boxW(list, leg, -1.4, 1.4, 0.3, 0.72, -0.42, -0.4);
+  boxW(list, neon('#ff1f3a'), -1.5, 1.5, 0.705, 0.725, 0.47, 0.5);               // red LED under the front edge
+  boxW(list, neon('#ff1f3a'), -1.35, 1.35, 0.005, 0.02, -0.38, -0.33);           // and its glow on the floor
+  // Sloped console: faders near the engineer, rows of knobs, LED meters at the far edge.
+  const con = new THREE.Group(); con.position.set(0, 0.84, -0.08); con.rotation.x = 0.16; list.push(con);
+  const cl = [];
+  boxW(cl, mat('#24232b', { roughness: 0.45, metalness: 0.25 }), -1.0, 1.0, -0.05, 0.0, -0.3, 0.3);
+  boxW(cl, mat('#18171c'), -1.0, 1.0, 0.0, 0.07, -0.3, -0.24);
+  const caps = [], slots = [], knobs = [], leds = [];
+  for (let i = 0; i < 28; i++) {
+    const x = -0.92 + i * 0.068;
+    slots.push({ x, y: 0.002, z: 0.17, sx: 0.008, sy: 0.004, sz: 0.2 });
+    caps.push({ x, y: 0.015, z: 0.1 + ((i * 7) % 5) * 0.03, sx: 0.034, sy: 0.022, sz: 0.022, c: i % 8 === 7 ? '#d8202c' : '#b8bcc6' });
+    for (let r = 0; r < 4; r++) knobs.push({ x, y: 0.012, z: -0.15 + r * 0.055, c: r === 0 ? '#d8202c' : r === 3 ? '#3b6dff' : '#c7cad2' });
+    for (let k = 0; k < 6; k++) leds.push({ x, y: 0.012 + k * 0.009, z: -0.238, sx: 0.03, sy: 0.006, sz: 0.004, c: k > 4 ? '#ff2a2a' : k > 3 ? '#ffd23a' : '#3cff6a' });
+  }
+  cl.push(instanced(unitBox(), mat('#0a0a0c'), slots, { shadow: false }));
+  cl.push(instanced(unitBox(), mat('#ffffff', { roughness: 0.35, metalness: 0.4 }), caps, { shadow: false }));
+  cl.push(instanced(new THREE.CylinderGeometry(0.011, 0.013, 0.024, 8), mat('#ffffff', { roughness: 0.4, metalness: 0.3 }), knobs, { shadow: false }));
+  cl.push(instanced(unitBox(), neon(), leds, { shadow: false }));
+  for (const m of cl) con.add(m);
+  // Screen with the session in cyan, keyboard and mouse, laptop, MIDI keyboard, outboard rack.
+  boxW(list, mat('#101014'), -0.04, 0.04, 0.8, 1.0, -0.4, -0.34);
+  const scr = new THREE.Group(); scr.position.set(0, 1.2, -0.38); scr.rotation.x = -0.08; list.push(scr);
+  const sl = [];
+  boxW(sl, mat('#0d0d11'), -0.42, 0.42, -0.26, 0.26, -0.02, 0.02);
+  boxW(sl, neon('#53d6ff'), -0.39, 0.39, -0.23, 0.23, 0.021, 0.024);
+  boxW(sl, neon('#e9fbff'), -0.39, 0.39, 0.16, 0.23, 0.025, 0.027);
+  boxW(sl, neon('#1d5c9a'), -0.39, -0.25, -0.23, 0.16, 0.025, 0.027);
+  for (const m of sl) scr.add(m);
+  boxW(list, mat('#e9e9ec'), -0.24, 0.24, 0.8, 0.818, 0.3, 0.44);
+  add(list, new THREE.SphereGeometry(0.025, 8, 6).scale(1, 0.5, 1.5), mat('#e9e9ec'), 0.38, 0.81, 0.37);
+  boxW(list, mat('#c9ccd3', { metalness: 0.7, roughness: 0.3 }), -1.45, -1.12, 0.8, 0.815, 0.04, 0.27);
+  const lid = new THREE.Group(); lid.position.set(-1.285, 0.815, 0.04); lid.rotation.x = -0.32; list.push(lid);
+  const ll = []; boxW(ll, mat('#c9ccd3', { metalness: 0.7, roughness: 0.3 }), -0.165, 0.165, 0, 0.22, -0.008, 0); boxW(ll, neon('#9ec9ff'), -0.15, 0.15, 0.012, 0.205, 0.001, 0.003);
+  for (const m of ll) lid.add(m);
+  boxW(list, mat('#141417'), 0.82, 1.5, 0.8, 0.86, 0.12, 0.38);
+  const wk = [], bk = [];
+  for (let i = 0; i < 25; i++) wk.push({ x: 0.84 + i * 0.026 + 0.012, y: 0.862, z: 0.31, sx: 0.023, sy: 0.012, sz: 0.12 });
+  for (let i = 0; i < 24; i++) if (i % 7 !== 2 && i % 7 !== 6) bk.push({ x: 0.84 + i * 0.026 + 0.025, y: 0.872, z: 0.285, sx: 0.014, sy: 0.014, sz: 0.07 });
+  list.push(instanced(unitBox(), mat('#f4f4f2'), wk, { shadow: false }), instanced(unitBox(), mat('#111114'), bk, { shadow: false }));
+  const rack = new THREE.Group(); rack.position.set(1.18, 0.8, -0.18); rack.rotation.x = -0.35; list.push(rack);
+  const rl = [], rk = [], rled = [];
+  boxW(rl, mat('#1c1b21', { roughness: 0.4, metalness: 0.3 }), -0.38, 0.38, 0, 0.36, -0.08, 0.08);
+  for (let u = 0; u < 4; u++) {
+    boxW(rl, mat(u % 2 ? '#2b2a31' : '#34333b', { metalness: 0.5, roughness: 0.35 }), -0.37, 0.37, 0.02 + u * 0.085, 0.095 + u * 0.085, 0.08, 0.085);
+    for (let k = 0; k < 7; k++) rk.push({ x: -0.3 + k * 0.08, y: 0.058 + u * 0.085, z: 0.095, rx: Math.PI / 2, c: '#c7cad2' });
+    rled.push({ x: 0.33, y: 0.058 + u * 0.085, z: 0.087, sx: 0.02, sy: 0.012, sz: 0.004, c: u % 2 ? '#3cff6a' : '#ff3a3a' });
+  }
+  rl.push(instanced(new THREE.CylinderGeometry(0.012, 0.014, 0.02, 8), mat('#ffffff', { metalness: 0.4, roughness: 0.4 }), rk, { shadow: false }));
+  rl.push(instanced(unitBox(), neon(), rled, { shadow: false }));
+  for (const m of rl) rack.add(m);
+}
 function studio() {
   const out = [], { x0, x1, z0, z1, floorY: y, roomH } = STUDIO;
-  const zw = z0 + 0.6; // the console faces the west windows (downtown skyline)
-  boxW(out, mat('#26222c', { roughness: 0.35, metalness: 0.15 }), x0 + 0.05, x1 - 0.05, y, y + 0.02, z0 + 0.05, z1 - 0.05); // dark polished floor
-  boxW(out, mat('#1a1820'), x0 + 0.05, x1 - 0.05, y + roomH - 0.25, y + roomH - 0.05, z0 + 0.05, z1 - 0.05); // ceiling
-  // Back wall of the control room and lounge, with the corridor behind.
-  const zb = z0 + 12;
-  boxW(out, mat('#2a2530'), x0 + 0.05, x1 - 0.05, y, y + roomH - 0.25, zb, zb + 0.2);
-  boxW(out, mat('#1a1620'), x0 + 4, x0 + 6, y, y + 2.4, zb - 0.02, zb + 0.22); // door to the corridor
-  // Neon cove lighting around the ceiling: red over the control room, magenta over the lounge.
-  for (const [a, b, c] of [[x0 + 0.3, 56, C.red], [56, x1 - 0.3, '#ff2fd0']]) {
-    boxW(out, neon(c), a, b, y + roomH - 0.45, y + roomH - 0.35, z0 + 0.5, z0 + 0.65);
-    boxW(out, neon(c), a, b, y + roomH - 0.45, y + roomH - 0.35, zb - 0.15, zb - 0.02);
-  }
-  boxW(out, neon(C.red), x0 + 0.3, x0 + 0.45, y + roomH - 0.45, y + roomH - 0.35, z0 + 0.5, zb);
-  boxW(out, neon(C.purple), x0 + 0.3, x1 - 0.3, y + 0.02, y + 0.08, zb - 0.1, zb - 0.02); // floor strip
-  // Mixing console: long sloped desk facing the window, faders, laptop, MIDI keyboard, two monitors, chair.
-  const cx = 47, cz = zw + 3.2;
-  boxW(out, mat('#14141a'), cx - 2.4, cx + 2.4, y, y + 0.78, cz - 0.6, cz + 0.6);
-  const top = add(out, new THREE.BoxGeometry(4.8, 0.06, 1.3), mat('#202029'), cx, y + 0.84, cz); top.rotation.x = 0.12;
-  const faders = [];
-  for (let i = 0; i < 24; i++) faders.push({ x: cx - 2.2 + i * 0.19, y: y + 0.88, z: cz - 0.2 + (i % 3) * 0.03, sx: 0.04, sy: 0.04, sz: 0.25, c: i % 4 ? '#9fa4b0' : C.red });
-  out.push(instanced(new THREE.BoxGeometry(1, 1, 1), mat('#ffffff'), faders, { shadow: false }));
-  boxW(out, neon('#68e0ff'), cx - 2.2, cx + 2.2, y + 0.9, y + 0.92, cz + 0.35, cz + 0.45); // meter bridge glow
-  const lap = add(out, new THREE.BoxGeometry(0.34, 0.22, 0.01), mat('#c8ccd4', { metalness: 0.6, roughness: 0.3 }), cx + 1.4, y + 1.0, cz + 0.45); lap.rotation.x = -0.3;
-  boxW(out, mat('#111115'), cx - 0.6, cx + 0.6, y + 0.78, y + 0.86, cz + 0.9, cz + 1.25); // MIDI keyboard on a pull-out shelf
-  boxW(out, mat('#f2f2f2'), cx - 0.55, cx + 0.55, y + 0.86, y + 0.88, cz + 0.92, cz + 1.1);
-  for (const s of [-1, 1]) {
-    boxW(out, mat('#111115'), cx + s * 2.0 - 0.15, cx + s * 2.0 + 0.15, y + 0.9, y + 1.36, cz - 0.55, cz - 0.3);
-    add(out, new THREE.CircleGeometry(0.09, 10), mat('#55555f'), cx + s * 2.0, y + 1.05, cz - 0.56).rotation.y = Math.PI;
-  }
-  boxW(out, mat('#101012'), cx - 0.8, cx + 0.8, y + 0.9, y + 1.45, cz - 0.62, cz - 0.56); // screen
-  boxW(out, neon('#3a5cff'), cx - 0.75, cx + 0.75, y + 0.95, y + 1.4, cz - 0.565, cz - 0.555);
-  cylW(out, mat('#111'), 0.03, 0.3, 0.45, cx, y, cz + 1.9, 5);
-  boxW(out, mat('#1b1b20'), cx - 0.3, cx + 0.3, y + 0.45, y + 0.55, cz + 1.6, cz + 2.2);
-  boxW(out, mat('#1b1b20'), cx - 0.3, cx + 0.3, y + 0.55, y + 1.2, cz + 2.15, cz + 2.25);
-  // Red velvet sofa against the back wall, giant red speaker in the corner.
-  const sofa = mat('#b3121f');
-  boxW(out, sofa, 43, 46.6, y, y + 0.45, zb - 1.0, zb - 0.05); boxW(out, sofa, 43, 46.6, y + 0.45, y + 1.0, zb - 0.3, zb - 0.05);
-  boxW(out, sofa, 42.8, 43.2, y, y + 0.7, zb - 1.0, zb - 0.05); boxW(out, sofa, 46.4, 46.8, y, y + 0.7, zb - 1.0, zb - 0.05);
-  const spx = 41.3, spz = zw + 1.2;
-  boxW(out, mat('#1a1a1f'), spx - 0.75, spx + 0.75, y, y + 2.2, spz - 0.6, spz + 0.6);
-  for (const [yy, rr] of [[0.75, 0.55], [1.75, 0.3]]) {
-    add(out, new THREE.TorusGeometry(rr, 0.07, 6, 16), neon(C.red), spx + 0.76, y + yy, spz).rotation.y = Math.PI / 2;
-    add(out, new THREE.CylinderGeometry(rr * 0.85, rr * 0.4, 0.12, 16).rotateZ(Math.PI / 2), mat('#2a2a30'), spx + 0.72, y + yy, spz);
-  }
-  // Vocal booth: foam-lined box with a glass window toward the console, condenser mic with pop filter.
-  const vb = { x0: 56, x1: 60.5, z0: z0 + 0.05, z1: z0 + 4.5 }, foam = mat('#202024');
-  boxW(out, foam, vb.x0, vb.x0 + 0.2, y, y + roomH - 0.25, vb.z0, vb.z1);
-  boxW(out, foam, vb.x1 - 0.2, vb.x1, y, y + roomH - 0.25, vb.z0, vb.z1);
-  boxW(out, foam, vb.x0, vb.x1, y, y + 0.9, vb.z1 - 0.2, vb.z1); boxW(out, foam, vb.x0, vb.x1, y + 2.2, y + roomH - 0.25, vb.z1 - 0.2, vb.z1);
-  boxW(out, glassMat('#a8c8ff', 0.25), vb.x0, vb.x1, y + 0.9, y + 2.2, vb.z1 - 0.12, vb.z1 - 0.08);
-  boxW(out, foam, vb.x0, vb.x1, y, y + roomH - 0.25, vb.z0, vb.z0 + 0.2);
-  const cones = [];
-  for (let zz = vb.z0 + 0.5; zz < vb.z1 - 0.3; zz += 0.5) for (let yy = y + 0.4; yy < y + roomH - 0.5; yy += 0.5) {
-    cones.push({ x: vb.x0 + 0.24, y: yy, z: zz, rz: -Math.PI / 2 }); cones.push({ x: vb.x1 - 0.24, y: yy, z: zz, rz: Math.PI / 2 });
-  }
-  out.push(instanced(new THREE.ConeGeometry(0.2, 0.12, 4), mat('#2c2c33'), cones, { shadow: false }));
-  const mx = (vb.x0 + vb.x1) / 2, mz = vb.z0 + 2.4;
-  cylW(out, mat('#111'), 0.015, 0.015, 1.6, mx, y, mz, 6); cylW(out, mat('#111'), 0.25, 0.25, 0.03, mx, y, mz, 8);
-  cylW(out, mat('#bfc3cc', { metalness: 0.7, roughness: 0.3 }), 0.05, 0.05, 0.2, mx, y + 1.55, mz, 10);
-  add(out, new THREE.CircleGeometry(0.12, 12), mat('#222', { side: THREE.DoubleSide, transparent: true, opacity: 0.8 }), mx, y + 1.62, mz + 0.18);
-  boxW(out, neon(C.red), vb.x0 + 0.2, vb.x1 - 0.2, y + roomH - 0.45, y + roomH - 0.38, vb.z0 + 0.2, vb.z0 + 0.3);
-  // Lounge: beige L-sofa facing the window, glass coffee table with a laptop and takeaway boxes.
-  const beige = mat('#d8c3a5');
+  const ceil = y + roomH - 0.25;                                      // 3.95 m
+  const wall = mat('#857683', { roughness: 0.85 }), wallDark = mat('#3a333d', { roughness: 0.9 }), panel = mat('#2a252d', { roughness: 0.95 });
+  const CR = { x0: x0 + 0.6, x1: 49, z0: z0 + 0.6, z1: z0 + 12 };    // control room
+  const BO = { x0: 49.2, x1: 54, z0: CR.z0, z1: CR.z0 + 6 };         // vocal booth
+  // Floors and the ceiling of the whole penthouse.
+  boxW(out, mat('#26212a', { roughness: 0.35, metalness: 0.15 }), x0 + 0.05, x1 - 0.05, y, y + 0.02, z0 + 0.05, z1 - 0.05);
+  boxW(out, mat('#1a181d', { roughness: 1 }), BO.x0, BO.x1, y + 0.02, y + 0.03, BO.z0, BO.z1);
+  boxW(out, mat('#141217'), x0 + 0.05, x1 - 0.05, ceil, ceil + 0.2, z0 + 0.05, z1 - 0.05);
+
+  // ---- control room walls
+  const W = { y0: y, y1: ceil };
+  // West wall with the big skyline window (frame, mullion, faint glass).
+  const win = { x0: 41.4, x1: 47.4, y0: y + 0.85, y1: y + 2.85 };
+  boxW(out, wall, CR.x0, CR.x1, W.y0, win.y0, CR.z0 - 0.2, CR.z0);
+  boxW(out, wall, CR.x0, CR.x1, win.y1, W.y1, CR.z0 - 0.2, CR.z0);
+  boxW(out, wall, CR.x0, win.x0, win.y0, win.y1, CR.z0 - 0.2, CR.z0);
+  boxW(out, wall, win.x1, CR.x1, win.y0, win.y1, CR.z0 - 0.2, CR.z0);
+  const frame = mat('#121115', { metalness: 0.5, roughness: 0.4 });
+  for (const [a, b, c, d] of [[win.x0, win.x1, win.y0 - 0.06, win.y0], [win.x0, win.x1, win.y1, win.y1 + 0.06], [win.x0 - 0.06, win.x0, win.y0, win.y1], [win.x1, win.x1 + 0.06, win.y0, win.y1], [44.37, 44.43, win.y0, win.y1]])
+    boxW(out, frame, a, b, c, d, CR.z0 - 0.04, CR.z0 + 0.03);
+  boxW(out, glassMat('#9ab8ff', 0.1), win.x0, win.x1, win.y0, win.y1, CR.z0 - 0.12, CR.z0 - 0.1);
+  // South wall (solid, acoustic panels) and the back wall toward the corridor, with the door.
+  boxW(out, wall, x0 + 0.4, CR.x0, W.y0, W.y1, CR.z0 - 0.2, CR.z1);
+  boxW(out, wall, x0 + 0.05, x1 - 0.05, W.y0, W.y1, CR.z1, CR.z1 + 0.2);
+  boxW(out, mat('#17141a'), 47.4, 48.6, y, y + 2.3, CR.z1 - 0.03, CR.z1 + 0.23);
+  boxW(out, neon('#ff2a40'), 47.4, 48.6, y + 2.3, y + 2.34, CR.z1 - 0.04, CR.z1 - 0.02);
+  const panels = [];
+  for (const zc of [-60.2, -58.7, -57.2, -55.2, -53.7]) panels.push(bx(CR.x0, CR.x0 + 0.06, y + 0.9, y + 2.5, zc - 0.6, zc + 0.6));
+  for (const xc of [41.9, 43.4, 44.9]) panels.push(bx(xc - 0.6, xc + 0.6, y + 0.9, y + 2.5, CR.z1 - 0.06, CR.z1));
+  for (const xc of [CR.x0 + 0.38, 48.25]) panels.push(bx(xc - 0.3, xc + 0.3, y + 0.85, y + 2.85, CR.z0, CR.z0 + 0.06));
+  out.push(instanced(unitBox(), panel, panels));
+  // Partition: glass wall onto the booth, glass door to the hallway.
+  const PX = CR.x1, gl = { z0: -60.6, z1: -55.8, y0: y + 0.85, y1: y + 2.7 };
+  boxW(out, wall, PX, PX + 0.2, W.y0, gl.y0, BO.z0, BO.z1);
+  boxW(out, wall, PX, PX + 0.2, gl.y1, W.y1, BO.z0, BO.z1);
+  boxW(out, wall, PX, PX + 0.2, gl.y0, gl.y1, BO.z0, gl.z0);
+  boxW(out, wall, PX, PX + 0.2, gl.y0, gl.y1, gl.z1, BO.z1);
+  for (const [a, b, c, d] of [[gl.z0, gl.z1, gl.y0 - 0.05, gl.y0], [gl.z0, gl.z1, gl.y1, gl.y1 + 0.05], [gl.z0 - 0.05, gl.z0, gl.y0, gl.y1], [gl.z1, gl.z1 + 0.05, gl.y0, gl.y1]])
+    boxW(out, frame, PX - 0.02, PX + 0.22, c, d, a, b);
+  boxW(out, glassMat('#b8c8ff', 0.16), PX + 0.08, PX + 0.12, gl.y0, gl.y1, gl.z0, gl.z1);
+  const door = { z0: -54.4, z1: -53.4 };
+  boxW(out, wall, PX, PX + 0.2, W.y0, W.y1, BO.z1, door.z0);
+  boxW(out, wall, PX, PX + 0.2, y + 2.25, W.y1, door.z0, door.z1);
+  boxW(out, wall, PX, PX + 0.2, W.y0, W.y1, door.z1, CR.z1);
+  boxW(out, glassMat('#b8c8ff', 0.2), PX + 0.08, PX + 0.12, y, y + 2.25, door.z0, door.z1);
+  boxW(out, frame, PX + 0.06, PX + 0.14, y, y + 2.25, door.z1 - 0.06, door.z1);
+
+  // ---- ceiling tray: lowered soffit around the room, neon coves on its inner edge, downlights
+  const so = 0.75, sy = y + 3.35, sm = mat('#1c1a20', { roughness: 0.9 });
+  boxW(out, sm, CR.x0, CR.x1, sy, ceil, CR.z0, CR.z0 + so);
+  boxW(out, sm, CR.x0, CR.x1, sy, ceil, CR.z1 - so, CR.z1);
+  boxW(out, sm, CR.x0, CR.x0 + so, sy, ceil, CR.z0, CR.z1);
+  boxW(out, sm, CR.x1 - so, CR.x1, sy, ceil, CR.z0, CR.z1);
+  const red = neon('#ff1f36'), mag = neon('#ff2fd2');
+  boxW(out, red, CR.x0 + so, CR.x1 - so, sy + 0.04, sy + 0.1, CR.z0 + so, CR.z0 + so + 0.03);
+  boxW(out, red, CR.x0 + so, CR.x1 - so, sy + 0.04, sy + 0.1, CR.z1 - so - 0.03, CR.z1 - so);
+  boxW(out, red, CR.x0 + so, CR.x0 + so + 0.03, sy + 0.04, sy + 0.1, CR.z0 + so, CR.z1 - so);
+  boxW(out, mag, CR.x1 - so - 0.03, CR.x1 - so, sy + 0.04, sy + 0.1, CR.z0 + so, CR.z1 - so);
+  // Neon edge along the top of the walls too (the glowing lines of the reference).
+  boxW(out, red, CR.x0, CR.x1, sy - 0.04, sy, CR.z0 + 0.02, CR.z0 + 0.05);
+  boxW(out, red, CR.x0 + 0.02, CR.x0 + 0.05, sy - 0.04, sy, CR.z0, CR.z1);
+  boxW(out, mag, CR.x1 - 0.05, CR.x1 - 0.02, sy - 0.04, sy, CR.z0, CR.z1);
+  boxW(out, red, CR.x0, CR.x1, sy - 0.04, sy, CR.z1 - 0.05, CR.z1 - 0.02);
+  const dl = [];
+  for (let x = CR.x0 + 1.2; x < CR.x1 - 0.8; x += 1.6) for (const z of [CR.z0 + so / 2, CR.z1 - so / 2]) dl.push({ x, y: sy - 0.005, z, rx: Math.PI / 2 });
+  for (let z = CR.z0 + 1.8; z < CR.z1 - 1; z += 1.6) for (const x of [CR.x0 + so / 2, CR.x1 - so / 2]) dl.push({ x, y: sy - 0.005, z, rx: Math.PI / 2 });
+  out.push(instanced(new THREE.CircleGeometry(0.07, 12), neon('#fff3e6'), dl, { shadow: false }));
+  // Red LED strips along the foot of the walls.
+  boxW(out, red, CR.x0 + 0.05, CR.x0 + 0.08, y + 0.03, y + 0.07, CR.z0, CR.z1);
+  boxW(out, red, CR.x0, CR.x1, y + 0.03, y + 0.07, CR.z1 - 0.08, CR.z1 - 0.05);
+  boxW(out, red, CR.x0, win.x0, y + 0.03, y + 0.07, CR.z0 + 0.05, CR.z0 + 0.08);
+  boxW(out, red, win.x1, CR.x1, y + 0.03, y + 0.07, CR.z0 + 0.05, CR.z0 + 0.08);
+
+  // ---- furniture and gear
+  inFrame(out, 45.6, y, -58.2, -90, mixingDesk);
+  placeSculpt(out, 'officeChair', 44.55, y, -58.05, -100);
+  inFrame(out, 45.6, y, -58.2, -90, (l) => { l.push(...[-1.95, 1.95].map(x => { const g = sculptModel(SCULPTS.monitorStand); g.position.set(x, 0, -0.55); g.rotation.y = x < 0 ? -0.25 : 0.25; return g; })); });
+  placeSculpt(out, 'speakerTall', 48.35, y, -60.6, 70);
+  placeSculpt(out, 'speakerTall', 48.35, y, -55.5, 110);
+  placeSculpt(out, 'sofaRed', 43.6, y, -60.9, 180);
+  placeSculpt(out, 'sofaRed', 41.15, y, -54.6, -90);
+  boxW(out, mat('#141217', { roughness: 0.3, metalness: 0.4 }), 42.2, 43.2, y, y + 0.4, -55.4, -53.8);   // low side table
+  // Room glow: red from the coves, magenta toward the glass, a little cyan from the screen.
+  glowLight(out, '#ff2a3e', 18, 10, 43.4, y + 3.1, -56.5);
+  glowLight(out, '#ff2a3e', 12, 8, 46.5, y + 3.1, -52.6);
+  glowLight(out, '#ff3ad8', 12, 8, 48.2, y + 3.1, -58.2);
+  glowLight(out, '#ffe6e0', 5, 7, 45.4, y + 3.3, -58.2);
+  glowLight(out, '#5fd8ff', 1.5, 3, 46.4, y + 1.5, -58.2);
+
+  // ---- vocal booth: pyramid foam on every wall, condenser mic, music stand, headphones on a hook
+  boxW(out, wallDark, BO.x0, BO.x1 + 0.2, W.y0, W.y1, BO.z0 - 0.2, BO.z0);
+  boxW(out, wallDark, BO.x1, BO.x1 + 0.2, W.y0, W.y1, BO.z0, BO.z1 + 0.2);
+  const bd = { x0: 52.6, x1: 53.6 };
+  boxW(out, wallDark, BO.x0, bd.x0, W.y0, W.y1, BO.z1, BO.z1 + 0.2);
+  boxW(out, wallDark, bd.x1, BO.x1, W.y0, W.y1, BO.z1, BO.z1 + 0.2);
+  boxW(out, wallDark, bd.x0, bd.x1, y + 2.2, W.y1, BO.z1, BO.z1 + 0.2);
+  const by = y + 3.1;
+  boxW(out, mat('#1b191f', { roughness: 1 }), BO.x0, BO.x1, by, by + 0.1, BO.z0, BO.z1);
+  const foam = [];
+  foamWall(foam, '+z', BO.z0 + 0.04, BO.x0, BO.x1, y + 0.1, by);
+  foamWall(foam, '-x', BO.x1 - 0.04, BO.z0, BO.z1, y + 0.1, by);
+  foamWall(foam, '-z', BO.z1 - 0.04, BO.x0, BO.x1, y + 0.1, by, [bd.x0 - 0.05, bd.x1 + 0.05, y, y + 2.25]);
+  foamWall(foam, '+x', BO.x0 + 0.04 + 0.2, BO.z0, BO.z1, y + 0.1, by, [gl.z0 - 0.05, gl.z1 + 0.05, gl.y0 - 0.05, gl.y1 + 0.05]);
+  out.push(instanced(new THREE.ConeGeometry(0.106, 0.075, 4, 1).rotateY(Math.PI / 4).translate(0, 0.0375, 0), mat('#232228', { roughness: 1 }), foam, { shadow: false }));
+  boxW(out, red, BO.x0 + 0.25, BO.x1 - 0.1, by - 0.08, by - 0.03, BO.z0 + 0.12, BO.z0 + 0.15);
+  boxW(out, red, BO.x1 - 0.15, BO.x1 - 0.12, by - 0.08, by - 0.03, BO.z0 + 0.1, BO.z1 - 0.1);
+  placeSculpt(out, 'micStand', 51.3, y + 0.03, -58.3, 90);
+  placeSculpt(out, 'musicStand', 51.0, y + 0.03, -59.6, 60);
+  cylW(out, mat('#2a2a30', { metalness: 0.6 }), 0.012, 0.012, 0.1, 50.4, y + 1.84, BO.z0 + 0.12, 8).rotation.x = Math.PI / 2;
+  placeSculpt(out, 'headphones', 50.4, y + 1.78, BO.z0 + 0.2, 0);
+  glowLight(out, '#ff3048', 7, 6, 52.8, by - 0.3, -60.2);
+  glowLight(out, '#eae4f0', 11, 6, 51.0, by - 0.5, -57.4);
+
+  // ---- lounge (east): beige L-sofa facing the window, glass coffee table, magenta coves
+  const zw = z0 + 0.6, beige = mat('#d8c3a5');
   boxW(out, beige, 62, 69, y, y + 0.42, zw + 3.6, zw + 4.6); boxW(out, beige, 62, 69, y + 0.42, y + 0.9, zw + 4.35, zw + 4.6);
   boxW(out, beige, 62, 63, y, y + 0.42, zw + 1.6, zw + 3.6); boxW(out, beige, 61.75, 62, y, y + 0.9, zw + 1.6, zw + 4.6);
   boxW(out, glassMat('#cfe0ff', 0.4), 64, 67, y + 0.38, y + 0.42, zw + 1.8, zw + 3.0);
   for (const xx of [64.1, 66.8]) for (const zz of [zw + 1.9, zw + 2.9]) boxW(out, mat('#cfcfcf', { metalness: 0.6 }), xx - 0.03, xx + 0.03, y, y + 0.38, zz - 0.03, zz + 0.03);
-  boxW(out, mat('#8a8f99', { metalness: 0.6 }), 65.2, 65.55, y + 0.42, y + 0.44, zw + 2.2, zw + 2.45);
-  for (const [xx, zz] of [[64.5, zw + 2.1], [66.3, zw + 2.6]]) boxW(out, mat('#e8e2d0'), xx - 0.1, xx + 0.1, y + 0.42, y + 0.58, zz - 0.08, zz + 0.08);
-  // Corridor behind: red-lit elevator doors (the two friends walk in here).
-  boxW(out, mat('#2a1418'), x0 + 0.05, x1 - 0.05, y, y + roomH - 0.25, z1 - 2.5, z1 - 2.3);
+  for (const [a, b] of [[z0 + 0.5, z0 + 0.65], [CR.z1 - 0.15, CR.z1 - 0.02]]) boxW(out, mag, 54.4, x1 - 0.3, y + roomH - 0.45, y + roomH - 0.35, a, b);
+  // Corridor behind: red-lit elevator doors.
+  boxW(out, mat('#2a1418'), x0 + 0.05, x1 - 0.05, y, ceil, z1 - 2.5, z1 - 2.3);
   boxW(out, neon('#ff1f3a'), 54, 57.2, y, y + 2.6, z1 - 2.52, z1 - 2.5);
   add(out, new THREE.CylinderGeometry(0.05, 0.05, 0.03, 12).rotateX(Math.PI / 2), neon('#ff3030'), 57.7, y + 1.15, z1 - 2.53);
-  boxW(out, neon('#ff2a40'), x0 + 0.3, x1 - 0.3, y + roomH - 0.4, y + roomH - 0.3, zb + 0.3, zb + 0.4);
+  boxW(out, neon('#ff2a40'), x0 + 0.3, x1 - 0.3, y + roomH - 0.4, y + roomH - 0.3, CR.z1 + 0.3, CR.z1 + 0.4);
   return out;
 }
 function rooftop() {

@@ -51,13 +51,15 @@ const LOC = {
   neon: { tag: '@loc_lova_neon_street_night_v1', time: 'night, wet asphalt',
     desc: 'Low-poly neon street at night under an elevated monorail viaduct: wet dark asphalt reflecting magenta, cyan and purple neon, dark shop fronts outlined in neon, floating wireframe hologram signs, palm trees, steam from a vent, the glowing tower of the studio' },
   studio: { tag: '@loc_lova_studio_night_v1', time: 'night',
-    desc: 'Low-poly penthouse recording studio at night: long black mixing console with faders, laptop and MIDI keyboard facing a floor-to-ceiling window onto a skyline of lit towers, red and magenta neon cove lighting in the ceiling, a red velvet sofa, a giant red-ringed speaker, a foam-lined vocal booth with a condenser microphone, a beige lounge sofa' },
+    desc: 'Low-poly penthouse recording studio control room at night: black mixing desk on slanted legs with a sloped console of faders and knobs, a screen glowing cyan, a laptop, a MIDI keyboard and an outboard rack, a black leather office chair, red-ringed studio speakers, a wide window onto a skyline of lit towers, a lowered ceiling tray with red and magenta neon coves and downlights, red LED strips at the floor, two red velvet sofas, dark acoustic panels, a glass wall onto a foam-lined vocal booth' },
   roof: { tag: '@loc_lova_rooftop_night_v1', time: 'night',
     desc: 'Low-poly rooftop terrace of a glass tower at night: dark deck, frameless glass railing, potted palms, two white loungers, warm deck lights, a red-lit elevator door; beyond the railing a skyline of white round towers and glass high-rises under a purple starry sky' },
   bedroom: { tag: '@loc_lova_pink_bedroom_sunset_v1', time: 'sunset, warm light through the window',
     desc: 'Low-poly pink bedroom on the sixth floor: pink walls, queen bed with pink bedding and white pillows, a pink neon wave sign above the headboard, two bedside lamps, round white rug, monstera plant, floor-to-ceiling window onto white towers and palm trees at sunset' },
   walk: { tag: '@loc_lova_boulevard_sunset_v1', time: 'sunset, sun low at the end of the boulevard',
     desc: 'Low-poly palm boulevard at sunset seen from the sidewalk: row of tall palms and street lamps, brick and stucco shop fronts with neon strips and awnings, a crosswalk and traffic lights, white round towers beyond' },
+  booth: { tag: '@loc_lova_vocal_booth_night_v1', time: 'night',
+    desc: 'Low-poly vocal booth at night: walls lined with black pyramid acoustic foam, a silver large-diaphragm condenser microphone in a shock mount with a round pop filter on a boom stand, a perforated music stand, closed-back headphones on a wall hook, a red neon strip near the ceiling, a big glass window onto the red-lit control room' },
   lobby: { tag: '@loc_lova_studio_lobby_night_v1', time: 'night',
     desc: 'Low-poly glass tower lobby on a neon street at night: dark base, canopy with a pink light bar, a doorway glowing deep red, a single round red call button beside it' },
 };
@@ -103,12 +105,13 @@ shots.push(shot(3, {
   purpose: 'Empty wet neon street at night under the monorail viaduct, slow walk forward between the neon-outlined shop fronts and hologram signs',
   audio: 'Neon buzz, dripping water, a monorail passing overhead.',
 }));
-// 4 — Recording studio: console and the skyline window.
+// 4 — Recording studio: the control room, console, skyline window on the left, glass onto the booth on the right.
+const STUDIO_LIGHT = { ...NIGHT, az: 200, el: 40, intensity: 0.5, color: '#ff6a7e', fill: 0.3 };
 shots.push(shot(4, {
-  night: true, rig: 'slider', move: 'right', focal: 24, light: { ...NIGHT, az: 200, el: 40, intensity: 1.2, color: '#ff6a7e', fill: 0.9 }, loc: LOC.studio,
+  night: true, rig: 'slider', move: 'right', focal: 24, light: STUDIO_LIGHT, loc: LOC.studio,
   pieces: ['lova_studio', 'lova_downtown', 'lova_towers'],
-  cam: [{ t: 0, p: [51, ys + 1.7, zw + 8.5], target: [46.5, ys + 1.0, zw + 3] }, { t: 8, p: [52.5, ys + 1.7, zw + 8.5], target: [47, ys + 1.0, zw + 3] }],
-  purpose: 'Empty penthouse recording studio at night: the mixing console facing the window onto the lit skyline, red neon ceiling, the giant red speaker',
+  cam: [{ t: 0, p: [42.4, ys + 1.6, -51.2], target: [47.2, ys + 1.0, -58.6] }, { t: 8, p: [43.4, ys + 1.6, -51.2], target: [47.8, ys + 1.0, -58.6] }],
+  purpose: 'Empty penthouse recording studio at night: the mixing console and the black leather chair, the skyline window, red and magenta neon coves, the glass wall onto the foam-lined vocal booth',
   audio: 'Room tone, faint hum of the equipment.',
 }));
 // 5 — Rooftop terrace over the skyline.
@@ -139,6 +142,14 @@ shots.push(shot(8, {
   cam: [{ t: 0, p: [dx, 1.6, STUDIO.z1 + 9], target: [dx, 1.5, STUDIO.z1] }, { t: 8, p: [dx, 1.6, STUDIO.z1 + 5], target: [dx, 1.5, STUDIO.z1] }],
   purpose: 'Slow push toward the doorway glowing deep red at the base of the studio tower, on the empty neon street at night',
   audio: 'Neon buzz, an elevator chime.',
+}));
+
+// 9 — Vocal booth: the condenser microphone, the pop filter, through the glass the control room.
+shots.push(shot(9, {
+  night: true, rig: 'tripod', focal: 24, light: STUDIO_LIGHT, loc: LOC.booth, pieces: ['lova_studio', 'lova_downtown'],
+  cam: [{ t: 0, p: [53.5, ys + 1.6, -55.9], target: [49.6, ys + 1.3, -59.2] }],
+  purpose: 'Empty vocal booth lined with black pyramid foam: the condenser microphone with its pop filter, a music stand, headphones on the wall, and through the glass the control room glowing red',
+  audio: 'Dead quiet booth, muffled room tone.',
 }));
 
 const project = {

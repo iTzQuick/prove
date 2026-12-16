@@ -19,6 +19,8 @@ e routing dei modelli usa la skill `higgsfield-director`.
   `brush`, `smooth`, `subdivide`, `noise`, `twist`, `bend`, `paint`), modelli a parti (`copies` `[x,y,z,yaw,pitch]`, `mirror:'x'`).
   Per guardare un modello: `node tools/sculpt-view.cjs <nome|model.json> --out x.png` (4 viste, griglia 1 m, persona 1,8 m).
   Lova City usa `sculptGeometry(RECIPES.palmTrunk/palmFrond)` istanziate per le palme e `SCULPTS.coupe` per `lova_car`.
+  `src/sculpt-studio.js`: arredi dello studio (poltrona, divano rosso, casse, microfono, cuffie, leggio), rifatto sui riferimenti
+  dell'utente; `studio()` in lova.js usa `placeSculpt`/`inFrame` e luci puntiformi. Per controllare una vista: `window.viewer.look(p, target, focal)`.
 - `higgsfield/elements.json` — copia locale della libreria "My elements" (git-ignored: contiene progetti dell'utente).
 
 ## Connettore Higgsfield: procedura
