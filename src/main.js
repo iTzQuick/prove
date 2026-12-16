@@ -126,7 +126,7 @@ function demoProject() {
 }
 
 function loadSaved() {
-  try { const s = localStorage.getItem(STORE_KEY); if (s) return JSON.parse(s); } catch (e) { /* storage unavailable */ }
+  try { const s = localStorage.getItem(STORE_KEY); if (s) { const st = JSON.parse(s); st.objects = (st.objects || []).filter(o => CATALOG[o.kind]); return st; } } catch (e) { /* storage unavailable */ }
   return null;
 }
 
@@ -317,8 +317,8 @@ function applyTime(t) {
   for (const o of S().objects) applyObj(o, sampleObject(o, sh, t), sh);
   const aspect = ASPECTS[sh.aspect] || 16 / 9;
   const c = sampleCam(sh, t);
-  const far = sceneFar(S()); // the Persia sky and horizon are kilometres away
-  const near = sceneNear(S()); // a whole city (Torino) needs depth precision far away
+  const far = sceneFar(S()); // the Lova sky and downtown are kilometres away
+  const near = sceneNear(S()); // a whole city needs depth precision far away
   if (shotCam.far !== far) shotCam.far = far;
   if (shotCam.near !== near) shotCam.near = near;
   if (editorCam.far < far || editorCam.near !== near) { editorCam.far = Math.max(editorCam.far, far); editorCam.near = near; editorCam.updateProjectionMatrix(); }
@@ -441,7 +441,7 @@ function undo(redo = false) {
   app.state = JSON.parse(from.pop());
   afterLoad();
 }
-// Fit the free camera to the whole set (used after loading big scenes such as the arena).
+// Fit the free camera to the whole set (used after loading big scenes such as Lova City).
 function frameAll() {
   const box = new THREE.Box3();
   for (const o of S().objects) if (!o.hidden && !CATALOG[o.kind].lock) box.expandByObject(app.groups.get(o.id));
@@ -453,7 +453,7 @@ function frameAll() {
   editorOrbit.update();
 }
 
-async function loadBundledProject(file, msg = 'Arena caricata: 5 shot dalle frecce della mappa') {
+async function loadBundledProject(file, msg = 'Progetto caricato') {
   try {
     const r = await fetch(file, { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
@@ -463,6 +463,8 @@ async function loadBundledProject(file, msg = 'Arena caricata: 5 shot dalle frec
 }
 
 function afterLoad() {
+  // Pieces of removed maps (Arena, Persia, Torino) in old saved projects are dropped.
+  S().objects = S().objects.filter(o => CATALOG[o.kind]);
   if (!S().shots.length) S().shots.push(newShot('SC01_SH01'));
   S().current = Math.min(S().current || 0, S().shots.length - 1);
   if (app.sel && !selObj()) { app.sel = null; tc.detach(); }
@@ -667,10 +669,7 @@ function buildAddMenu() {
     ['Forme', ['cube', 'sphere', 'cylinder', 'cone']],
     ['Set', ['plane', 'wall', 'doorway', 'window', 'stairs', 'column', 'table', 'chair', 'sofa', 'bed', 'tree', 'lamp']],
     ['Oggetti', ['car', 'phone', 'bottle', 'case']],
-    ['Arena (dalla mappa)', ['arena_meadow', 'arena_flowers', 'arena_ridge', 'arena_forest', 'arena_river', 'arena_pond', 'arena_hub', 'arena_plates', 'arena_shield']],
-    ['Torino (centro reale)', ['torino_mole', 'torino_madama', 'torino_reale', 'torino_duomo', 'torino_carignano', 'torino_regio', 'torino_littoria', 'torino_sancarlo', 'torino_portanuova', 'torino_granmadre', 'torino_cappuccini', 'torino_consolata', 'torino_palatina', 'torino_portapalazzo', 'torino_monuments', 'torino_po', 'torino_houses', 'torino_trees', 'torino_lamps', 'torino_cars', 'torino_ground', 'torino_terrain', 'torino_suburbs', 'torino_skyline', 'torino_superga', 'torino_alps', 'torino_sky']],
     ['Lova City (scala reale)', ['lova_boulevard', 'lova_shops', 'lova_neon_street', 'lova_monorail', 'lova_studio_tower', 'lova_studio', 'lova_rooftop', 'lova_residence', 'lova_bedroom', 'lova_towers', 'lova_downtown', 'lova_palms', 'lova_lights', 'lova_ground', 'lova_sky', 'lova_sky_night', 'lova_car']],
-    ['Persia (mappa low-poly)', ['persia_palace', 'persia_garden', 'persia_meydan', 'persia_bazaar', 'persia_rooftop', 'persia_mosque', 'persia_houses', 'persia_walls', 'persia_ground', 'persia_desert', 'persia_pyramids', 'persia_mountains', 'persia_clouds', 'persia_sky', 'persia_carpet', 'persia_lamp']],
   ];
   const menu = el('div', { class: 'menu left', id: 'addMenuList' });
   for (const [cat, kinds] of cats) {
@@ -970,7 +969,7 @@ function inspectorShot() {
     ...row('Risoluzione', select_(sh.resolution, M.res, set('resolution', true))),
     el('div', { class: 'field-help' }, costEstimate(sh) ? `Costo indicativo finale ~${costEstimate(sh)} crediti (bozza 480p molto meno). Verifica su Generate.` : 'Costo: verifica sul pulsante Generate.'),
   ));
-  // Per-shot location: maps with several places (Persia) use a different location Element per shot.
+  // Per-shot location: maps with several places (Lova City) use a different location Element per shot.
   const SL = sh.loc || {}, pm = S().meta;
   const setL = (k) => (v) => { sh.loc = { ...(sh.loc || {}), [k]: v }; changed({ lists: true }); };
   out.push(el('div', { class: 'box' }, el('h4', {}, 'Location di questo shot'),
@@ -1416,11 +1415,7 @@ function fileAction(act) {
   else if (act === 'save') deliverFiles([toFile(`${(S().meta.project || 'progetto').replace(/[^\w-]+/g, '_')}.blocking.json`, JSON.stringify(S(), null, 2), 'application/json')]);
   else if (act === 'open') $('#fileInput').click();
   else if (act === 'lib') $('#libInput').click();
-  else if (act === 'arena') loadBundledProject('projects/arena.blocking.json');
-  else if (act === 'persia') loadBundledProject('projects/persia.blocking.json', 'Persia caricata: 4 shot, uno per ogni Element location');
-  else if (act === 'torino') loadBundledProject('projects/torino.blocking.json', 'Torino caricata: il centro a scala reale');
   else if (act === 'lova') loadBundledProject('projects/lova.blocking.json', 'Lova City caricata: solo l\'ambientazione, 8 shot');
-  else if (act === 'persiaclip') loadBundledProject('projects/persia-clip.blocking.json', 'Videoclip Persia: 9 shot con Lova e la Principessa');
 }
 $('#fileInput').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;

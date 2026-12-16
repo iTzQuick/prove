@@ -1,12 +1,6 @@
 // Primitive and set-piece factory. Every object is a THREE.Group whose origin sits on the floor.
 import * as THREE from 'three';
 import { buildMannequin } from './mannequin.js';
-import { buildArenaPiece, isArenaKind } from './arena.js';
-import { KIT_CENTER } from './arena-map.js';
-import { buildPersiaPiece, isPersiaKind } from './persia.js';
-import { PERSIA_CENTER } from './persia-map.js';
-import { buildTorinoPiece, isTorinoKind } from './torino.js';
-import { TORINO_CENTER } from './torino-map.js';
 import { buildLovaPiece, isLovaKind } from './lova.js';
 import { LOVA_CENTER } from './lova-map.js';
 
@@ -51,59 +45,6 @@ export const CATALOG = {
   phone: { label: 'Oggetto piccolo', role: 'prop', color: '#333333', en: 'small object' },
   bottle: { label: 'Bottiglia', role: 'prop', color: '#2f7a5a', en: 'bottle' },
   case: { label: 'Valigetta', role: 'prop', color: '#5a4030', en: 'case' },
-  // Arena kit (built from the arena plan; each piece knows where it belongs: `at`).
-  arena_meadow: { label: 'Prato arena', role: 'set', color: '#6fae3c', en: 'flower meadow', lock: true, arena: true },
-  arena_flowers: { label: 'Fiori', role: 'set', color: '#ff4f9a', en: 'wildflower drifts', lock: true, arena: true },
-  arena_ridge: { label: 'Montagna e cresta', role: 'set', color: '#b9b2a4', en: 'jagged limestone mountain ridge', arena: true },
-  arena_forest: { label: 'Bosco', role: 'set', color: '#3f7a33', en: 'dense forest', arena: true },
-  arena_river: { label: 'Fiume', role: 'set', color: '#3f86e0', en: 'river', arena: true },
-  arena_pond: { label: 'Laghetto', role: 'set', color: '#3f86e0', en: 'pond', arena: true },
-  arena_hub: { label: 'Centro (fiore di metallo)', role: 'set', color: '#d4a640', en: 'golden metal blossom sculpture on a round white dais', arena: true },
-  arena_plates: { label: '24 pedane', role: 'set', color: '#b8bcc2', en: 'ring of 24 round metal launch plates', arena: true },
-  arena_shield: { label: 'Scudo (bordo)', role: 'set', color: '#7fe6d0', en: 'force-field boundary', lock: true, arena: true },
-  // Persia kit (low-poly city from the Higgsfield Elements; each piece knows where it belongs: `at`).
-  persia_sky: { label: 'Cielo al tramonto', role: 'set', color: '#c54b8d', en: 'sunset sky', lock: true, persia: true, far: true },
-  persia_desert: { label: 'Deserto e dune', role: 'set', color: '#e4c48c', en: 'desert dunes', lock: true, persia: true, far: true },
-  persia_clouds: { label: 'Nuvole', role: 'set', color: '#ff8fa8', en: 'faceted sunset clouds', lock: true, persia: true, far: true },
-  persia_mountains: { label: 'Montagne blu', role: 'set', color: '#3f5693', en: 'blue mountains on the horizon', lock: true, persia: true, far: true },
-  persia_pyramids: { label: 'Tre piramidi', role: 'set', color: '#d9b071', en: 'three pyramids in the desert', lock: true, persia: true, far: true },
-  persia_ground: { label: 'Terreno città', role: 'set', color: '#e8cfa2', en: 'city ground', lock: true, persia: true },
-  persia_walls: { label: 'Mura e porta sud', role: 'set', color: '#b98f63', en: 'city walls with the main gate', persia: true },
-  persia_houses: { label: 'Case della città', role: 'set', color: '#d8b88a', en: 'flat-roofed clay houses with small domes and wind towers', persia: true },
-  persia_meydan: { label: 'Piazza e portici', role: 'set', color: '#d3c3a0', en: 'great square with arcades and a long pool', persia: true },
-  persia_palace: { label: 'Palazzo, iwan e cupola d\'oro', role: 'set', color: '#e3ad3b', en: 'palace with a turquoise-and-gold iwan and a gold dome', persia: true },
-  persia_garden: { label: 'Giardino del palazzo', role: 'set', color: '#5d8e3c', en: 'palace garden with a reflecting pool, fountain and cypresses', persia: true },
-  persia_bazaar: { label: 'Bazar coperto', role: 'set', color: '#f2a01f', en: 'covered bazaar alley', persia: true },
-  persia_rooftop: { label: 'Terrazza sul bazar', role: 'set', color: '#c0623a', en: 'rooftop terrace above the bazaar', persia: true },
-  persia_mosque: { label: 'Moschea turchese e minareti', role: 'set', color: '#24aeb0', en: 'mosque with a turquoise dome, two minarets and a gold-domed shrine', persia: true },
-  // Torino kit (the centre at real scale; each piece knows where it belongs: `at`).
-  torino_sky: { label: 'Cielo di Torino', role: 'set', color: '#3f78c4', en: 'clear sky', lock: true, torino: true, far: true },
-  torino_alps: { label: 'Alpi innevate', role: 'set', color: '#9fb0c6', en: 'snow-capped Alps on the horizon', lock: true, torino: true, far: true },
-  torino_terrain: { label: 'Pianura e collina', role: 'set', color: '#7f9a55', en: 'Po plain and the wooded Turin hill', lock: true, torino: true, far: true },
-  torino_suburbs: { label: 'Resto della città', role: 'set', color: '#d9c7a6', en: 'outer districts of Turin', lock: true, torino: true, far: true },
-  torino_skyline: { label: 'Grattacieli e Lingotto', role: 'set', color: '#9cb4c4', en: 'Intesa Sanpaolo and Piemonte towers, Lingotto', lock: true, torino: true, far: true },
-  torino_superga: { label: 'Basilica di Superga', role: 'set', color: '#e9dfc9', en: 'Basilica of Superga on the hilltop', lock: true, torino: true, far: true },
-  torino_ground: { label: 'Strade, piazze, giardini', role: 'set', color: '#bdb5a8', en: 'streets, squares and gardens', lock: true, torino: true },
-  torino_houses: { label: 'Isolati del centro', role: 'set', color: '#e8c77e', en: 'arcaded baroque and 19th-century apartment blocks', lock: true, torino: true },
-  torino_trees: { label: 'Alberate (censimento reale)', role: 'set', color: '#4c7a35', en: 'tree-lined avenues', lock: true, torino: true },
-  torino_lamps: { label: 'Lampioni', role: 'set', color: '#3a4a3f', en: 'street lamps', lock: true, torino: true },
-  torino_cars: { label: 'Auto parcheggiate', role: 'set', color: '#8c9196', en: 'parked cars along the kerbs', lock: true, torino: true },
-  torino_po: { label: 'Po, Murazzi e ponti', role: 'set', color: '#4d7a80', en: 'river Po with the Murazzi embankments and stone bridges', torino: true },
-  torino_mole: { label: 'Mole Antonelliana', role: 'set', color: '#ddd6c8', en: 'Mole Antonelliana', torino: true },
-  torino_madama: { label: 'Palazzo Madama', role: 'set', color: '#efeae0', en: 'Palazzo Madama', torino: true },
-  torino_reale: { label: 'Palazzo Reale e piazzetta', role: 'set', color: '#d4bf9f', en: 'Royal Palace with its gate and San Lorenzo', torino: true },
-  torino_duomo: { label: 'Duomo, campanile e Sindone', role: 'set', color: '#f1ede5', en: 'Cathedral, bell tower and the Holy Shroud chapel', torino: true },
-  torino_carignano: { label: 'Palazzo Carignano', role: 'set', color: '#a6593c', en: 'Palazzo Carignano', torino: true },
-  torino_regio: { label: 'Teatro Regio', role: 'set', color: '#9b6f58', en: 'Teatro Regio', torino: true },
-  torino_littoria: { label: 'Torre Littoria', role: 'set', color: '#d9d0bb', en: 'Torre Littoria', torino: true },
-  torino_sancarlo: { label: 'Piazza San Carlo (chiese e Caval \'d Brons)', role: 'set', color: '#e7e1d4', en: 'twin churches and the bronze horse of Piazza San Carlo', torino: true },
-  torino_portanuova: { label: 'Stazione Porta Nuova', role: 'set', color: '#d2c0a4', en: 'Porta Nuova station', torino: true },
-  torino_granmadre: { label: 'Gran Madre di Dio', role: 'set', color: '#ece7dc', en: 'Gran Madre di Dio church', torino: true },
-  torino_cappuccini: { label: 'Monte dei Cappuccini', role: 'set', color: '#e5d8bf', en: 'Monte dei Cappuccini church on its wooded knoll', torino: true },
-  torino_consolata: { label: 'Santuario della Consolata', role: 'set', color: '#dcc9a8', en: 'Consolata sanctuary', torino: true },
-  torino_palatina: { label: 'Porta Palatina', role: 'set', color: '#a3583c', en: 'Roman Palatine Gate', torino: true },
-  torino_portapalazzo: { label: 'Mercato di Porta Palazzo', role: 'set', color: '#2f6f4a', en: 'Porta Palazzo open-air market', torino: true },
-  torino_monuments: { label: 'Monumenti e fontane', role: 'set', color: '#4e4234', en: 'monuments and fountains', torino: true },
   // Lova City kit (neon sunset city of the L.O.V.A. video, real scale; each piece knows where it belongs: `at`).
   lova_sky: { label: 'Cielo al tramonto', role: 'set', color: '#f27aa6', en: 'pink and orange sunset sky with the sun low on the horizon', lock: true, lova: true, far: true },
   lova_sky_night: { label: 'Cielo di notte (stelle)', role: 'set', color: '#3a2470', en: 'deep purple night sky with stars', lock: true, lova: true, far: true },
@@ -122,23 +63,17 @@ export const CATALOG = {
   lova_residence: { label: 'Residenza bianca', role: 'set', color: '#f1ece6', en: 'white residential building with rounded corners', lova: true },
   lova_bedroom: { label: 'Camera rosa', role: 'set', color: '#e9b3c6', en: 'pink bedroom with a neon wave sign and a floor-to-ceiling window', lova: true },
   lova_car: { label: 'Coupé rossa', role: 'prop', color: '#d01f26', en: 'red muscle coupe', tag: '@prop_red_coupe_v1', cm: 478 },
-  persia_carpet: { label: 'Tappeto volante', role: 'prop', color: '#2b3a8f', en: 'flying carpet', tag: '@prop_flying_carpet_lp_v1', cm: 200 },
-  persia_lamp: { label: 'Lampada magica', role: 'prop', color: '#c99a3e', en: 'brass oil lamp', tag: '@prop_magic_lamp_lp_v1', cm: 30 },
 };
 for (const [k, v] of Object.entries(CATALOG)) {
-  if (v.arena) v.at = [KIT_CENTER[k][0], 0, KIT_CENTER[k][1]];
-  if (v.persia) v.at = [PERSIA_CENTER[k][0], 0, PERSIA_CENTER[k][1]];
-  if (v.torino) v.at = [TORINO_CENTER[k][0], 0, TORINO_CENTER[k][1]];
   if (v.lova) v.at = [LOVA_CENTER[k][0], 0, LOVA_CENTER[k][1]];
 }
-// Far clip needed by the scene: the Persia sky and horizon sit kilometres away.
+// Far clip needed by the scene: the Lova sky and downtown sit kilometres away.
 export function sceneFar(state) {
   return state && state.objects.some(o => !o.hidden && CATALOG[o.kind] && CATALOG[o.kind].far) ? 9500 : 500;
 }
 // Near clip: a whole city needs more depth precision far away than a room does up close.
 export function sceneNear(state) {
   if (!state) return 0.05;
-  if (state.objects.some(o => !o.hidden && /^torino_/.test(o.kind))) return 0.4;
   return state.objects.some(o => !o.hidden && /^lova_/.test(o.kind) && o.role === 'set') ? 0.15 : 0.05;
 }
 
@@ -157,9 +92,6 @@ function cyl(g, mat, rt, rb, h, x = 0, y = h / 2, z = 0, seg = 24) {
 
 export function buildObject(kind, color) {
   if (kind === 'mannequin') return buildMannequin(color);
-  if (isArenaKind(kind)) return buildArenaPiece(kind, color);
-  if (isPersiaKind(kind)) return buildPersiaPiece(kind, color);
-  if (isTorinoKind(kind)) return buildTorinoPiece(kind, color);
   if (isLovaKind(kind)) return buildLovaPiece(kind, color);
   const g = new THREE.Group();
   const mat = std(color);

@@ -2,7 +2,7 @@
 // Builds the claude.ai Artifact version of Blocking Studio into dist/artifact/:
 // - page body only (claude.ai adds the <html>/<head> skeleton), title and CSS inlined at the top
 // - Three.js r160 from cdn.jsdelivr.net (the only script hosts the Artifact CSP allows)
-// - app modules, the arena project and (if present) the local Elements library as supporting files
+// - app modules, the Lova City project and (if present) the local Elements library as supporting files
 // Usage: node tools/build-artifact.cjs
 const fs = require('fs');
 const path = require('path');

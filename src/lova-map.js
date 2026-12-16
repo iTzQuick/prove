@@ -3,8 +3,11 @@
 // Rebuilt from the Higgsfield gallery of the L.O.V.A. video (low-poly neon sunset city):
 // -Z = west, down Ocean Boulevard toward the downtown towers and the setting sun; +X = north.
 // Real-world sizes: 3.5 m lanes, 6 m sidewalks, 3.5 m storeys in shops, 3.2 m in towers, 4.78 m coupe.
-import { rng } from './arena-map.js';
-export { rng };
+// Seeded random numbers (mulberry32): the same city every time.
+export function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 
 export const CITY = { x0: -360, x1: 360, z0: -420, z1: 300 };
 

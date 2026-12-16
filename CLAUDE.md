@@ -8,12 +8,7 @@ e routing dei modelli usa la skill `higgsfield-director`.
 - `src/prompt.js` — analisi scena e prompt; `buildMcpRequests()` crea i parametri per il connettore.
 - `src/main.js` — UI; `window.blocking` è l'API headless usata da `tools/handoff.cjs`.
 - `tools/handoff.cjs` — esporta per ogni shot blockout PNG, video di blocking e `request.json` in `handoff/<SHOT>/`.
-- `src/persia-map.js` + `src/persia.js` — mappa Persia low-poly; `tools/make-persia.mjs` scrive `projects/persia.blocking.json`.
-  Ogni shot può avere `loc` (`tag`, `desc`, `time`) e `onlyPieces`: `shotLoc()` in `prompt.js` sceglie la location dello shot.
-- `tools/torino/osm.py` (edifici, strade, piazze, verde da OpenStreetMap: `tools/torino/data/torino_osm.json.gz`) sopra
-  `tools/torino/streets.py` + `export.py` (reticolo, Po, alberi) → `src/torino-data.js` (generato, non modificare a mano); `src/torino-map.js` (monumenti, ponti, centri dei pezzi) + `src/torino.js` (geometria);
-  `tools/make-torino.mjs` scrive `projects/torino.blocking.json`. La mappa è allineata al reticolo: -Z = via Roma verso
-  Porta Palazzo (26,5° dal nord vero). Con pezzi `torino_*` la camera usa near 0,4 m (`sceneNear` in objects.js).
+- Ogni shot può avere `loc` (`tag`, `desc`, `time`) e `onlyPieces`: `shotLoc()` in `prompt.js` sceglie la location dello shot.
 - `src/lova-map.js` + `src/lova.js` — Lova City (città al neon del videoclip L.O.V.A., metri veri, -Z = boulevard verso il sole);
   `tools/make-lova.mjs` scrive `projects/lova.blocking.json`. Gli shot possono avere `showKinds`/`hideKinds` (pezzi
   accesi o spenti solo in quello shot, es. `lova_sky_night`); con pezzi `lova_*` la camera usa near 0,15 m.
@@ -63,5 +58,5 @@ La versione si legge nel menu ⋯ del telefono ("Ricarica l'app").
 ## Versione online (claude.ai)
 Link privato: https://claude.ai/artifact/9PLHmeN6d7aX3WbCzYDxVJ
 Per aggiornarla: `node tools/stamp-version.cjs && node tools/build-artifact.cjs`, poi ripubblica
-`dist/artifact/index.html` con gli stessi `files` (src/*.js, projects/arena.blocking.json, higgsfield/elements.json).
+`dist/artifact/index.html` con gli stessi `files` (src/*.js, projects/lova.blocking.json, higgsfield/elements.json).
 Dentro claude.ai i download automatici sono bloccati: `deliverFiles` mostra i file in una finestra (salva con tasto destro / pressione lunga).

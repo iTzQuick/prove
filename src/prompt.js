@@ -47,7 +47,7 @@ export const LIGHT_PRESETS = {
 const BANNED = /\b(cinematic|stunning|breathtaking|masterpiece|epic|seamless|mesmeri[sz]ing|vibrant tapestry|elevate|unleash|high quality|8k)\b/gi;
 
 // ---------- helpers ----------
-// Location of one shot: its own (maps with several places, e.g. Persia) or the project's.
+// Location of one shot: its own (maps with several places, e.g. Lova City) or the project's.
 export function shotLoc(state, shot) {
   const m = state.meta, l = (shot && shot.loc) || {};
   const own = (l.tag || '').trim();
@@ -214,7 +214,7 @@ function shotProps(state, shot) {
     return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
   }));
 }
-const GROUND_KINDS = ['plane', 'arena_meadow', 'arena_flowers', 'arena_shield', 'persia_ground', 'persia_desert', 'persia_sky', 'persia_clouds', 'torino_ground', 'torino_terrain', 'torino_sky', 'lova_ground', 'lova_sky', 'lova_sky_night'];
+const GROUND_KINDS = ['plane', 'lova_ground', 'lova_sky', 'lova_sky_night'];
 function setPieces(state, shot) {
   const only = shot && Array.isArray(shot.onlyPieces) ? shot.onlyPieces : null; // pieces really visible in this shot
   return state.objects.filter(o => o.role === 'set' && !o.hidden && !GROUND_KINDS.includes(o.kind) && (!only || only.includes(o.kind)));
@@ -389,18 +389,7 @@ export function getBeats(state, shot) {
 }
 
 // Scenes without people: what moves on its own.
-function isOutdoor(state) { return state.objects.some(o => !o.hidden && /^(arena|persia|torino|lova)_|^tree$/.test(o.kind)); }
-const isPersia = (state) => state.objects.some(o => !o.hidden && /^persia_/.test(o.kind) && o.role === 'set');
-const PERSIA_AMBIENT = {
-  persia_garden: 'A soft breeze sways the cypress tips and ripples the long pool; the fountain splashes and the lantern flames flicker; the garden stays empty.',
-  persia_bazaar: 'Dust motes drift through the sun shafts; the striped canopies and hanging kilims stir gently; the alley stays empty.',
-  persia_rooftop: 'A warm wind lifts the striped awnings; the lantern flames flicker; the terrace stays empty.',
-};
-const PERSIA_PHYSICS = {
-  persia_garden: 'cypress tips sway in a light breeze; the pool surface ripples and reflects the sky; the fountain water falls with real weight; lantern flames flicker',
-  persia_bazaar: 'canopies and kilims sway slightly; dust drifts slowly through the sun shafts; hanging lamps swing a little on their chains',
-  persia_rooftop: 'the awning fabric ripples in the wind; lantern flames flicker; the rolled kilim and the jars stay still',
-};
+function isOutdoor(state) { return state.objects.some(o => !o.hidden && /^lova_|^tree$/.test(o.kind)); }
 const isLova = (state) => state.objects.some(o => !o.hidden && /^lova_/.test(o.kind) && o.role === 'set');
 // Lova City: the first listed piece that a shot really shows decides what moves on its own.
 const LOVA_AMBIENT = {
@@ -422,12 +411,6 @@ function ambientText(state, shot) {
     const only = (shot && shot.onlyPieces) || [];
     const k = Object.keys(LOVA_AMBIENT).find(x => only.includes(x));
     return k ? LOVA_AMBIENT[k] : LOVA_AMBIENT.lova_boulevard;
-  }
-  if (isPersia(state)) {
-    const only = (shot && shot.onlyPieces) || [];
-    const k = Object.keys(PERSIA_AMBIENT).find(x => only.includes(x));
-    if (k) return PERSIA_AMBIENT[k];
-    return 'The faceted clouds drift slowly below the camera; the city stays still in the low sun; no people anywhere.';
   }
   return isOutdoor(state)
     ? 'A light breeze ripples across the grass and the flowers sway; leaves tremble; the location stays empty.'
@@ -521,11 +504,6 @@ function physicsText(state, shot, beats) {
       const only = shot.onlyPieces || [];
       const k = Object.keys(LOVA_PHYSICS).find(x => only.includes(x));
       return (k ? LOVA_PHYSICS[k] : LOVA_PHYSICS.lova_boulevard) + '; real-world physics, no slow motion.';
-    }
-    if (isPersia(state)) {
-      const only = shot.onlyPieces || [];
-      const k = Object.keys(PERSIA_PHYSICS).find(x => only.includes(x));
-      return (k ? PERSIA_PHYSICS[k] : 'the clouds drift slowly and keep their faceted shapes; the city below stays perfectly still') + '; real-world physics, no slow motion.';
     }
     return (isOutdoor(state)
       ? 'grass, flowers and leaves sway in a light breeze; water surfaces ripple and reflect the sky'
