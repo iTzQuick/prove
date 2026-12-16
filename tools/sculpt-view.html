@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Sculpt view</title>
+<style>html,body{margin:0;background:#20222a}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js" } }</script>
+</head><body>
+<script type="module">
+// Renders a sculpt model from four views (front, side, three-quarter, top) into one 2x2 image,
+// with a 1 m grid and a 1.8 m person silhouette for scale. Used by tools/sculpt-view.cjs.
+import * as THREE from 'three';
+import { sculptModel } from '../src/sculpt.js';
+import { SCULPTS } from '../src/sculpt-library.js';
+
+const W = 800, H = 600;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * 2, H * 2); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.setScissorTest(true);
+document.body.appendChild(renderer.domElement);
+
+window.renderModel = (model, opts = {}) => {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#d9dbe0');
+  scene.add(new THREE.HemisphereLight('#ffffff', '#8a8378', 1.4));
+  const sun = new THREE.DirectionalLight('#ffffff', 2.4); sun.position.set(4, 8, 5); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); scene.add(sun);
+  const obj = sculptModel(model); scene.add(obj);
+  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const R = Math.max(size.x, size.y, size.z, 0.3);
+  Object.assign(sun.shadow.camera, { left: -R * 2, right: R * 2, top: R * 2, bottom: -R * 2, far: 50 + R * 10 });
+  sun.position.set(c.x + R * 2, c.y + R * 4, c.z + R * 3); sun.target.position.copy(c); scene.add(sun.target);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(R * 8, R * 8).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#c9ccd2' }));
+  floor.position.set(c.x, Math.min(0, box.min.y) - 0.001, c.z); floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(Math.ceil(R * 8), Math.ceil(R * 8), 0x777b85, 0xa3a7b0); grid.position.copy(floor.position).y += 0.002; scene.add(grid);
+  if (opts.person !== false) { // 1.8 m reference figure beside the model
+    const pm = new THREE.MeshStandardMaterial({ color: '#5a7bd8' }), px = box.min.x - 0.6, pz = box.max.z + 0.6;
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 1.0, 4, 8), pm); body.position.set(px, 0.69, pz);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), pm); head.position.set(px, 1.68, pz);
+    scene.add(body, head);
+  }
+  const views = opts.views || [['front (-Z)', [0, 0.15, -1]], ['side (+X)', [1, 0.15, 0]], ['3/4', [0.9, 0.5, -0.8]], ['top', [0.0001, 1, 0.001]]];
+  const cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 1000);
+  const dist = R / Math.tan(15 * Math.PI / 180) * 0.75;
+  views.forEach(([name, d], k) => {
+    const v = new THREE.Vector3(...d).normalize();
+    cam.position.copy(c).addScaledVector(v, dist); cam.lookAt(c);
+    const x = (k % 2) * W, y = (1 - Math.floor(k / 2)) * H;
+    renderer.setViewport(x, y, W, H); renderer.setScissor(x, y, W, H);
+    renderer.render(scene, cam);
+  });
+  return { size: size.toArray().map(v => +v.toFixed(3)), min: box.min.toArray().map(v => +v.toFixed(3)) };
+};
+window.renderNamed = (name, opts) => { if (!SCULPTS[name]) throw new Error('scultura non trovata: ' + name); return window.renderModel(SCULPTS[name], opts); };
+window.sculptNames = () => Object.keys(SCULPTS);
+window.ready = true;
+</script></body></html>

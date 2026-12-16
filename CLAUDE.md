@@ -17,6 +17,10 @@ e routing dei modelli usa la skill `higgsfield-director`.
 - `src/lova-map.js` + `src/lova.js` — Lova City (città al neon del videoclip L.O.V.A., metri veri, -Z = boulevard verso il sole);
   `tools/make-lova.mjs` scrive `projects/lova.blocking.json`. Gli shot possono avere `showKinds`/`hideKinds` (pezzi
   accesi o spenti solo in quello shot, es. `lova_sky_night`); con pezzi `lova_*` la camera usa near 0,15 m.
+- `src/sculpt.js` + `src/sculpt-library.js` — scultura da codice: ricette JSON (base `loft`/`tube`/`ribbon`/`lathe`/... + op
+  `brush`, `smooth`, `subdivide`, `noise`, `twist`, `bend`, `paint`), modelli a parti (`copies` `[x,y,z,yaw,pitch]`, `mirror:'x'`).
+  Per guardare un modello: `node tools/sculpt-view.cjs <nome|model.json> --out x.png` (4 viste, griglia 1 m, persona 1,8 m).
+  Lova City usa `sculptGeometry(RECIPES.palmTrunk/palmFrond)` istanziate per le palme e `SCULPTS.coupe` per `lova_car`.
 - `higgsfield/elements.json` — copia locale della libreria "My elements" (git-ignored: contiene progetti dell'utente).
 
 ## Connettore Higgsfield: procedura

@@ -99,7 +99,7 @@ Gli 8 shot sono inquadrature vuote dei luoghi:
 8. l'ingresso dello studio.
 
 Gli shot notturni accendono il cielo stellato con `showKinds` e `hideKinds`: un campo dello shot che mostra o nasconde pezzi solo in quello shot.
-La coupé rossa resta disponibile in *Aggiungi → Lova City* (4,78 × 1,90 × 1,35 m, interni rossi), ma non è nel progetto.
+Le palme reali (tronco con anelli e chioma di fronde seghettate) e la coupé rossa sono **scolpite** (vedi *Scultura da codice*). La coupé resta disponibile in *Aggiungi → Lova City* (4,8 × 1,9 × 1,35 m, interni rossi), ma non è nel progetto.
 Per rigenerare il progetto: `node tools/make-lova.mjs`. Le misure sono in `src/lova-map.js`, la geometria in `src/lova.js`.
 
 ## Torino (centro a scala reale)
@@ -164,6 +164,17 @@ Il browser non può chiamare Higgsfield direttamente: fa da ponte Claude, in una
 
 `W` `E` `R` sposta/ruota/scala · `P` posa · `K` key oggetto · `C` key camera · `V` vista libera/camera · `F` centra · `Spazio` play · `←` `→` scorri (Shift = 1 s) · `Ctrl+Z` / `Ctrl+Shift+Z` · `Ctrl+D` duplica · `Canc` elimina
 
+## Scultura da codice
+
+`src/sculpt.js` è un piccolo motore di scultura: ogni oggetto è una **ricetta** JSON, cioè una forma base più una lista di operazioni, come in uno strumento di sculpt.
+
+- Forme base: `box`, `sphere`, `cylinder`, `lathe` (profilo ruotato), `loft` (sezioni morbide lungo un asse, ad esempio una carrozzeria), `tube` (percorso curvo con raggio variabile, ad esempio un tronco), `ribbon` (foglia o tessuto con piega e bordo seghettato), `plane`.
+- Pennelli `brush`: `draw`, `inflate`, `grab`, `flatten`, `pinch`, `smooth`, `crease`. Hanno caduta morbida o netta e possono essere specchiati.
+- Operazioni sulla mesh: `smooth`, `subdivide`, `noise`, `taper`, `twist`, `bend`, `scale`, `translate`, `rotate`, `clamp`.
+- `paint` colora i vertici in una zona.
+
+Un **modello** è fatto di parti. Ogni parte ha posizione, rotazione, materiale, specchio e copie. I modelli pronti sono in `src/sculpt-library.js` (`coupe`, `palm`). Per vederli in anteprima: `node tools/sculpt-view.cjs palm --out palma.png` genera 4 viste, con una griglia di 1 m e una persona di 1,8 m, e stampa le misure reali.
+
 ## Struttura
 
 ```
@@ -177,6 +188,8 @@ src/prompt.js       analisi della scena e scrittura dei prompt Higgsfield
 src/arena*.js       kit Arena (piantina + pezzi)
 src/persia*.js      kit Persia low-poly (piantina + pezzi)
 src/lova*.js        kit Lova City, città al neon a scala reale (piantina + pezzi)
+src/sculpt.js       motore di scultura (ricette: forme base + pennelli)
+src/sculpt-library.js modelli scolpiti (coupé, palma reale)
 src/export.js       frame puliti, depth, video di blocking, location pack
 vendor/three/       Three.js r160 (MIT)
 ```

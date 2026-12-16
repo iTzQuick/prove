@@ -5,6 +5,8 @@ import {
   rng, CITY, BLVD, BLVD_EDGE, CROSS_Z, CROSS, AVE_X, AVE, NEON_Z, NEON, MONO, STUDIO, RESID, BEDROOM,
   DOWNTOWN, SUN, RESERVED, inRect, onRoad, LOVA_CENTER,
 } from './lova-map.js';
+import { sculptGeometry, sculptModel } from './sculpt.js';
+import { SCULPTS, RECIPES, PALM_CROWN } from './sculpt-library.js';
 
 const C = {
   asphalt: '#3a3744', asphaltWet: '#24202f', walk: '#c9b4ad', kerb: '#e2d6cf', ground: '#bba6a4',
@@ -200,26 +202,25 @@ function palmList() {
   for (const s of [-1, 1]) for (let x = -NEON.x0 - 8; x > -340; x -= 20) list.push({ x, z: NEON_Z + s * (CROSS.hw + 1.3), h: 9 + r() * 3, lean: (r() - 0.5) * 0.1 });
   return list;
 }
+// Sculpted palms (sculpt-library.js): one trunk and one frond geometry, instanced for every palm.
+// The trunk recipe is 10.6 m tall and is scaled to each palm's height; the crown follows PALM_CROWN.
 function palms() {
-  const out = [], r = rng(13), trunks = [], rings = [], fronds = [], coco = [];
+  const r = rng(13), trunks = [], fronds = [];
+  const H = 10.6;
   for (const p of palmList()) {
-    trunks.push({ x: p.x, y: 0, z: p.z, sx: 1, sy: p.h, sz: 1, rz: p.lean });
-    const tx = p.x - Math.sin(p.lean) * p.h, ty = Math.cos(p.lean) * p.h;
-    rings.push({ x: tx, y: ty - 1.2, z: p.z, sx: 1, sy: 1.3, sz: 1 });
-    const n = 9, a0 = r() * 6;
-    for (let k = 0; k < n; k++) fronds.push({ x: tx, y: ty, z: p.z, ry: a0 + k * (Math.PI * 2 / n), rx: 0.35 + r() * 0.45, sx: 1, sy: 1, sz: 0.85 + r() * 0.3, c: k % 2 ? C.frond : C.frondDark });
-    for (let k = 0; k < 3; k++) coco.push({ x: tx + Math.cos(k * 2.1) * 0.35, y: ty - 0.25, z: p.z + Math.sin(k * 2.1) * 0.35 });
+    const k = p.h / H;
+    trunks.push({ x: p.x, y: 0, z: p.z, sx: 0.9 + k * 0.1, sy: k, sz: 0.9 + k * 0.1, rz: p.lean, ry: r() * 6 });
+    const top = H * k - 0.05, tx = p.x - Math.sin(p.lean) * top, ty = Math.cos(p.lean) * top;
+    const a0 = r() * 360;
+    for (const [ry, rx] of PALM_CROWN) {
+      fronds.push({ x: tx, y: ty, z: p.z, ry: (a0 + ry + (r() - 0.5) * 20) * Math.PI / 180, rx: (rx + (r() - 0.5) * 14) * Math.PI / 180,
+        sx: 0.85 + r() * 0.3, sy: 1, sz: 0.85 + r() * 0.3, c: r() < 0.5 ? '#ffffff' : '#c9dcb8' });
+    }
   }
-  out.push(instanced(new THREE.CylinderGeometry(0.2, 0.3, 1, 7).translate(0, 0.5, 0), mat(C.trunk), trunks));
-  out.push(instanced(new THREE.CylinderGeometry(0.32, 0.26, 1, 7).translate(0, 0.5, 0), mat('#6f9a4a'), rings));
-  // Frond: long flat leaf from the crown, tip pointing out along +z (rotated by ry, drooped by rx).
-  const leaf = new THREE.BufferGeometry();
-  const L = 4.2, W = 0.75;
-  leaf.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, W, 0.05, L * 0.45, 0, 0.08, L, 0, 0, 0, 0, 0.08, L, -W, 0.05, L * 0.45, 0, 0, 0, 0, 0.18, L * 0.45, 0, 0.08, L], 3));
-  leaf.computeVertexNormals();
-  out.push(instanced(leaf, mat('#ffffff', { side: THREE.DoubleSide }), fronds));
-  out.push(instanced(new THREE.IcosahedronGeometry(0.16, 0), mat('#7a5a2a'), coco, { shadow: false }));
-  return out;
+  return [
+    instanced(sculptGeometry(RECIPES.palmTrunk), new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.95 }), trunks),
+    instanced(sculptGeometry(RECIPES.palmFrond, { flat: true }), new THREE.MeshStandardMaterial({ color: '#3e8a46', roughness: 0.8, flatShading: true, side: THREE.DoubleSide }), fronds),
+  ];
 }
 
 // Street lamps between the palms: tall pole, arm over the road, glowing head.
@@ -642,43 +643,8 @@ function bedroom() {
 }
 
 // ------------------------------------------------------------------ props
-// Red muscle coupe (4.78 x 1.90 x 1.35 m), front toward -Z, with the red interior seen in the gallery.
-function car() {
-  const out = [], red = mat(C.carRed, { roughness: 0.35, metalness: 0.25 }), black = mat(C.black);
-  const prof = (pts, w, m, y = 0) => {
-    const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (const [a, b] of pts.slice(1)) s.lineTo(a, b);
-    const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false });
-    g.translate(0, y, -w / 2); g.rotateY(Math.PI / 2); // shape x (front = +x) → world -z; extrusion → world x
-    return add(out, g, m);
-  };
-  prof([[-2.39, 0.2], [2.39, 0.2], [2.39, 0.55], [2.28, 0.76], [1.1, 0.88], [-1.85, 0.92], [-2.36, 0.9], [-2.39, 0.6]], 1.9, red);
-  // Glass greenhouse (see-through: the red seats show) and roof.
-  prof([[1.08, 0.88], [0.05, 1.3], [-1.0, 1.3], [-1.78, 0.92]], 1.56, glassMat('#20283a', 0.45));
-  boxW(out, red, -0.77, 0.77, 1.29, 1.35, 0.0, 1.02);
-  boxW(out, black, -0.4, 0.4, 0.89, 0.91, -1.9, -1.15); // black hood vent
-  // Wheels: black tyres and dark rims.
-  for (const s of [-1, 1]) for (const zz of [-1.4, 1.4]) {
-    add(out, new THREE.CylinderGeometry(0.36, 0.36, 0.28, 18).rotateZ(Math.PI / 2), black, s * 0.84, 0.36, zz);
-    add(out, new THREE.CylinderGeometry(0.24, 0.24, 0.3, 10).rotateZ(Math.PI / 2), mat('#2a2a2e', { metalness: 0.6, roughness: 0.3 }), s * 0.84, 0.36, zz);
-  }
-  for (const s of [-1, 1]) {
-    boxW(out, neon('#fff6e0'), s * 0.55 - 0.25, s * 0.55 + 0.25, 0.62, 0.7, -2.4, -2.36);  // headlights
-    boxW(out, neon('#ff1a2a'), s * 0.55 - 0.3, s * 0.55 + 0.3, 0.7, 0.78, 2.36, 2.4);     // tail lights
-  }
-  // Interior: red bucket seats, rear bench, black dash, steering wheel on the left (-X), centre console.
-  const seat = mat(C.seatRed);
-  for (const s of [-1, 1]) {
-    boxW(out, seat, s * 0.42 - 0.26, s * 0.42 + 0.26, 0.3, 0.48, -0.05, 0.5);
-    const b = boxW(out, seat, s * 0.42 - 0.26, s * 0.42 + 0.26, 0.48, 1.12, 0.48, 0.6); b.rotation.x = 0.2;
-    boxW(out, seat, s * 0.42 - 0.12, s * 0.42 + 0.12, 1.1, 1.24, 0.6, 0.68);
-  }
-  boxW(out, seat, -0.6, 0.6, 0.3, 0.5, 0.85, 1.35); boxW(out, seat, -0.6, 0.6, 0.5, 0.95, 1.3, 1.45);
-  boxW(out, black, -0.75, 0.75, 0.55, 0.95, -0.95, -0.55);
-  boxW(out, black, -0.1, 0.1, 0.3, 0.62, -0.55, 0.4);
-  const wheel = add(out, new THREE.TorusGeometry(0.18, 0.025, 6, 16), black, -0.42, 0.92, -0.45); wheel.rotation.x = -0.35;
-  boxW(out, mat('#c7cbd3', { metalness: 0.7, roughness: 0.2 }), -0.03, 0.03, 0.62, 0.74, -0.25, -0.19); // gear lever
-  return out;
-}
+// Red muscle coupe (about 4.8 x 1.9 x 1.35 m), front toward -Z: sculpted model from sculpt-library.js.
+const car = () => [sculptModel(SCULPTS.coupe)];
 
 const BUILDERS = {
   lova_sky: sky, lova_sky_night: skyNight, lova_ground: ground, lova_boulevard: boulevard, lova_palms: palms, lova_lights: lights,
