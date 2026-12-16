@@ -73,6 +73,36 @@ I pezzi sono nel menu *Aggiungi → Persia*. Per rigenerare il progetto: `node t
 
 Per rigenerarlo: `node tools/make-persia-clip.mjs`.
 
+## Lova City (città del videoclip, scala reale)
+
+*Progetto → Carica Lova City (scala reale)* apre la città low-poly al neon del videoclip L.O.V.A., ricostruita dalla galleria Higgsfield in metri veri (1 unità = 1 m). È larga circa 720 × 720 m, più il downtown, che arriva a 1,4 km.
+- **Ocean Boulevard:** 4 corsie da 3,5 m con la doppia linea gialla, marciapiedi da 6 m, palme reali di 11-15 m, lampioni, strisce pedonali e semafori a ogni incrocio. -Z va verso il downtown e il sole che tramonta in fondo al viale.
+- **Negozi bassi** in mattoni e stucco, di 2-3 piani, con strisce al neon rosa e ciano, tende e insegne verticali.
+- **Monorotaia sopraelevata:** impalcato a 9 m, portali sui marciapiedi e treno bianco a 3 carrozze. Sul ponte che scavalca il boulevard ci sono le lettere al neon **L.O.V.A.**, alte 7 m.
+- **Neon Street:** la via sotto la monorotaia, con asfalto bagnato, facciate scure con contorni al neon, ologrammi e grate del vapore.
+- **Torre LOVA Studio** in vetro:
+  - all'attico, a 50,4 m, lo **studio di registrazione**: mixer davanti alla vetrata sullo skyline, cabina vocale con fonoassorbente e microfono, divano rosso, cassa gigante, lounge con divano beige, soffitto al neon rosso e magenta, corridoio con l'ascensore rosso;
+  - sul tetto la **terrazza** con parapetto in vetro;
+  - al piano terra l'ingresso illuminato di rosso con il pulsante.
+- **Residenza bianca** ad angoli arrotondati. Al sesto piano (16 m) c'è la **camera rosa**: letto queen, onda al neon sopra la testiera, vetrata a tutta altezza sulle torri.
+- **Torri bianche rotonde** con i balconi ad anello, torri ritorte, grattacieli in vetro e il **downtown** in fondo al viale.
+- **Coupé rossa** (pezzo *Aggiungi → Lova City → Coupé rossa*): 4,78 × 1,90 × 1,35 m, con gli interni rossi.
+
+Gli 8 shot sono:
+1. il boulevard al tramonto;
+2. la vista aerea;
+3. Neon Street di notte;
+4. lo studio;
+5. la terrazza;
+6. la camera rosa;
+7. la vista frontale dell'auto;
+8. l'ingresso dello studio.
+
+Lova, l'amico "I love BASS" e la ragazza riccia sono già in scena. Chi non è nello shot aspetta sotto terra.
+Gli shot notturni accendono il cielo stellato con `showKinds` e `hideKinds`: un campo dello shot che mostra o nasconde pezzi solo in quello shot.
+Gli `@tag` degli Element (`@char_lova_v1`, `@char_bass_friend_v1`, `@char_curly_girl_v1`, `@prop_red_coupe_v1`, `@loc_lova_*`) sono segnaposto: collegali ai tuoi Element nel tab *Elements*.
+Per rigenerare il progetto: `node tools/make-lova.mjs`. Le misure sono in `src/lova-map.js`, la geometria in `src/lova.js`.
+
 ## Torino (centro a scala reale)
 
 *Progetto → Carica Torino (centro reale)* apre il centro storico di Torino in metri veri, circa 3 × 2 km, dalla Crocetta e da Porta Susa fino alla Gran Madre:
@@ -147,6 +177,7 @@ src/anim.js         keyframe, interpolazione, lente/campo visivo
 src/prompt.js       analisi della scena e scrittura dei prompt Higgsfield
 src/arena*.js       kit Arena (piantina + pezzi)
 src/persia*.js      kit Persia low-poly (piantina + pezzi)
+src/lova*.js        kit Lova City, città al neon a scala reale (piantina + pezzi)
 src/export.js       frame puliti, depth, video di blocking, location pack
 vendor/three/       Three.js r160 (MIT)
 ```

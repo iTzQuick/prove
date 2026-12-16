@@ -295,10 +295,16 @@ function rebuildAll() {
 
 function heightFactor(o) { return o.kind === 'mannequin' ? (o.height || 1.8) / 1.8 : 1; }
 
-function applyObj(o, smp) {
+// A shot can swap pieces on and off (e.g. the night sky for night shots): showKinds / hideKinds.
+function shotVisible(o, sh) {
+  if (sh && sh.hideKinds && sh.hideKinds.includes(o.kind)) return false;
+  if (sh && sh.showKinds && sh.showKinds.includes(o.kind)) return true;
+  return !o.hidden;
+}
+function applyObj(o, smp, sh) {
   const g = app.groups.get(o.id);
   if (!g) return;
-  g.visible = !o.hidden;
+  g.visible = shotVisible(o, sh);
   const hf = heightFactor(o);
   g.position.fromArray(smp.p);
   g.rotation.set(smp.r[0] * D2R, smp.r[1] * D2R, smp.r[2] * D2R);
@@ -308,7 +314,7 @@ function applyObj(o, smp) {
 
 function applyTime(t) {
   const sh = shot();
-  for (const o of S().objects) applyObj(o, sampleObject(o, sh, t));
+  for (const o of S().objects) applyObj(o, sampleObject(o, sh, t), sh);
   const aspect = ASPECTS[sh.aspect] || 16 / 9;
   const c = sampleCam(sh, t);
   const far = sceneFar(S()); // the Persia sky and horizon are kilometres away
@@ -663,6 +669,7 @@ function buildAddMenu() {
     ['Oggetti', ['car', 'phone', 'bottle', 'case']],
     ['Arena (dalla mappa)', ['arena_meadow', 'arena_flowers', 'arena_ridge', 'arena_forest', 'arena_river', 'arena_pond', 'arena_hub', 'arena_plates', 'arena_shield']],
     ['Torino (centro reale)', ['torino_mole', 'torino_madama', 'torino_reale', 'torino_duomo', 'torino_carignano', 'torino_regio', 'torino_littoria', 'torino_sancarlo', 'torino_portanuova', 'torino_granmadre', 'torino_cappuccini', 'torino_consolata', 'torino_palatina', 'torino_portapalazzo', 'torino_monuments', 'torino_po', 'torino_houses', 'torino_trees', 'torino_lamps', 'torino_cars', 'torino_ground', 'torino_terrain', 'torino_suburbs', 'torino_skyline', 'torino_superga', 'torino_alps', 'torino_sky']],
+    ['Lova City (scala reale)', ['lova_boulevard', 'lova_shops', 'lova_neon_street', 'lova_monorail', 'lova_sign', 'lova_studio_tower', 'lova_studio', 'lova_rooftop', 'lova_residence', 'lova_bedroom', 'lova_towers', 'lova_downtown', 'lova_palms', 'lova_lights', 'lova_ground', 'lova_sky', 'lova_sky_night', 'lova_car']],
     ['Persia (mappa low-poly)', ['persia_palace', 'persia_garden', 'persia_meydan', 'persia_bazaar', 'persia_rooftop', 'persia_mosque', 'persia_houses', 'persia_walls', 'persia_ground', 'persia_desert', 'persia_pyramids', 'persia_mountains', 'persia_clouds', 'persia_sky', 'persia_carpet', 'persia_lamp']],
   ];
   const menu = el('div', { class: 'menu left', id: 'addMenuList' });
@@ -1412,6 +1419,7 @@ function fileAction(act) {
   else if (act === 'arena') loadBundledProject('projects/arena.blocking.json');
   else if (act === 'persia') loadBundledProject('projects/persia.blocking.json', 'Persia caricata: 4 shot, uno per ogni Element location');
   else if (act === 'torino') loadBundledProject('projects/torino.blocking.json', 'Torino caricata: il centro a scala reale');
+  else if (act === 'lova') loadBundledProject('projects/lova.blocking.json', 'Lova City caricata: la città a scala reale, 8 shot');
   else if (act === 'persiaclip') loadBundledProject('projects/persia-clip.blocking.json', 'Videoclip Persia: 9 shot con Lova e la Principessa');
 }
 $('#fileInput').addEventListener('change', async (e) => {

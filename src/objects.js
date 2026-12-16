@@ -7,6 +7,8 @@ import { buildPersiaPiece, isPersiaKind } from './persia.js';
 import { PERSIA_CENTER } from './persia-map.js';
 import { buildTorinoPiece, isTorinoKind } from './torino.js';
 import { TORINO_CENTER } from './torino-map.js';
+import { buildLovaPiece, isLovaKind } from './lova.js';
+import { LOVA_CENTER } from './lova-map.js';
 
 // Named colours: the prompt maps a mannequin colour to its Element tag, so names must be unambiguous.
 export const CHAR_COLORS = [
@@ -102,6 +104,25 @@ export const CATALOG = {
   torino_palatina: { label: 'Porta Palatina', role: 'set', color: '#a3583c', en: 'Roman Palatine Gate', torino: true },
   torino_portapalazzo: { label: 'Mercato di Porta Palazzo', role: 'set', color: '#2f6f4a', en: 'Porta Palazzo open-air market', torino: true },
   torino_monuments: { label: 'Monumenti e fontane', role: 'set', color: '#4e4234', en: 'monuments and fountains', torino: true },
+  // Lova City kit (neon sunset city of the L.O.V.A. video, real scale; each piece knows where it belongs: `at`).
+  lova_sky: { label: 'Cielo al tramonto', role: 'set', color: '#f27aa6', en: 'pink and orange sunset sky with the sun low on the horizon', lock: true, lova: true, far: true },
+  lova_sky_night: { label: 'Cielo di notte (stelle)', role: 'set', color: '#3a2470', en: 'deep purple night sky with stars', lock: true, lova: true, far: true },
+  lova_ground: { label: 'Terreno città', role: 'set', color: '#bba6a4', en: 'city ground', lock: true, lova: true },
+  lova_boulevard: { label: 'Ocean Boulevard e strade', role: 'set', color: '#3a3744', en: 'four-lane boulevard with a double yellow line, crosswalks and traffic lights', lock: true, lova: true },
+  lova_palms: { label: 'Palme', role: 'set', color: '#3f8a4a', en: 'rows of tall palm trees', lock: true, lova: true },
+  lova_lights: { label: 'Lampioni', role: 'set', color: '#33363f', en: 'street lamps', lock: true, lova: true },
+  lova_shops: { label: 'Negozi bassi del boulevard', role: 'set', color: '#c97a5a', en: 'two- and three-storey brick and stucco shops with neon strips and awnings', lova: true },
+  lova_neon_street: { label: 'Neon Street', role: 'set', color: '#a54bff', en: 'neon-lit street of dark shop fronts with hologram signs', lova: true },
+  lova_monorail: { label: 'Monorotaia sopraelevata', role: 'set', color: '#d9d2cc', en: 'elevated monorail viaduct with a white train', lova: true },
+  lova_sign: { label: 'Insegna L.O.V.A.', role: 'set', color: '#ff3fa4', en: 'giant pink neon letters L.O.V.A. on the monorail bridge', lova: true },
+  lova_towers: { label: 'Torri bianche e grattacieli', role: 'set', color: '#f1ece6', en: 'white round towers ringed with balconies, twisted towers and glass high-rises', lock: true, lova: true },
+  lova_downtown: { label: 'Downtown (skyline in fondo)', role: 'set', color: '#9ab7d8', en: 'downtown skyline of high-rise towers', lock: true, lova: true, far: true },
+  lova_studio_tower: { label: 'Torre LOVA Studio', role: 'set', color: '#2d4570', en: 'glass studio tower with a red-lit lobby', lova: true },
+  lova_studio: { label: 'Studio di registrazione', role: 'set', color: '#ff2a3c', en: 'penthouse recording studio with a mixing console, vocal booth and red neon ceiling', lova: true },
+  lova_rooftop: { label: 'Terrazza sul tetto', role: 'set', color: '#5b4f4a', en: 'rooftop terrace with a glass railing', lova: true },
+  lova_residence: { label: 'Residenza bianca', role: 'set', color: '#f1ece6', en: 'white residential building with rounded corners', lova: true },
+  lova_bedroom: { label: 'Camera rosa', role: 'set', color: '#e9b3c6', en: 'pink bedroom with a neon wave sign and a floor-to-ceiling window', lova: true },
+  lova_car: { label: 'Coupé rossa', role: 'prop', color: '#d01f26', en: 'red muscle coupe', tag: '@prop_red_coupe_v1', cm: 478 },
   persia_carpet: { label: 'Tappeto volante', role: 'prop', color: '#2b3a8f', en: 'flying carpet', tag: '@prop_flying_carpet_lp_v1', cm: 200 },
   persia_lamp: { label: 'Lampada magica', role: 'prop', color: '#c99a3e', en: 'brass oil lamp', tag: '@prop_magic_lamp_lp_v1', cm: 30 },
 };
@@ -109,6 +130,7 @@ for (const [k, v] of Object.entries(CATALOG)) {
   if (v.arena) v.at = [KIT_CENTER[k][0], 0, KIT_CENTER[k][1]];
   if (v.persia) v.at = [PERSIA_CENTER[k][0], 0, PERSIA_CENTER[k][1]];
   if (v.torino) v.at = [TORINO_CENTER[k][0], 0, TORINO_CENTER[k][1]];
+  if (v.lova) v.at = [LOVA_CENTER[k][0], 0, LOVA_CENTER[k][1]];
 }
 // Far clip needed by the scene: the Persia sky and horizon sit kilometres away.
 export function sceneFar(state) {
@@ -116,7 +138,9 @@ export function sceneFar(state) {
 }
 // Near clip: a whole city needs more depth precision far away than a room does up close.
 export function sceneNear(state) {
-  return state && state.objects.some(o => !o.hidden && /^torino_/.test(o.kind)) ? 0.4 : 0.05;
+  if (!state) return 0.05;
+  if (state.objects.some(o => !o.hidden && /^torino_/.test(o.kind))) return 0.4;
+  return state.objects.some(o => !o.hidden && /^lova_/.test(o.kind) && o.role === 'set') ? 0.15 : 0.05;
 }
 
 function std(color, extra = {}) {
@@ -137,6 +161,7 @@ export function buildObject(kind, color) {
   if (isArenaKind(kind)) return buildArenaPiece(kind, color);
   if (isPersiaKind(kind)) return buildPersiaPiece(kind, color);
   if (isTorinoKind(kind)) return buildTorinoPiece(kind, color);
+  if (isLovaKind(kind)) return buildLovaPiece(kind, color);
   const g = new THREE.Group();
   const mat = std(color);
   g.userData.materials = [mat];

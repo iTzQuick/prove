@@ -14,6 +14,9 @@ e routing dei modelli usa la skill `higgsfield-director`.
   `tools/torino/streets.py` + `export.py` (reticolo, Po, alberi) → `src/torino-data.js` (generato, non modificare a mano); `src/torino-map.js` (monumenti, ponti, centri dei pezzi) + `src/torino.js` (geometria);
   `tools/make-torino.mjs` scrive `projects/torino.blocking.json`. La mappa è allineata al reticolo: -Z = via Roma verso
   Porta Palazzo (26,5° dal nord vero). Con pezzi `torino_*` la camera usa near 0,4 m (`sceneNear` in objects.js).
+- `src/lova-map.js` + `src/lova.js` — Lova City (città al neon del videoclip L.O.V.A., metri veri, -Z = boulevard verso il sole);
+  `tools/make-lova.mjs` scrive `projects/lova.blocking.json`. Gli shot possono avere `showKinds`/`hideKinds` (pezzi
+  accesi o spenti solo in quello shot, es. `lova_sky_night`); con pezzi `lova_*` la camera usa near 0,15 m.
 - `higgsfield/elements.json` — copia locale della libreria "My elements" (git-ignored: contiene progetti dell'utente).
 
 ## Connettore Higgsfield: procedura

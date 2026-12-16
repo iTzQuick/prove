@@ -1,0 +1,732 @@
+// Lova City kit: low-poly neon sunset city of the L.O.V.A. video, at real scale (metres), from lova-map.js.
+// Every piece is built in world coordinates and shifted so its origin sits at LOVA_CENTER[kind].
+import * as THREE from 'three';
+import {
+  rng, CITY, BLVD, BLVD_EDGE, CROSS_Z, CROSS, AVE_X, AVE, NEON_Z, NEON, MONO, SIGN, STUDIO, RESID, BEDROOM,
+  DOWNTOWN, SUN, RESERVED, inRect, onRoad, LOVA_CENTER,
+} from './lova-map.js';
+
+const C = {
+  asphalt: '#3a3744', asphaltWet: '#24202f', walk: '#c9b4ad', kerb: '#e2d6cf', ground: '#bba6a4',
+  yellow: '#f2c230', white: '#f4f1ec', trunk: '#9a7a5a', frond: '#3f8a4a', frondDark: '#2f6e3c',
+  glass: '#3b5480', glassDark: '#26304f', towerWhite: '#f1ece6', concrete: '#d9d2cc', metal: '#9aa1ad',
+  pink: '#ff3fa4', cyan: '#2ff3ff', purple: '#a54bff', red: '#ff2a3c', warm: '#ffc77a',
+  carRed: '#d01f26', seatRed: '#c3141e', black: '#18181c', wood: '#c9a27a', pinkWall: '#e9b3c6',
+};
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, flatShading: true, ...extra });
+const glassMat = (color = '#9fc4ff', opacity = 0.22) => new THREE.MeshStandardMaterial({ color, roughness: 0.08, metalness: 0.1, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+// Neon and lit windows: unlit, not tone-mapped, so they read as light sources in day and night shots.
+const neon = (color = '#ffffff') => new THREE.MeshBasicMaterial({ color, toneMapped: false });
+
+function add(out, geo, material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; out.push(m); return m;
+}
+function boxW(out, material, x0, x1, y0, y1, z0, z1) {
+  return add(out, new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), material, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+}
+function cylW(out, material, r0, r1, h, x, y, z, seg = 10) {
+  return add(out, new THREE.CylinderGeometry(r0, r1, h, seg), material, x, y + h / 2, z);
+}
+// One draw call for many copies. Items: x, y, z, rx, ry, rz (order YXZ), sx, sy, sz, c (colour).
+function instanced(geo, material, list, opts = {}) {
+  const im = new THREE.InstancedMesh(geo, material, Math.max(1, list.length));
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), col = new THREE.Color();
+  const pos = new THREE.Vector3(), sc = new THREE.Vector3();
+  list.forEach((it, i) => {
+    q.setFromEuler(e.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ'));
+    m4.compose(pos.set(it.x, it.y || 0, it.z), q, sc.set(it.sx ?? 1, it.sy ?? 1, it.sz ?? 1));
+    im.setMatrixAt(i, m4);
+    if (it.c) im.setColorAt(i, col.set(it.c));
+  });
+  im.count = list.length;
+  im.castShadow = opts.shadow !== false; im.receiveShadow = opts.receive !== false;
+  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.computeBoundingSphere();
+  return im;
+}
+// Unit box with its base at y = 0: an instance's sy is its height.
+const unitBox = () => new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+const bx = (x0, x1, y0, y1, z0, z1, c) => ({ x: (x0 + x1) / 2, y: y0, z: (z0 + z1) / 2, sx: Math.abs(x1 - x0), sy: y1 - y0, sz: Math.abs(z1 - z0), c });
+
+// Rounded rectangle (or with a rectangular notch on the z0 side) extruded upward from y0 by h.
+// Shape coordinates are (x, -z), so after rotateX(-90°) the shape lies on the ground plane.
+function roundSlab(x0, x1, z0, z1, r, y0, h, notch = null) {
+  const s = new THREE.Shape(), Y = (z) => -z;
+  s.moveTo(x0 + r, Y(z0));
+  if (notch) { s.lineTo(notch[0], Y(z0)); s.lineTo(notch[0], Y(z0 + notch[2])); s.lineTo(notch[1], Y(z0 + notch[2])); s.lineTo(notch[1], Y(z0)); }
+  s.lineTo(x1 - r, Y(z0)); s.quadraticCurveTo(x1, Y(z0), x1, Y(z0 + r));
+  s.lineTo(x1, Y(z1 - r)); s.quadraticCurveTo(x1, Y(z1), x1 - r, Y(z1));
+  s.lineTo(x0 + r, Y(z1)); s.quadraticCurveTo(x0, Y(z1), x0, Y(z1 - r));
+  s.lineTo(x0, Y(z0 + r)); s.quadraticCurveTo(x0, Y(z0), x0 + r, Y(z0));
+  const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 3 });
+  g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
+  return g;
+}
+
+// ------------------------------------------------------------------ sky
+function skyDome(radius, stops, sunDir) {
+  const g = new THREE.SphereGeometry(radius, 48, 24);
+  const p = g.attributes.position, colors = [], col = new THREE.Color(), v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.set(p.getX(i), p.getY(i), p.getZ(i)).normalize();
+    stops(v, col, sunDir ? (v.clone().setY(0).normalize().dot(sunDir) + 1) / 2 : 0);
+    colors.push(col.r, col.g, col.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, toneMapped: false, fog: false }));
+}
+function sky() {
+  const west = new THREE.Vector3(0, 0, -1);
+  const glowC = new THREE.Color('#ffcf6a'), orange = new THREE.Color('#ff8a4c'), pink = new THREE.Color('#f27aa6'),
+    lilac = new THREE.Color('#b77cc9'), top = new THREE.Color('#5b4aa8'), east = new THREE.Color('#9a76c4'), below = new THREE.Color('#6e4a5e');
+  const dome = skyDome(4300, (v, col, w) => {
+    const e = Math.asin(v.y);
+    if (e < 0) { col.copy(below); return; }
+    const t = Math.min(1, e / (Math.PI / 2));
+    const horizon = east.clone().lerp(orange, Math.pow(w, 1.4)).lerp(glowC, Math.pow(w, 8));
+    col.copy(horizon).lerp(pink, Math.min(1, t * 4)).lerp(lilac, Math.min(1, t * 2.2)).lerp(top, Math.pow(t, 0.8));
+  }, west);
+  dome.renderOrder = -10; dome.frustumCulled = false;
+  const e = SUN.el * Math.PI / 180;
+  const sunPos = new THREE.Vector3(0, 4100 * Math.sin(e), -4100 * Math.cos(e));
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(170, 24), new THREE.MeshBasicMaterial({ color: '#fff1b8', toneMapped: false, fog: false }));
+  sun.position.copy(sunPos); sun.lookAt(0, 0, 0); sun.renderOrder = -9;
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(520, 24), new THREE.MeshBasicMaterial({ color: '#ffb36a', transparent: true, opacity: 0.35, toneMapped: false, depthWrite: false }));
+  halo.position.copy(sunPos).multiplyScalar(1.02); halo.lookAt(0, 0, 0); halo.renderOrder = -9;
+  // A few faceted low-poly clouds, pink toward the sun and lilac behind.
+  const r = rng(77), list = [];
+  for (let k = 0; k < 40; k++) {
+    const ang = r() * Math.PI * 2, d = 900 + r() * 2200, x = Math.sin(ang) * d, z = -Math.cos(ang) * d;
+    if (Math.abs(x) < 400 && z < 0) continue; // keep the boulevard view to the sun clear
+    const s = 30 + r() * 50, w = z < 0 ? 1 : 0;
+    for (let j = 0; j < 4; j++) list.push({ x: x + (r() - 0.5) * 160, y: 260 + r() * 260, z: z + (r() - 0.5) * 100, sx: s * 1.8, sy: s * 0.4, sz: s, ry: r() * 6,
+      c: w ? ['#ffb0c4', '#ffa37a', '#f58ab8'][j % 3] : ['#c79ad8', '#a988d6', '#d6a2cf'][j % 3] });
+  }
+  const cl = instanced(new THREE.IcosahedronGeometry(1, 0), mat('#ffffff', { emissive: '#5a2a50', emissiveIntensity: 0.5 }), list, { shadow: false, receive: false });
+  return [dome, halo, sun, cl];
+}
+function skyNight() {
+  const horizon = new THREE.Color('#7a3fa8'), mid = new THREE.Color('#3a2470'), top = new THREE.Color('#120d33'), below = new THREE.Color('#1a1230');
+  const dome = skyDome(3950, (v, col) => {
+    const e = Math.asin(v.y);
+    if (e < 0) { col.copy(below); return; }
+    const t = Math.min(1, e / (Math.PI / 2));
+    col.copy(horizon).lerp(mid, Math.min(1, t * 3)).lerp(top, Math.pow(t, 0.6));
+  });
+  dome.renderOrder = -8; dome.frustumCulled = false; // drawn after the sunset sky and its sun: covers them
+  const r = rng(5), pos = [];
+  for (let i = 0; i < 1400; i++) {
+    const a = r() * Math.PI * 2, e = Math.asin(0.08 + r() * 0.92), d = 3800;
+    pos.push(Math.cos(e) * Math.sin(a) * d, Math.sin(e) * d, -Math.cos(e) * Math.cos(a) * d);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const stars = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 2, sizeAttenuation: false, toneMapped: false, fog: false }));
+  stars.renderOrder = -7; stars.frustumCulled = false;
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(60, 16), new THREE.MeshBasicMaterial({ color: '#f6e9ff', toneMapped: false, fog: false }));
+  moon.position.set(1400, 1500, -3200); moon.lookAt(0, 0, 0); moon.renderOrder = -7;
+  return [dome, stars, moon];
+}
+
+// ------------------------------------------------------------------ ground and streets
+function ground() {
+  const out = [];
+  const m = add(out, new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), mat(C.ground, { flatShading: false }), 0, -0.02, (CITY.z0 + CITY.z1) / 2);
+  m.castShadow = false;
+  return out;
+}
+
+function boulevard() {
+  const out = [], asphalt = [], walks = [], kerbs = [], marks = [], yellow = [], wet = [];
+  const z0 = BLVD.z1, z1 = BLVD.z0 + 300;
+  // Ocean Boulevard: carriageway, kerbs and raised sidewalks.
+  asphalt.push(bx(-BLVD.hw, BLVD.hw, 0, 0.02, z0, z1));
+  for (const s of [-1, 1]) {
+    walks.push(bx(s * BLVD.hw, s * BLVD_EDGE, 0, 0.15, z0, z1));
+    kerbs.push(bx(s * (BLVD.hw - 0.02), s * (BLVD.hw + 0.25), 0, 0.17, z0, z1));
+  }
+  // Double yellow centre line, white dashed lane lines.
+  for (const s of [-1, 1]) yellow.push(bx(s * 0.08, s * 0.22, 0.02, 0.03, z0, z1));
+  for (let z = z1; z > z0; z -= 9) for (const s of [-1, 1]) marks.push(bx(s * 3.68, s * 3.82, 0.02, 0.03, z - 3, z));
+  // Cross streets and avenues.
+  const X0 = CITY.x0 - 300, X1 = CITY.x1 + 300;
+  for (const cz of CROSS_Z) {
+    (cz === NEON_Z ? wet : asphalt).push(bx(X0, X1, 0.005, 0.025, cz - CROSS.hw, cz + CROSS.hw));
+    for (const s of [-1, 1]) walks.push(bx(X0, X1, 0, 0.15, cz + s * CROSS.hw, cz + s * (CROSS.hw + CROSS.walk)));
+    for (let x = X0; x < X1; x += 8) if (Math.abs(x) > BLVD.hw + 1) yellow.push(bx(x, x + 3, 0.025, 0.035, cz - 0.07, cz + 0.07));
+    // Zebra crossings on both sides of every boulevard intersection.
+    for (const s of [-1, 1]) {
+      const zc = cz + s * (CROSS.hw + 2.2);
+      for (let x = -BLVD.hw + 0.4; x < BLVD.hw - 0.4; x += 1.1) marks.push(bx(x, x + 0.55, 0.03, 0.04, zc - 1.5, zc + 1.5));
+      const xc = s * (BLVD.hw + 2.2);
+      for (let z = cz - CROSS.hw + 0.4; z < cz + CROSS.hw - 0.4; z += 1.1) marks.push(bx(xc - 1.5, xc + 1.5, 0.03, 0.04, z, z + 0.55));
+    }
+  }
+  for (const ax of AVE_X) {
+    asphalt.push(bx(ax - AVE.hw, ax + AVE.hw, 0.004, 0.024, CITY.z0 - 300, CITY.z1 + 300));
+    for (const s of [-1, 1]) walks.push(bx(ax + s * AVE.hw, ax + s * (AVE.hw + AVE.walk), 0, 0.15, CITY.z0 - 300, CITY.z1 + 300));
+    for (let z = CITY.z1 + 300; z > CITY.z0 - 300; z -= 9) marks.push(bx(ax - 0.07, ax + 0.07, 0.026, 0.036, z - 3, z));
+  }
+  out.push(instanced(unitBox(), mat(C.asphalt), asphalt, { shadow: false }));
+  out.push(instanced(unitBox(), mat(C.asphaltWet, { roughness: 0.18, metalness: 0.35 }), wet, { shadow: false }));
+  out.push(instanced(unitBox(), mat(C.walk), walks, { shadow: false }));
+  out.push(instanced(unitBox(), mat(C.kerb), kerbs, { shadow: false }));
+  out.push(instanced(unitBox(), mat(C.white), marks, { shadow: false }));
+  out.push(instanced(unitBox(), mat(C.yellow), yellow, { shadow: false }));
+  // Traffic lights at the four corners of each boulevard intersection: pole, arm over the lanes, signal head.
+  const poles = [], arms = [], heads = [], lamps = [];
+  for (const cz of CROSS_Z) for (const [sx, sz] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+    const x = sx * (BLVD.hw + 0.8), z = cz + sz * (CROSS.hw + 4.4);
+    poles.push({ x, y: 0, z, sx: 0.22, sy: 6.2, sz: 0.22 });
+    arms.push(bx(Math.min(x, x - sx * 6), Math.max(x, x - sx * 6), 5.9, 6.1, z - 0.08, z + 0.08));
+    const hx = x - sx * 4.5;
+    heads.push(bx(hx - 0.2, hx + 0.2, 4.9, 5.95, z - 0.2, z + 0.2));
+    lamps.push({ x: hx, y: 5.7, z: z + sz * 0.21, sx: 0.22, sy: 0.22, sz: 0.04, c: '#ff3b30' });
+    lamps.push({ x: hx, y: 5.2, z: z + sz * 0.21, sx: 0.22, sy: 0.22, sz: 0.04, c: '#3dff7a' });
+  }
+  out.push(instanced(unitBox(), mat('#2a2c33', { metalness: 0.4, roughness: 0.5 }), [...poles, ...arms, ...heads]));
+  out.push(instanced(new THREE.BoxGeometry(1, 1, 1), neon(), lamps, { shadow: false }));
+  return out;
+}
+
+// Royal palms: straight pale trunk with a ring at the top and a crown of drooping fronds.
+function palmList() {
+  const r = rng(11), list = [];
+  for (const s of [-1, 1]) for (let z = BLVD.z0 + 280; z > BLVD.z1 + 50; z -= 14) {
+    if (CROSS_Z.some(cz => Math.abs(z - cz) < CROSS.hw + CROSS.walk + 3)) continue;
+    list.push({ x: s * (BLVD.hw + 1.6), z, h: 11 + r() * 4, lean: (r() - 0.5) * 0.08 });
+  }
+  for (const s of [-1, 1]) for (let x = NEON.x0 + 8; x < NEON.x1 + 120; x += 18) list.push({ x, z: NEON_Z + s * (CROSS.hw + 1.3), h: 9 + r() * 3, lean: (r() - 0.5) * 0.1 });
+  for (const s of [-1, 1]) for (let x = -NEON.x0 - 8; x > -340; x -= 20) list.push({ x, z: NEON_Z + s * (CROSS.hw + 1.3), h: 9 + r() * 3, lean: (r() - 0.5) * 0.1 });
+  return list;
+}
+function palms() {
+  const out = [], r = rng(13), trunks = [], rings = [], fronds = [], coco = [];
+  for (const p of palmList()) {
+    trunks.push({ x: p.x, y: 0, z: p.z, sx: 1, sy: p.h, sz: 1, rz: p.lean });
+    const tx = p.x - Math.sin(p.lean) * p.h, ty = Math.cos(p.lean) * p.h;
+    rings.push({ x: tx, y: ty - 1.2, z: p.z, sx: 1, sy: 1.3, sz: 1 });
+    const n = 9, a0 = r() * 6;
+    for (let k = 0; k < n; k++) fronds.push({ x: tx, y: ty, z: p.z, ry: a0 + k * (Math.PI * 2 / n), rx: 0.35 + r() * 0.45, sx: 1, sy: 1, sz: 0.85 + r() * 0.3, c: k % 2 ? C.frond : C.frondDark });
+    for (let k = 0; k < 3; k++) coco.push({ x: tx + Math.cos(k * 2.1) * 0.35, y: ty - 0.25, z: p.z + Math.sin(k * 2.1) * 0.35 });
+  }
+  out.push(instanced(new THREE.CylinderGeometry(0.2, 0.3, 1, 7).translate(0, 0.5, 0), mat(C.trunk), trunks));
+  out.push(instanced(new THREE.CylinderGeometry(0.32, 0.26, 1, 7).translate(0, 0.5, 0), mat('#6f9a4a'), rings));
+  // Frond: long flat leaf from the crown, tip pointing out along +z (rotated by ry, drooped by rx).
+  const leaf = new THREE.BufferGeometry();
+  const L = 4.2, W = 0.75;
+  leaf.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, W, 0.05, L * 0.45, 0, 0.08, L, 0, 0, 0, 0, 0.08, L, -W, 0.05, L * 0.45, 0, 0, 0, 0, 0.18, L * 0.45, 0, 0.08, L], 3));
+  leaf.computeVertexNormals();
+  out.push(instanced(leaf, mat('#ffffff', { side: THREE.DoubleSide }), fronds));
+  out.push(instanced(new THREE.IcosahedronGeometry(0.16, 0), mat('#7a5a2a'), coco, { shadow: false }));
+  return out;
+}
+
+// Street lamps between the palms: tall pole, arm over the road, glowing head.
+function lights() {
+  const out = [], poles = [], arms = [], heads = [];
+  for (const s of [-1, 1]) for (let z = BLVD.z0 + 273; z > BLVD.z1 + 50; z -= 28) {
+    if (CROSS_Z.some(cz => Math.abs(z - cz) < CROSS.hw + CROSS.walk + 3)) continue;
+    const x = s * (BLVD.hw + 0.6);
+    poles.push({ x, y: 0, z, sx: 0.18, sy: 8.6, sz: 0.18 });
+    arms.push(bx(x, x - s * 2.2, 8.4, 8.55, z - 0.06, z + 0.06));
+    heads.push({ x: x - s * 2.2, y: 8.15, z, sx: 0.7, sy: 0.25, sz: 0.35 });
+  }
+  for (const s of [-1, 1]) for (let x = -330; x < 330; x += 24) {
+    if (Math.abs(x) < BLVD_EDGE + 2) continue;
+    const z = NEON_Z + s * (CROSS.hw + 0.5);
+    poles.push({ x, y: 0, z, sx: 0.15, sy: 6.5, sz: 0.15 });
+    heads.push({ x, y: 6.4, z: z - s * 0.6, sx: 0.3, sy: 0.2, sz: 1.2 });
+  }
+  out.push(instanced(unitBox(), mat('#33363f', { metalness: 0.4, roughness: 0.5 }), [...poles, ...arms]));
+  out.push(instanced(unitBox(), neon('#ffe2b0'), heads, { shadow: false }));
+  return out;
+}
+
+// ------------------------------------------------------------------ buildings
+const SHOP_COLORS = ['#b65a45', '#c97a5a', '#e8a987', '#e9d5bd', '#e48aa0', '#9ed3c0', '#d98c6a', '#f0c9a8', '#c0685a'];
+const NEON_COLORS = [C.pink, C.cyan, C.purple, '#ff7a3c', C.pink, C.cyan];
+// A building with decorated street faces. face: { axis: tangent axis 'x' | 'z', at: plane coordinate, dir: ±1 (outward), a0, a1 }.
+function decorate(B, f, h, storeys, r, kind) {
+  const { axis, at, dir, a0, a1 } = f, w = a1 - a0, o = at + dir * 0.06;
+  const box = (t0, t1, y0, y1, dpt, c, list) => {
+    const d0 = o, d1 = o + dir * dpt;
+    // axis = the face's tangent axis: a face running along z sticks out along x, and vice versa.
+    list.push(axis === 'z' ? bx(Math.min(d0, d1), Math.max(d0, d1), y0, y1, t0, t1, c) : bx(t0, t1, y0, y1, Math.min(d0, d1), Math.max(d0, d1), c));
+  };
+  if (kind !== 'tower') {
+    // Shop front: dark glass, door, neon fascia strip, sometimes an awning.
+    box(a0 + 0.5, a1 - 0.5, 0.3, 3.1, 0.08, r() < 0.3 ? '#3a2d4a' : '#2c3550', B.shopGlass);
+    const neonC = NEON_COLORS[Math.floor(r() * NEON_COLORS.length)];
+    box(a0 + 0.3, a1 - 0.3, 3.35, 3.55, 0.14, neonC, B.neon);
+    if (r() < 0.6) box(a0 + 0.3, a1 - 0.3, h - 0.7, h - 0.55, 0.14, NEON_COLORS[Math.floor(r() * NEON_COLORS.length)], B.neon);
+    if (r() < 0.45) {
+      const awn = [C.pink, '#2f9fb0', '#e9e1d6', '#ff7a5c'][Math.floor(r() * 4)];
+      box(a0 + 0.6, a1 - 0.6, 2.9, 3.15, 1.6, awn, B.trim);
+    }
+    // Upper windows with sills.
+    for (let k = 1; k < storeys; k++) {
+      const y = 3.8 + (k - 1) * 3.4 + 0.9;
+      for (let t = a0 + 1.6; t < a1 - 1.4; t += 2.8) {
+        box(t, t + 1.3, y, y + 1.6, 0.05, r() < 0.25 ? C.warm : '#33405e', r() < 0.25 ? B.lit : B.win);
+        box(t - 0.1, t + 1.4, y - 0.15, y, 0.18, '#f1e6da', B.trim);
+      }
+    }
+    box(a0 - 0.1, a1 + 0.1, h - 0.4, h, 0.35, '#f3e9df', B.trim); // cornice
+    // Vertical neon sign blade on some corners.
+    if (r() < 0.35 && w > 10) {
+      const t = r() < 0.5 ? a0 + 1 : a1 - 1.6, nc = NEON_COLORS[Math.floor(r() * NEON_COLORS.length)];
+      box(t, t + 0.6, 4.2, Math.min(h - 0.8, 9.5), 1.1, '#241c33', B.trim);
+      box(t - 0.06, t + 0.66, 4.3, Math.min(h - 0.9, 9.4), 1.16, nc, B.neon);
+    }
+  }
+}
+function newBatch() { return { body: [], shopGlass: [], neon: [], trim: [], win: [], lit: [] }; }
+function flushBatch(out, B, bodyMat) {
+  out.push(instanced(unitBox(), bodyMat || mat('#ffffff'), B.body));
+  out.push(instanced(unitBox(), mat('#ffffff', { roughness: 0.2, metalness: 0.2 }), B.shopGlass, { shadow: false }));
+  out.push(instanced(unitBox(), mat('#ffffff'), B.trim));
+  out.push(instanced(unitBox(), mat('#ffffff', { roughness: 0.25, metalness: 0.2 }), B.win, { shadow: false }));
+  out.push(instanced(unitBox(), neon(), [...B.neon, ...B.lit], { shadow: false }));
+}
+
+// Low-rise brick and stucco shops (2-3 storeys) lining Ocean Boulevard up to the monorail and one block beyond.
+function shops() {
+  const out = [], B = newBatch(), r = rng(21);
+  const blocks = [[300, 208], [192, 98], [82, -12], [-28, -122], [-138, -232]];
+  for (const s of [-1, 1]) for (const [za, zb] of blocks) {
+    let z = za - 0.5;
+    while (z > zb + 4) {
+      const w = Math.min(z - zb - 0.5, 9 + r() * 12), depth = 14 + r() * 8, storeys = 2 + Math.floor(r() * 2), h = 3.8 + (storeys - 1) * 3.4 + 0.6;
+      const x0 = s * BLVD_EDGE, x1 = s * (BLVD_EDGE + depth), zz0 = z - w, zz1 = z;
+      if (!RESERVED.some(R => inRect((x0 + x1) / 2, (zz0 + zz1) / 2, R, 2))) {
+        B.body.push(bx(Math.min(x0, x1), Math.max(x0, x1), 0, h, zz0, zz1, SHOP_COLORS[Math.floor(r() * SHOP_COLORS.length)]));
+        decorate(B, { axis: 'z', at: x0, dir: -s, a0: zz0, a1: zz1 }, h, storeys, r, 'shop');
+        // Corner shops also face the cross street.
+        if (CROSS_Z.some(cz => Math.abs(zz1 - (cz - CROSS.hw - CROSS.walk)) < 1.2)) decorate(B, { axis: 'x', at: zz1, dir: 1, a0: Math.min(x0, x1), a1: Math.max(x0, x1) }, h, storeys, r, 'shop');
+        if (CROSS_Z.some(cz => Math.abs(zz0 - (cz + CROSS.hw + CROSS.walk)) < 1.2)) decorate(B, { axis: 'x', at: zz0, dir: -1, a0: Math.min(x0, x1), a1: Math.max(x0, x1) }, h, storeys, r, 'shop');
+      }
+      z -= w + 0.3;
+    }
+  }
+  flushBatch(out, B);
+  return out;
+}
+
+// Neon Street: dark purple and teal fronts, neon outlines, glowing shop windows and floating hologram signs.
+function neonStreet() {
+  const out = [], B = newBatch(), r = rng(31), holo = [], holoBox = [], vents = [];
+  const sides = [[1, NEON_Z + CROSS.hw + CROSS.walk, NEON.x0 + 18], [-1, NEON_Z - CROSS.hw - CROSS.walk, STUDIO.x1 + 4]];
+  for (const [s, zEdge, xStart] of sides) {
+    let x = xStart;
+    while (x < NEON.x1) {
+      const w = 8 + r() * 9, depth = 14 + r() * 6, storeys = 2 + Math.floor(r() * 3), h = 3.8 + (storeys - 1) * 3.4 + 0.6;
+      const z0 = zEdge, z1 = zEdge + s * depth;
+      B.body.push(bx(x, x + w, 0, h, Math.min(z0, z1), Math.max(z0, z1), ['#3b2a55', '#2a3d4f', '#4a2546', '#26283c', '#3f3150'][Math.floor(r() * 5)]));
+      decorate(B, { axis: 'x', at: z0, dir: -s, a0: x, a1: x + w }, h, storeys, r, 'shop');
+      // Neon outline along the roof edge and down the corners.
+      const nc = NEON_COLORS[Math.floor(r() * NEON_COLORS.length)], f = z0 - s * 0.1;
+      B.neon.push(bx(x + 0.1, x + w - 0.1, h - 0.15, h, f - 0.08, f + 0.08, nc));
+      for (const xe of [x + 0.1, x + w - 0.25]) B.neon.push(bx(xe, xe + 0.15, 3.6, h, f - 0.08, f + 0.08, nc));
+      // Glowing shop interior.
+      B.lit.push(bx(x + 0.8, x + w - 0.8, 0.4, 2.9, f - s * 0.05, f - s * 0.12, ['#9a3f86', '#3f8d99', '#6c4a9e'][Math.floor(r() * 3)]));
+      if (r() < 0.55) {
+        const hc = [C.cyan, C.pink, C.purple][Math.floor(r() * 3)], hx = x + w / 2, hz = f - s * 1.4, hy = Math.min(h + 2.2, 7.5);
+        (r() < 0.5 ? holo : holoBox).push({ x: hx, y: hy, z: hz, sx: 1.1, sy: 1.1, sz: 1.1, ry: r(), rx: 0.4, c: hc });
+        B.trim.push(bx(hx - 0.05, hx + 0.05, h - 1.5, hy - 0.6, f - s * 0.1, f - s * 1.4, '#2a2a33'));
+      }
+      if (r() < 0.3) vents.push({ x: x + w / 2, y: 0, z: NEON_Z + (r() - 0.5) * 6, sx: 1.4, sy: 0.05, sz: 0.9 });
+      x += w + 0.3;
+    }
+  }
+  flushBatch(out, B);
+  out.push(instanced(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, toneMapped: false }), holo, { shadow: false }));
+  out.push(instanced(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, toneMapped: false }), holoBox, { shadow: false }));
+  out.push(instanced(unitBox(), mat('#5b5866', { metalness: 0.6, roughness: 0.4 }), vents, { shadow: false }));
+  return out;
+}
+
+// Tower styles seen in the gallery: white round towers ringed by balconies, twisted towers, glass slabs.
+function towerInto(T, x, z, h, kind, r, lit = 0.18) {
+  const fl = 3.2;
+  if (kind === 'round') {
+    const rad = 9 + r() * 7;
+    T.cores.push({ x, y: 0, z, sx: rad, sy: h, sz: rad, c: r() < 0.5 ? C.glass : '#4a6a9a' });
+    for (let y = fl; y < h; y += fl) T.rings.push({ x, y, z, sx: rad + 0.9, sy: 0.32, sz: rad + 0.9 });
+    T.rings.push({ x, y: h, z, sx: rad + 0.4, sy: 1.2, sz: rad + 0.4 });
+    for (let k = 0; k < h / fl * 0.6; k++) if (r() < lit) { const a = r() * 6.28, y = fl * (1 + Math.floor(r() * (h / fl - 1))); T.lit.push({ x: x + Math.cos(a) * (rad + 0.02), y: y + 0.6, z: z + Math.sin(a) * (rad + 0.02), sx: 2, sy: 1.6, sz: 0.1, ry: -a + Math.PI / 2, c: C.warm }); }
+  } else if (kind === 'twist') {
+    const w = 18 + r() * 8, d = 18 + r() * 8, tw = (r() < 0.5 ? -1 : 1) * (0.5 + r()) * Math.PI / 180;
+    let k = 0;
+    for (let y = 0; y < h; y += fl, k++) {
+      T.cores.push({ x, y, z, sx: w, sy: fl - 0.35, sz: d, ry: k * tw * 3, c: '#4d6b9e', box: true });
+      T.rings.push({ x, y: y + fl - 0.35, z, sx: w + 1.2, sy: 0.35, sz: d + 1.2, ry: k * tw * 3, box: true });
+    }
+  } else {
+    const w = 20 + r() * 16, d = 16 + r() * 10, c = ['#6f8fbf', '#9ab7d8', '#5f6f9a', '#a08cc0'][Math.floor(r() * 4)];
+    T.cores.push({ x, y: 0, z, sx: w, sy: h, sz: d, c, box: true });
+    for (let y = fl * 3; y < h; y += fl * 3) T.rings.push({ x, y, z, sx: w + 0.3, sy: 0.5, sz: d + 0.3, box: true });
+    T.rings.push({ x, y: h, z, sx: w * 0.6, sy: 4, sz: d * 0.6, box: true });
+  }
+}
+function flushTowers(out, T) {
+  const cyl = new THREE.CylinderGeometry(1, 1, 1, 18).translate(0, 0.5, 0);
+  out.push(instanced(cyl, mat('#ffffff', { roughness: 0.25, metalness: 0.25 }), T.cores.filter(t => !t.box)));
+  out.push(instanced(cyl, mat(C.towerWhite), T.rings.filter(t => !t.box)));
+  out.push(instanced(unitBox(), mat('#ffffff', { roughness: 0.3, metalness: 0.2 }), T.cores.filter(t => t.box)));
+  out.push(instanced(unitBox(), mat(C.towerWhite), T.rings.filter(t => t.box)));
+  out.push(instanced(new THREE.PlaneGeometry(1, 1), neon(), T.lit, { shadow: false }));
+}
+// Behind the shop rows: blocks of mid-rise and high-rise towers, taller toward downtown (-Z).
+function towers() {
+  const out = [], r = rng(41), T = { cores: [], rings: [], lit: [] }, mid = newBatch();
+  for (let x = CITY.x0 + 12; x < CITY.x1 - 12; x += 36) for (let z = CITY.z1 - 14; z > CITY.z0 + 12; z -= 36) {
+    const jx = x + (r() - 0.5) * 8, jz = z + (r() - 0.5) * 8;
+    if (onRoad(jx, jz, 16)) continue;
+    if (Math.abs(jx) < BLVD_EDGE + 30 && jz > -240) continue; // the shop rows
+    if (jx > NEON.x0 && jx < NEON.x1 + 20 && Math.abs(jz - NEON_Z) < 48) continue; // Neon Street fronts
+    if (RESERVED.some(R => inRect(jx, jz, R, 22))) continue;
+    if (r() < 0.12) continue; // a few plazas and parking lots
+    const far = Math.max(0, -jz) / 420;
+    const h = r() < 0.35 - far * 0.2 ? 12 + r() * 14 : 30 + r() * 50 + far * 90 + (Math.abs(jx) < 90 ? 20 : 0);
+    if (h < 28) { // mid-rise stucco block with windows on all sides
+      const w = 18 + r() * 10, d = 18 + r() * 10, storeys = Math.round(h / 3.4);
+      mid.body.push(bx(jx - w / 2, jx + w / 2, 0, h, jz - d / 2, jz + d / 2, SHOP_COLORS[Math.floor(r() * SHOP_COLORS.length)]));
+      for (const [axis, at, dir, a0, a1] of [['x', jz + d / 2, 1, jx - w / 2, jx + w / 2], ['x', jz - d / 2, -1, jx - w / 2, jx + w / 2], ['z', jx + w / 2, 1, jz - d / 2, jz + d / 2], ['z', jx - w / 2, -1, jz - d / 2, jz + d / 2]])
+        decorate(mid, { axis, at, dir, a0, a1 }, h, storeys, r, 'shop');
+      continue;
+    }
+    towerInto(T, jx, jz, h, ['round', 'round', 'twist', 'slab'][Math.floor(r() * 4)], r);
+  }
+  // The white curved towers that line the far end of the boulevard (seen in every sunset shot).
+  for (const s of [-1, 1]) for (let z = -250; z > CITY.z0; z -= 46) towerInto(T, s * (BLVD_EDGE + 16 + r() * 6), z - r() * 10, 70 + r() * 70, r() < 0.7 ? 'round' : 'twist', r);
+  flushTowers(out, T);
+  flushBatch(out, mid);
+  return out;
+}
+// Downtown at the end of the boulevard, toward the sun: dense high-rise cluster, simpler detail.
+function downtown() {
+  const out = [], r = rng(51), T = { cores: [], rings: [], lit: [] };
+  for (let z = DOWNTOWN.z0 - 20; z > DOWNTOWN.z1; z -= 42) for (let x = -DOWNTOWN.x; x <= DOWNTOWN.x; x += 42) {
+    const jx = x + (r() - 0.5) * 12, jz = z + (r() - 0.5) * 12;
+    if (Math.abs(jx) < BLVD_EDGE + 14) continue;
+    if (r() < 0.15) continue;
+    const peak = 1 - Math.min(1, Math.abs(jz + 850) / 600) * 0.5 - Math.min(1, Math.abs(jx) / DOWNTOWN.x) * 0.4;
+    towerInto(T, jx, jz, 60 + r() * 120 * peak + 80 * peak, ['round', 'round', 'twist', 'slab', 'slab'][Math.floor(r() * 5)], r, 0.1);
+  }
+  flushTowers(out, T);
+  return out;
+}
+
+// ------------------------------------------------------------------ monorail and the L.O.V.A. sign
+function monorail() {
+  const out = [], { z, deck } = MONO, conc = mat(C.concrete), pillars = [];
+  boxW(out, conc, MONO.x0, MONO.x1, deck - 1.4, deck, z - 3.2, z + 3.2); // deck
+  for (const s of [-1, 1]) {
+    boxW(out, conc, MONO.x0, MONO.x1, deck, deck + 1.1, z + s * 3.0, z + s * 3.2); // parapets
+    boxW(out, mat('#c8c2bc'), MONO.x0, MONO.x1, deck, deck + MONO.beamH, z + s * 1.6 - MONO.beamW / 2, z + s * 1.6 + MONO.beamW / 2); // guideways
+  }
+  // Glowing underside strips (cyan and pink), seen from the street at night.
+  boxW(out, neon(C.cyan), MONO.x0, MONO.x1, deck - 1.45, deck - 1.38, z - 3.25, z - 3.0);
+  boxW(out, neon(C.pink), MONO.x0, MONO.x1, deck - 1.45, deck - 1.38, z + 3.0, z + 3.25);
+  // Portal frames: two columns on the sidewalk edges and a cross beam under the deck, so the street stays clear.
+  const zc = CROSS.hw + 0.7;
+  for (let x = MONO.x0; x <= MONO.x1; x += MONO.span) {
+    if (Math.abs(x) < BLVD_EDGE + 1) continue;
+    for (const s of [-1, 1]) pillars.push({ x, y: 0, z: z + s * zc, sx: 1.1, sy: deck - 1.4, sz: 1.1 });
+    pillars.push({ x, y: deck - 2.4, z, sx: 1.4, sy: 1.0, sz: 2 * zc + 1.1 });
+  }
+  for (const sx of [-1, 1]) for (const s of [-1, 1]) pillars.push({ x: sx * (BLVD_EDGE + 1.5), y: 0, z: z + s * zc, sx: 1.1, sy: deck - 1.4, sz: 1.1 });
+  for (const sx of [-1, 1]) pillars.push({ x: sx * (BLVD_EDGE + 1.5), y: deck - 2.4, z, sx: 1.4, sy: 1.0, sz: 2 * zc + 1.1 });
+  out.push(instanced(unitBox(), conc, pillars));
+  // Three-car white train on the north guideway, just west of the boulevard.
+  const tz = z + 1.6, y0 = deck + MONO.beamH - 0.4, carGap = 1;
+  for (let i = 0; i < MONO.cars; i++) {
+    const x0 = MONO.trainX - i * (MONO.carL + carGap), x1 = x0 - MONO.carL;
+    boxW(out, mat('#f4f4f6', { roughness: 0.35 }), x1, x0, y0, y0 + MONO.carH, tz - MONO.carW / 2, tz + MONO.carW / 2);
+    boxW(out, mat('#1f2a44', { roughness: 0.15, metalness: 0.3 }), x1 + 0.6, x0 - 0.6, y0 + 1.6, y0 + 2.7, tz - MONO.carW / 2 - 0.02, tz + MONO.carW / 2 + 0.02); // window band
+    boxW(out, neon(C.cyan), x1 + 0.2, x0 - 0.2, y0 + 1.2, y0 + 1.35, tz - MONO.carW / 2 - 0.03, tz + MONO.carW / 2 + 0.03);
+    boxW(out, neon(C.pink), x1 + 0.2, x0 - 0.2, y0 + 0.5, y0 + 0.62, tz - MONO.carW / 2 - 0.03, tz + MONO.carW / 2 + 0.03);
+  }
+  // Rounded nose on the leading car (facing +X).
+  const nose = add(out, new THREE.SphereGeometry(1, 10, 6, 0, Math.PI), mat('#f4f4f6', { roughness: 0.35 }), MONO.trainX, y0 + MONO.carH / 2, tz);
+  nose.rotation.y = Math.PI / 2; nose.scale.set(MONO.carW / 2, MONO.carH / 2, 2.2);
+  return out;
+}
+
+// L.O.V.A. neon letters standing on the viaduct over the boulevard, reading toward the camera that looks down the boulevard (-Z).
+function sign() {
+  const out = [], { h, y } = SIGN, z = MONO.z + 3.3, sw = 0.7, d = 0.35;
+  const P = neon(C.pink), frame = mat('#2a1f3a');
+  const bar = (x0, y0, x1, y1, m = P) => {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const b = add(out, new THREE.BoxGeometry(len, sw, d), m, (x0 + x1) / 2, y + (y0 + y1) / 2, z);
+    b.rotation.z = Math.atan2(y1 - y0, x1 - x0); return b;
+  };
+  const W = 5, gap = 1.8, dot = 1.3;
+  let x = -((W + gap + dot) * 4 - gap) / 2;
+  const letters = {
+    L: (x0) => { bar(x0, 0, x0, h); bar(x0, 0, x0 + W * 0.85, 0); },
+    O: (x0) => { const pts = 10; for (let i = 0; i < pts; i++) { const a0 = i / pts * Math.PI * 2, a1 = (i + 1) / pts * Math.PI * 2, cx = x0 + W / 2, cy = h / 2;
+      bar(cx + Math.cos(a0) * W / 2, cy + Math.sin(a0) * h / 2, cx + Math.cos(a1) * W / 2, cy + Math.sin(a1) * h / 2); } },
+    V: (x0) => { bar(x0, h, x0 + W / 2, 0); bar(x0 + W / 2, 0, x0 + W, h); },
+    A: (x0) => { bar(x0, 0, x0 + W / 2, h); bar(x0 + W / 2, h, x0 + W, 0); bar(x0 + W * 0.25, h * 0.38, x0 + W * 0.75, h * 0.38, neon(C.cyan)); },
+  };
+  for (const ch of ['L', 'O', 'V', 'A']) {
+    letters[ch](x);
+    boxW(out, frame, x - 0.3, x + W + 0.3, MONO.deck + 1.1, y - 0.3, z - 0.3, z + 0.3); // base plinth
+    x += W + gap;
+    add(out, new THREE.BoxGeometry(dot * 0.7, dot * 0.7, d), neon(C.cyan), x - gap / 2 + dot * 0.1, y + 0.4, z);
+    x += dot;
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ LOVA Studio tower, studio and roof terrace
+function studioTower() {
+  const out = [], { x0, x1, z0, z1, floorY, roomH, h } = STUDIO, glass = mat('#2d4570', { roughness: 0.12, metalness: 0.4 });
+  boxW(out, glass, x0, x1, 4.5, floorY - 0.3, z0, z1);
+  const bands = [];
+  for (let y = 4.5; y < floorY; y += 3.6) bands.push(bx(x0 - 0.15, x1 + 0.15, y, y + 0.4, z0 - 0.15, z1 + 0.15));
+  for (let x = x0; x <= x1 + 0.01; x += 4) for (const zz of [z0 - 0.12, z1 + 0.12]) bands.push(bx(x - 0.12, x + 0.12, 4.5, floorY, zz - 0.06, zz + 0.06));
+  out.push(instanced(unitBox(), mat('#dfe3ea'), bands));
+  boxW(out, mat('#dfe3ea'), x0, x1, floorY - 0.3, floorY, z0, z1);              // penthouse floor slab
+  boxW(out, mat('#dfe3ea'), x0 - 0.4, x1 + 0.4, floorY + roomH, h, z0 - 0.4, z1 + 0.4); // roof slab
+  // Penthouse glass walls with mullions; the interior is the lova_studio piece.
+  const gm = glassMat('#9fc4ff', 0.18);
+  boxW(out, gm, x0, x1, floorY, floorY + roomH, z0, z0 + 0.04);
+  boxW(out, gm, x0, x1, floorY, floorY + roomH, z1 - 0.04, z1);
+  boxW(out, gm, x0, x0 + 0.04, floorY, floorY + roomH, z0, z1);
+  boxW(out, gm, x1 - 0.04, x1, floorY, floorY + roomH, z0, z1);
+  const mull = [];
+  for (let x = x0; x <= x1 + 0.01; x += 2) for (const zz of [z0, z1]) mull.push(bx(x - 0.06, x + 0.06, floorY, floorY + roomH, zz - 0.06, zz + 0.06));
+  for (let zz = z0; zz <= z1 + 0.01; zz += 2) for (const x of [x0, x1]) mull.push(bx(x - 0.06, x + 0.06, floorY, floorY + roomH, zz - 0.06, zz + 0.06));
+  out.push(instanced(unitBox(), mat('#1c1f27', { metalness: 0.5 }), mull, { shadow: false }));
+  // Lobby on Neon Street (+Z face): dark base, canopy, red-lit elevator doorway with its call button.
+  boxW(out, mat('#1d1a26'), x0, x1, 0, 4.5, z0, z1);
+  boxW(out, mat('#2a2633'), x0 + 8, x1 - 8, 4.2, 4.5, z1, z1 + 3);
+  const dx = (x0 + x1) / 2;
+  boxW(out, neon('#ff2238'), dx - 1.5, dx + 1.5, 0, 3.0, z1 + 0.01, z1 + 0.05);
+  boxW(out, mat('#120d14'), dx - 1.7, dx - 1.5, 0, 3.1, z1, z1 + 0.15); boxW(out, mat('#120d14'), dx + 1.5, dx + 1.7, 0, 3.1, z1, z1 + 0.15);
+  boxW(out, mat('#120d14'), dx - 1.7, dx + 1.7, 3.0, 3.2, z1, z1 + 0.15);
+  add(out, new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12).rotateX(Math.PI / 2), neon('#ff2a2a'), dx + 2.1, 1.15, z1 + 0.06);
+  boxW(out, neon(C.pink), dx - 5, dx + 5, 4.6, 5.3, z1 + 3, z1 + 3.1); // "LOVA STUDIO" light bar
+  return out;
+}
+function studio() {
+  const out = [], { x0, x1, z0, z1, floorY: y, roomH } = STUDIO;
+  const zw = z0 + 0.6; // the console faces the west windows (downtown skyline)
+  boxW(out, mat('#26222c', { roughness: 0.35, metalness: 0.15 }), x0 + 0.05, x1 - 0.05, y, y + 0.02, z0 + 0.05, z1 - 0.05); // dark polished floor
+  boxW(out, mat('#1a1820'), x0 + 0.05, x1 - 0.05, y + roomH - 0.25, y + roomH - 0.05, z0 + 0.05, z1 - 0.05); // ceiling
+  // Back wall of the control room and lounge, with the corridor behind.
+  const zb = z0 + 12;
+  boxW(out, mat('#2a2530'), x0 + 0.05, x1 - 0.05, y, y + roomH - 0.25, zb, zb + 0.2);
+  boxW(out, mat('#1a1620'), x0 + 4, x0 + 6, y, y + 2.4, zb - 0.02, zb + 0.22); // door to the corridor
+  // Neon cove lighting around the ceiling: red over the control room, magenta over the lounge.
+  for (const [a, b, c] of [[x0 + 0.3, 56, C.red], [56, x1 - 0.3, '#ff2fd0']]) {
+    boxW(out, neon(c), a, b, y + roomH - 0.45, y + roomH - 0.35, z0 + 0.5, z0 + 0.65);
+    boxW(out, neon(c), a, b, y + roomH - 0.45, y + roomH - 0.35, zb - 0.15, zb - 0.02);
+  }
+  boxW(out, neon(C.red), x0 + 0.3, x0 + 0.45, y + roomH - 0.45, y + roomH - 0.35, z0 + 0.5, zb);
+  boxW(out, neon(C.purple), x0 + 0.3, x1 - 0.3, y + 0.02, y + 0.08, zb - 0.1, zb - 0.02); // floor strip
+  // Mixing console: long sloped desk facing the window, faders, laptop, MIDI keyboard, two monitors, chair.
+  const cx = 47, cz = zw + 3.2;
+  boxW(out, mat('#14141a'), cx - 2.4, cx + 2.4, y, y + 0.78, cz - 0.6, cz + 0.6);
+  const top = add(out, new THREE.BoxGeometry(4.8, 0.06, 1.3), mat('#202029'), cx, y + 0.84, cz); top.rotation.x = 0.12;
+  const faders = [];
+  for (let i = 0; i < 24; i++) faders.push({ x: cx - 2.2 + i * 0.19, y: y + 0.88, z: cz - 0.2 + (i % 3) * 0.03, sx: 0.04, sy: 0.04, sz: 0.25, c: i % 4 ? '#9fa4b0' : C.red });
+  out.push(instanced(new THREE.BoxGeometry(1, 1, 1), mat('#ffffff'), faders, { shadow: false }));
+  boxW(out, neon('#68e0ff'), cx - 2.2, cx + 2.2, y + 0.9, y + 0.92, cz + 0.35, cz + 0.45); // meter bridge glow
+  const lap = add(out, new THREE.BoxGeometry(0.34, 0.22, 0.01), mat('#c8ccd4', { metalness: 0.6, roughness: 0.3 }), cx + 1.4, y + 1.0, cz + 0.45); lap.rotation.x = -0.3;
+  boxW(out, mat('#111115'), cx - 0.6, cx + 0.6, y + 0.78, y + 0.86, cz + 0.9, cz + 1.25); // MIDI keyboard on a pull-out shelf
+  boxW(out, mat('#f2f2f2'), cx - 0.55, cx + 0.55, y + 0.86, y + 0.88, cz + 0.92, cz + 1.1);
+  for (const s of [-1, 1]) {
+    boxW(out, mat('#111115'), cx + s * 2.0 - 0.15, cx + s * 2.0 + 0.15, y + 0.9, y + 1.36, cz - 0.55, cz - 0.3);
+    add(out, new THREE.CircleGeometry(0.09, 10), mat('#55555f'), cx + s * 2.0, y + 1.05, cz - 0.56).rotation.y = Math.PI;
+  }
+  boxW(out, mat('#101012'), cx - 0.8, cx + 0.8, y + 0.9, y + 1.45, cz - 0.62, cz - 0.56); // screen
+  boxW(out, neon('#3a5cff'), cx - 0.75, cx + 0.75, y + 0.95, y + 1.4, cz - 0.565, cz - 0.555);
+  cylW(out, mat('#111'), 0.03, 0.3, 0.45, cx, y, cz + 1.9, 5);
+  boxW(out, mat('#1b1b20'), cx - 0.3, cx + 0.3, y + 0.45, y + 0.55, cz + 1.6, cz + 2.2);
+  boxW(out, mat('#1b1b20'), cx - 0.3, cx + 0.3, y + 0.55, y + 1.2, cz + 2.15, cz + 2.25);
+  // Red velvet sofa against the back wall, giant red speaker in the corner.
+  const sofa = mat('#b3121f');
+  boxW(out, sofa, 43, 46.6, y, y + 0.45, zb - 1.0, zb - 0.05); boxW(out, sofa, 43, 46.6, y + 0.45, y + 1.0, zb - 0.3, zb - 0.05);
+  boxW(out, sofa, 42.8, 43.2, y, y + 0.7, zb - 1.0, zb - 0.05); boxW(out, sofa, 46.4, 46.8, y, y + 0.7, zb - 1.0, zb - 0.05);
+  const spx = 41.3, spz = zw + 1.2;
+  boxW(out, mat('#1a1a1f'), spx - 0.75, spx + 0.75, y, y + 2.2, spz - 0.6, spz + 0.6);
+  for (const [yy, rr] of [[0.75, 0.55], [1.75, 0.3]]) {
+    add(out, new THREE.TorusGeometry(rr, 0.07, 6, 16), neon(C.red), spx + 0.76, y + yy, spz).rotation.y = Math.PI / 2;
+    add(out, new THREE.CylinderGeometry(rr * 0.85, rr * 0.4, 0.12, 16).rotateZ(Math.PI / 2), mat('#2a2a30'), spx + 0.72, y + yy, spz);
+  }
+  // Vocal booth: foam-lined box with a glass window toward the console, condenser mic with pop filter.
+  const vb = { x0: 56, x1: 60.5, z0: z0 + 0.05, z1: z0 + 4.5 }, foam = mat('#202024');
+  boxW(out, foam, vb.x0, vb.x0 + 0.2, y, y + roomH - 0.25, vb.z0, vb.z1);
+  boxW(out, foam, vb.x1 - 0.2, vb.x1, y, y + roomH - 0.25, vb.z0, vb.z1);
+  boxW(out, foam, vb.x0, vb.x1, y, y + 0.9, vb.z1 - 0.2, vb.z1); boxW(out, foam, vb.x0, vb.x1, y + 2.2, y + roomH - 0.25, vb.z1 - 0.2, vb.z1);
+  boxW(out, glassMat('#a8c8ff', 0.25), vb.x0, vb.x1, y + 0.9, y + 2.2, vb.z1 - 0.12, vb.z1 - 0.08);
+  boxW(out, foam, vb.x0, vb.x1, y, y + roomH - 0.25, vb.z0, vb.z0 + 0.2);
+  const cones = [];
+  for (let zz = vb.z0 + 0.5; zz < vb.z1 - 0.3; zz += 0.5) for (let yy = y + 0.4; yy < y + roomH - 0.5; yy += 0.5) {
+    cones.push({ x: vb.x0 + 0.24, y: yy, z: zz, rz: -Math.PI / 2 }); cones.push({ x: vb.x1 - 0.24, y: yy, z: zz, rz: Math.PI / 2 });
+  }
+  out.push(instanced(new THREE.ConeGeometry(0.2, 0.12, 4), mat('#2c2c33'), cones, { shadow: false }));
+  const mx = (vb.x0 + vb.x1) / 2, mz = vb.z0 + 2.4;
+  cylW(out, mat('#111'), 0.015, 0.015, 1.6, mx, y, mz, 6); cylW(out, mat('#111'), 0.25, 0.25, 0.03, mx, y, mz, 8);
+  cylW(out, mat('#bfc3cc', { metalness: 0.7, roughness: 0.3 }), 0.05, 0.05, 0.2, mx, y + 1.55, mz, 10);
+  add(out, new THREE.CircleGeometry(0.12, 12), mat('#222', { side: THREE.DoubleSide, transparent: true, opacity: 0.8 }), mx, y + 1.62, mz + 0.18);
+  boxW(out, neon(C.red), vb.x0 + 0.2, vb.x1 - 0.2, y + roomH - 0.45, y + roomH - 0.38, vb.z0 + 0.2, vb.z0 + 0.3);
+  // Lounge: beige L-sofa facing the window, glass coffee table with a laptop and takeaway boxes.
+  const beige = mat('#d8c3a5');
+  boxW(out, beige, 62, 69, y, y + 0.42, zw + 3.6, zw + 4.6); boxW(out, beige, 62, 69, y + 0.42, y + 0.9, zw + 4.35, zw + 4.6);
+  boxW(out, beige, 62, 63, y, y + 0.42, zw + 1.6, zw + 3.6); boxW(out, beige, 61.75, 62, y, y + 0.9, zw + 1.6, zw + 4.6);
+  boxW(out, glassMat('#cfe0ff', 0.4), 64, 67, y + 0.38, y + 0.42, zw + 1.8, zw + 3.0);
+  for (const xx of [64.1, 66.8]) for (const zz of [zw + 1.9, zw + 2.9]) boxW(out, mat('#cfcfcf', { metalness: 0.6 }), xx - 0.03, xx + 0.03, y, y + 0.38, zz - 0.03, zz + 0.03);
+  boxW(out, mat('#8a8f99', { metalness: 0.6 }), 65.2, 65.55, y + 0.42, y + 0.44, zw + 2.2, zw + 2.45);
+  for (const [xx, zz] of [[64.5, zw + 2.1], [66.3, zw + 2.6]]) boxW(out, mat('#e8e2d0'), xx - 0.1, xx + 0.1, y + 0.42, y + 0.58, zz - 0.08, zz + 0.08);
+  // Corridor behind: red-lit elevator doors (the two friends walk in here).
+  boxW(out, mat('#2a1418'), x0 + 0.05, x1 - 0.05, y, y + roomH - 0.25, z1 - 2.5, z1 - 2.3);
+  boxW(out, neon('#ff1f3a'), 54, 57.2, y, y + 2.6, z1 - 2.52, z1 - 2.5);
+  add(out, new THREE.CylinderGeometry(0.05, 0.05, 0.03, 12).rotateX(Math.PI / 2), neon('#ff3030'), 57.7, y + 1.15, z1 - 2.53);
+  boxW(out, neon('#ff2a40'), x0 + 0.3, x1 - 0.3, y + roomH - 0.4, y + roomH - 0.3, zb + 0.3, zb + 0.4);
+  return out;
+}
+function rooftop() {
+  const out = [], { x0, x1, z0, z1, h } = STUDIO;
+  boxW(out, mat('#5b4f4a'), x0, x1, h, h + 0.05, z0, z1); // deck
+  const rail = glassMat('#bfe3ff', 0.25), top = mat('#d8dde5', { metalness: 0.6, roughness: 0.3 });
+  for (const [a, b, c, d] of [[x0, x1, z0, z0 + 0.04], [x0, x1, z1 - 0.04, z1], [x0, x0 + 0.04, z0, z1], [x1 - 0.04, x1, z0, z1]]) {
+    boxW(out, rail, a, b, h, h + 1.1, c, d);
+    boxW(out, top, a - 0.03, b + 0.03, h + 1.1, h + 1.15, c - 0.03, d + 0.03);
+  }
+  boxW(out, mat('#d6d1cb'), x1 - 10, x1 - 1, h, h + 3.6, z1 - 8, z1 - 1); // elevator overrun with door
+  boxW(out, neon('#ff2238'), x1 - 6.5, x1 - 4.5, h, h + 2.3, z1 - 8.02, z1 - 8.0);
+  // Planters with small palms, loungers and deck lights.
+  const pl = [[x0 + 2, z0 + 2], [x1 - 2, z0 + 2], [x0 + 2, z1 - 2], [(x0 + x1) / 2, z1 - 2]];
+  for (const [px, pz] of pl) {
+    boxW(out, mat('#2b2b30'), px - 0.6, px + 0.6, h, h + 0.7, pz - 0.6, pz + 0.6);
+    cylW(out, mat(C.trunk), 0.08, 0.12, 2.4, px, h + 0.7, pz, 6);
+    for (let k = 0; k < 7; k++) { const f = add(out, new THREE.ConeGeometry(0.25, 1.6, 3).rotateX(Math.PI / 2).translate(0, 0, 0.8), mat(C.frond), px, h + 3.1, pz); f.rotation.set(0.5, k * 0.9, 0, 'YXZ'); }
+  }
+  for (const lx of [x0 + 6, x0 + 9]) {
+    boxW(out, mat('#efe9e2'), lx - 0.35, lx + 0.35, h + 0.05, h + 0.4, z0 + 3, z0 + 5);
+    const back = boxW(out, mat('#efe9e2'), lx - 0.35, lx + 0.35, h + 0.4, h + 0.9, z0 + 4.8, z0 + 5.0); back.rotation.x = -0.4;
+  }
+  const dl = [];
+  for (let x = x0 + 1; x < x1; x += 3) for (const zz of [z0 + 0.4, z1 - 0.4]) dl.push({ x, y: h + 0.06, z: zz, sx: 0.2, sy: 0.04, sz: 0.2 });
+  out.push(instanced(unitBox(), neon('#ffd9a0'), dl, { shadow: false }));
+  return out;
+}
+
+// ------------------------------------------------------------------ residence and the pink bedroom
+function residence() {
+  const out = [], { x0, x1, z0, z1, h, storey, floor } = RESID, white = mat(C.towerWhite), core = mat('#3e5380', { roughness: 0.2, metalness: 0.3 });
+  const notch = [BEDROOM.x0, BEDROOM.x1, BEDROOM.z1 - z0 - 0.6]; // the bedroom floor leaves its room open
+  for (let k = 0; k * storey < h; k++) {
+    const y = k * storey;
+    add(out, roundSlab(x0, x1, z0, z1, 5, y, 0.35), white);
+    add(out, roundSlab(x0 + 0.6, x1 - 0.6, z0 + 0.6, z1 - 0.6, 4.4, y + 0.35, storey - 0.35, k === floor ? notch : null), k === 0 ? mat('#2d2a35') : core);
+  }
+  add(out, roundSlab(x0, x1, z0, z1, 5, h, 0.6), white);
+  add(out, roundSlab(x0 + 1, x0 + 10, z0 + 8, z0 + 18, 1.5, h + 0.6, 3), white); // rooftop plant room
+  // Balcony glass rails on the west face.
+  for (let k = 1; k * storey < h; k++) if (k !== floor) boxW(out, glassMat('#d6ecff', 0.3), x0 + 5, x1 - 5, k * storey + 0.35, k * storey + 1.4, z0 - 0.02, z0 + 0.02);
+  // Entrance with a pink neon line.
+  boxW(out, neon(C.pink), x0 + 12, x0 + 20, 3.6, 3.75, z0 - 0.1, z0 + 0.05);
+  return out;
+}
+function bedroom() {
+  const out = [], { x0, x1, z0, z1 } = BEDROOM, y = RESID.floor * RESID.storey + 0.35, H = RESID.storey - 0.35;
+  const wall = mat(C.pinkWall), floor = mat('#c9986a');
+  boxW(out, floor, x0, x1, y, y + 0.02, z0, z1);
+  boxW(out, mat('#f3dbe4'), x0, x1, y + H - 0.02, y + H, z0, z1); // ceiling
+  boxW(out, wall, x0, x0 + 0.12, y, y + H, z0, z1);              // headboard wall (east side of the room is +X)
+  boxW(out, wall, x1 - 0.12, x1, y, y + H, z0, z1);
+  boxW(out, wall, x0, x1, y, y + H, z1 - 0.12, z1);                // back wall with the door
+  boxW(out, mat('#f5ece8'), x1 - 2.0, x1 - 1.1, y, y + 2.1, z1 - 0.14, z1 - 0.12);
+  // Floor-to-ceiling window on the west wall (toward downtown), two mullions.
+  boxW(out, glassMat('#cfe6ff', 0.12), x0, x1, y, y + H, z0, z0 + 0.03);
+  for (const xx of [x0 + 0.05, x0 + (x1 - x0) / 3, x0 + (x1 - x0) * 2 / 3, x1 - 0.05]) boxW(out, mat('#e9e4e0'), xx - 0.04, xx + 0.04, y, y + H, z0, z0 + 0.06);
+  // Queen bed, headboard against the x0 wall, pink bedding and pillows.
+  const bz = (z0 + z1) / 2 + 0.3;
+  boxW(out, mat('#f4e8ea'), x0 + 0.12, x0 + 2.22, y, y + 0.35, bz - 0.8, bz + 0.8);
+  boxW(out, mat('#f3a5c3'), x0 + 0.5, x0 + 2.3, y + 0.35, y + 0.58, bz - 0.85, bz + 0.85);
+  boxW(out, mat('#f7d4e2'), x0 + 0.12, x0 + 0.3, y, y + 1.15, bz - 0.85, bz + 0.85);
+  for (const dz of [-0.42, 0.42]) boxW(out, mat('#fbe1ea'), x0 + 0.3, x0 + 0.7, y + 0.58, y + 0.78, bz + dz - 0.32, bz + dz + 0.32);
+  for (const dz of [-1.25, 1.25]) {
+    boxW(out, mat('#f0e2d6'), x0 + 0.12, x0 + 0.6, y, y + 0.55, bz + dz - 0.25, bz + dz + 0.25);
+    cylW(out, mat('#fff0d8', { emissive: '#ffcc88', emissiveIntensity: 0.8 }), 0.08, 0.13, 0.22, x0 + 0.36, y + 0.55, bz + dz, 10);
+  }
+  // Pink neon wave sign above the headboard.
+  const pts = [];
+  for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector3(x0 + 0.16, y + 1.75 + Math.sin(t * Math.PI * 3) * 0.22, bz - 0.9 + t * 1.8)); }
+  add(out, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.025, 6), neon('#ff4fd8'));
+  // Round rug, monstera plant by the window, round mirror on the side wall.
+  add(out, new THREE.CylinderGeometry(1.1, 1.1, 0.015, 20), mat('#f6eef0'), x0 + 2.9, y + 0.03, bz);
+  cylW(out, mat('#e9e4de'), 0.22, 0.18, 0.45, x1 - 0.5, y, z0 + 0.5, 10);
+  for (let k = 0; k < 7; k++) { const f = add(out, new THREE.ConeGeometry(0.18, 0.7, 3).rotateX(Math.PI / 2).translate(0, 0, 0.35), mat('#3f8a4a'), x1 - 0.5, y + 0.6, z0 + 0.5); f.rotation.set(-0.2 + (k % 3) * 0.25, k * 0.9, 0, 'YXZ'); }
+  add(out, new THREE.CircleGeometry(0.35, 16), mat('#d9e6f2', { metalness: 0.6, roughness: 0.1 }), x1 - 0.13, y + 1.5, z1 - 1.0).rotation.y = -Math.PI / 2;
+  return out;
+}
+
+// ------------------------------------------------------------------ props
+// Red muscle coupe (4.78 x 1.90 x 1.35 m), front toward -Z, with the red interior seen in the gallery.
+function car() {
+  const out = [], red = mat(C.carRed, { roughness: 0.35, metalness: 0.25 }), black = mat(C.black);
+  const prof = (pts, w, m, y = 0) => {
+    const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (const [a, b] of pts.slice(1)) s.lineTo(a, b);
+    const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false });
+    g.translate(0, y, -w / 2); g.rotateY(Math.PI / 2); // shape x (front = +x) → world -z; extrusion → world x
+    return add(out, g, m);
+  };
+  prof([[-2.39, 0.2], [2.39, 0.2], [2.39, 0.55], [2.28, 0.76], [1.1, 0.88], [-1.85, 0.92], [-2.36, 0.9], [-2.39, 0.6]], 1.9, red);
+  // Glass greenhouse (see-through: the red seats show) and roof.
+  prof([[1.08, 0.88], [0.05, 1.3], [-1.0, 1.3], [-1.78, 0.92]], 1.56, glassMat('#20283a', 0.45));
+  boxW(out, red, -0.77, 0.77, 1.29, 1.35, 0.0, 1.02);
+  boxW(out, black, -0.4, 0.4, 0.89, 0.91, -1.9, -1.15); // black hood vent
+  // Wheels: black tyres and dark rims.
+  for (const s of [-1, 1]) for (const zz of [-1.4, 1.4]) {
+    add(out, new THREE.CylinderGeometry(0.36, 0.36, 0.28, 18).rotateZ(Math.PI / 2), black, s * 0.84, 0.36, zz);
+    add(out, new THREE.CylinderGeometry(0.24, 0.24, 0.3, 10).rotateZ(Math.PI / 2), mat('#2a2a2e', { metalness: 0.6, roughness: 0.3 }), s * 0.84, 0.36, zz);
+  }
+  for (const s of [-1, 1]) {
+    boxW(out, neon('#fff6e0'), s * 0.55 - 0.25, s * 0.55 + 0.25, 0.62, 0.7, -2.4, -2.36);  // headlights
+    boxW(out, neon('#ff1a2a'), s * 0.55 - 0.3, s * 0.55 + 0.3, 0.7, 0.78, 2.36, 2.4);     // tail lights
+  }
+  // Interior: red bucket seats, rear bench, black dash, steering wheel on the left (-X), centre console.
+  const seat = mat(C.seatRed);
+  for (const s of [-1, 1]) {
+    boxW(out, seat, s * 0.42 - 0.26, s * 0.42 + 0.26, 0.3, 0.48, -0.05, 0.5);
+    const b = boxW(out, seat, s * 0.42 - 0.26, s * 0.42 + 0.26, 0.48, 1.12, 0.48, 0.6); b.rotation.x = 0.2;
+    boxW(out, seat, s * 0.42 - 0.12, s * 0.42 + 0.12, 1.1, 1.24, 0.6, 0.68);
+  }
+  boxW(out, seat, -0.6, 0.6, 0.3, 0.5, 0.85, 1.35); boxW(out, seat, -0.6, 0.6, 0.5, 0.95, 1.3, 1.45);
+  boxW(out, black, -0.75, 0.75, 0.55, 0.95, -0.95, -0.55);
+  boxW(out, black, -0.1, 0.1, 0.3, 0.62, -0.55, 0.4);
+  const wheel = add(out, new THREE.TorusGeometry(0.18, 0.025, 6, 16), black, -0.42, 0.92, -0.45); wheel.rotation.x = -0.35;
+  boxW(out, mat('#c7cbd3', { metalness: 0.7, roughness: 0.2 }), -0.03, 0.03, 0.62, 0.74, -0.25, -0.19); // gear lever
+  return out;
+}
+
+const BUILDERS = {
+  lova_sky: sky, lova_sky_night: skyNight, lova_ground: ground, lova_boulevard: boulevard, lova_palms: palms, lova_lights: lights,
+  lova_shops: shops, lova_neon_street: neonStreet, lova_monorail: monorail, lova_sign: sign, lova_towers: towers, lova_downtown: downtown,
+  lova_studio_tower: studioTower, lova_studio: studio, lova_rooftop: rooftop, lova_residence: residence, lova_bedroom: bedroom,
+};
+const PROPS = { lova_car: car };
+// Pieces that only frame the world: not part of the location pack box.
+export const LOVA_BACKDROP = ['lova_sky', 'lova_sky_night', 'lova_ground', 'lova_downtown'];
+
+export function buildLovaPiece(kind) {
+  const g = new THREE.Group();
+  if (PROPS[kind]) { for (const m of PROPS[kind]()) g.add(m); g.userData.materials = []; return g; }
+  const inner = new THREE.Group();
+  const [cx, cz] = LOVA_CENTER[kind];
+  inner.position.set(-cx, 0, -cz);
+  for (const m of BUILDERS[kind]()) inner.add(m);
+  g.add(inner);
+  g.userData.materials = [];
+  g.userData.backdrop = LOVA_BACKDROP.includes(kind);
+  return g;
+}
+export const isLovaKind = (k) => k in BUILDERS || k in PROPS;

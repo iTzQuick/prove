@@ -214,7 +214,7 @@ function shotProps(state, shot) {
     return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
   }));
 }
-const GROUND_KINDS = ['plane', 'arena_meadow', 'arena_flowers', 'arena_shield', 'persia_ground', 'persia_desert', 'persia_sky', 'persia_clouds', 'torino_ground', 'torino_terrain', 'torino_sky'];
+const GROUND_KINDS = ['plane', 'arena_meadow', 'arena_flowers', 'arena_shield', 'persia_ground', 'persia_desert', 'persia_sky', 'persia_clouds', 'torino_ground', 'torino_terrain', 'torino_sky', 'lova_ground', 'lova_sky', 'lova_sky_night'];
 function setPieces(state, shot) {
   const only = shot && Array.isArray(shot.onlyPieces) ? shot.onlyPieces : null; // pieces really visible in this shot
   return state.objects.filter(o => o.role === 'set' && !o.hidden && !GROUND_KINDS.includes(o.kind) && (!only || only.includes(o.kind)));
@@ -389,7 +389,7 @@ export function getBeats(state, shot) {
 }
 
 // Scenes without people: what moves on its own.
-function isOutdoor(state) { return state.objects.some(o => !o.hidden && /^(arena|persia|torino)_|^tree$/.test(o.kind)); }
+function isOutdoor(state) { return state.objects.some(o => !o.hidden && /^(arena|persia|torino|lova)_|^tree$/.test(o.kind)); }
 const isPersia = (state) => state.objects.some(o => !o.hidden && /^persia_/.test(o.kind) && o.role === 'set');
 const PERSIA_AMBIENT = {
   persia_garden: 'A soft breeze sways the cypress tips and ripples the long pool; the fountain splashes and the lantern flames flicker; the garden stays empty.',
@@ -401,7 +401,28 @@ const PERSIA_PHYSICS = {
   persia_bazaar: 'canopies and kilims sway slightly; dust drifts slowly through the sun shafts; hanging lamps swing a little on their chains',
   persia_rooftop: 'the awning fabric ripples in the wind; lantern flames flicker; the rolled kilim and the jars stay still',
 };
+const isLova = (state) => state.objects.some(o => !o.hidden && /^lova_/.test(o.kind) && o.role === 'set');
+// Lova City: the first listed piece that a shot really shows decides what moves on its own.
+const LOVA_AMBIENT = {
+  lova_bedroom: 'The pink neon wave hums softly above the bed; outside the window the city lights twinkle; the room stays empty.',
+  lova_studio: 'The meters on the console flicker to the beat; the red neon ceiling glows steadily; the studio stays empty.',
+  lova_rooftop: 'A warm night wind moves the palm fronds in the planters; the skyline lights twinkle; the terrace stays empty.',
+  lova_neon_street: 'Neon signs buzz and flicker, hologram signs turn slowly, steam drifts from a street vent across the wet asphalt; the street stays empty.',
+  lova_boulevard: 'Palm fronds sway in a warm breeze, the monorail glides across the bridge, heat shimmer over the asphalt; the boulevard stays empty.',
+};
+const LOVA_PHYSICS = {
+  lova_bedroom: 'the neon tube light stays steady; curtains and bedding stay still',
+  lova_studio: 'console meters and screens animate; the speaker cone pulses slightly',
+  lova_rooftop: 'palm fronds sway in the wind; the glass railing reflects the city lights',
+  lova_neon_street: 'neon reflections ripple on the wet asphalt; steam rises and drifts with real weight; holograms rotate slowly',
+  lova_boulevard: 'palm fronds sway; the monorail train moves at constant speed; heat haze over the road',
+};
 function ambientText(state, shot) {
+  if (isLova(state)) {
+    const only = (shot && shot.onlyPieces) || [];
+    const k = Object.keys(LOVA_AMBIENT).find(x => only.includes(x));
+    return k ? LOVA_AMBIENT[k] : LOVA_AMBIENT.lova_boulevard;
+  }
   if (isPersia(state)) {
     const only = (shot && shot.onlyPieces) || [];
     const k = Object.keys(PERSIA_AMBIENT).find(x => only.includes(x));
@@ -496,6 +517,11 @@ function physicsText(state, shot, beats) {
   if (/picks up|puts down| in the (left|right) hand/.test(all)) out.push('objects have mass: hands grip before lifting, wrists take the weight');
   if (/falls/.test(all)) out.push('falling objects accelerate with gravity and bounce once on impact');
   if (!cast(state, shot).length) {
+    if (isLova(state)) {
+      const only = shot.onlyPieces || [];
+      const k = Object.keys(LOVA_PHYSICS).find(x => only.includes(x));
+      return (k ? LOVA_PHYSICS[k] : LOVA_PHYSICS.lova_boulevard) + '; real-world physics, no slow motion.';
+    }
     if (isPersia(state)) {
       const only = shot.onlyPieces || [];
       const k = Object.keys(PERSIA_PHYSICS).find(x => only.includes(x));
