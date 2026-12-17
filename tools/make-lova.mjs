@@ -60,6 +60,10 @@ const LOC = {
     desc: 'Low-poly palm boulevard at sunset seen from the sidewalk: row of tall palms and street lamps, brick and stucco shop fronts with neon strips and awnings, a crosswalk and traffic lights, white round towers beyond' },
   booth: { tag: '@loc_lova_vocal_booth_night_v1', time: 'night',
     desc: 'Low-poly vocal booth at night: walls lined with black pyramid acoustic foam, a silver large-diaphragm condenser microphone in a shock mount with a round pop filter on a boom stand, a perforated music stand, closed-back headphones on a wall hook, a red neon strip near the ceiling, a big glass window onto the red-lit control room' },
+  lounge: { tag: '@loc_lova_studio_lounge_night_v1', time: 'night',
+    desc: 'Low-poly penthouse lounge of a recording studio at night: a pool table with red felt under two black dome pendants, a beige sofa and red velvet armchairs around a round black coffee table on a dark rug, a bar with red velvet stools and a red-lit bottle shelf, gold records framed on a black wall, magenta neon coves, floor-to-ceiling windows onto glass high-rises under a purple starry sky' },
+  living: { tag: '@loc_lova_penthouse_living_night_v1', time: 'night',
+    desc: 'Low-poly penthouse living area at night: a red velvet sofa and armchairs facing a big wall TV, electric guitars on stands by the window, a long dark dining table with red velvet chairs under black dome pendants, an open kitchen with a white island and red bar stools, a glowing red splashback, red and magenta neon coves, floor-to-ceiling windows onto the night skyline' },
   lobby: { tag: '@loc_lova_studio_lobby_night_v1', time: 'night',
     desc: 'Low-poly glass tower lobby on a neon street at night: dark base, canopy with a pink light bar, a doorway glowing deep red, a single round red call button beside it' },
 };
@@ -150,6 +154,21 @@ shots.push(shot(9, {
   cam: [{ t: 0, p: [53.5, ys + 1.6, -55.9], target: [49.6, ys + 1.3, -59.2] }],
   purpose: 'Empty vocal booth lined with black pyramid foam: the condenser microphone with its pop filter, a music stand, headphones on the wall, and through the glass the control room glowing red',
   audio: 'Dead quiet booth, muffled room tone.',
+}));
+
+// 10 — Studio lounge: pool table, bar, sofas toward the window.
+shots.push(shot(10, {
+  night: true, rig: 'tripod', focal: 18, light: STUDIO_LIGHT, loc: LOC.lounge, pieces: ['lova_studio', 'lova_downtown'],
+  cam: [{ t: 0, p: [56.0, ys + 1.4, -50.4], target: [66, ys + 0.6, -58.5] }],
+  purpose: 'Empty studio lounge: the pool table under the pendants, the bar with its red-lit bottle shelf, the sofa and armchairs facing the skyline window',
+  audio: 'Low music through the wall, ice in a glass.',
+}));
+// 11 — Living area behind the studio: TV corner, dining table, open kitchen.
+shots.push(shot(11, {
+  night: true, rig: 'tripod', focal: 18, light: STUDIO_LIGHT, loc: LOC.living, pieces: ['lova_studio', 'lova_downtown'],
+  cam: [{ t: 0, p: [55.5, ys + 1.8, -48.5], target: [62, ys + 0.6, -40] }],
+  purpose: 'Empty penthouse living area: the dining table under the pendants, the kitchen island and the glowing splashback, the red sofa corner',
+  audio: 'Fridge hum, distant city.',
 }));
 
 const project = {

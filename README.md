@@ -6,7 +6,7 @@ Le regole di scrittura seguono la skill **Higgsfield Director**.
 ## Visualizzatore di Lova City
 
 La pagina principale (`index.html`, cioè il sito) mostra **solo Lova City**:
-- **punti di vista** pronti in basso: boulevard, vista aerea, Neon Street, studio, terrazza, camera rosa, marciapiede, ingresso dello studio, cabina di registrazione;
+- **punti di vista** pronti in basso: boulevard, vista aerea, Neon Street, studio, terrazza, camera rosa, marciapiede, ingresso dello studio, cabina di registrazione, salotto, zona living;
 - **Tramonto / Notte**;
 - **Orbita**: trascini per ruotare; con due dita o il tasto destro ti sposti, con la rotella o pizzicando fai lo zoom;
 - **Cammina**: trascini per guardarti intorno e ti muovi con WASD o le frecce (Maiusc per correre, Q/E per scendere e salire); sul telefono c'è un cerchio da trascinare.
@@ -50,14 +50,16 @@ Quando esporti si apre il menu Condividi di iOS; da Safari puoi usare *Condividi
     - la regia ha una finestra larga sullo skyline, soffitto ribassato con neon rosso e magenta e faretti, LED rossi a terra e pannelli fonoassorbenti;
     - la scrivania di regia, su gambe inclinate, ha mixer, schermo, portatile, tastiera MIDI e rack; davanti c'è la poltrona in pelle nera, ai lati le casse con l'anello rosso; ci sono anche due divani di velluto rosso;
     - una vetrata dà sulla cabina vocale, rivestita di fonoassorbente a piramide, con microfono a condensatore e anti-pop, leggio e cuffie appese;
-    - i mobili e l'attrezzatura sono scolpiti (`src/sculpt-studio.js`); poi la lounge con il divano beige e il corridoio con l'ascensore rosso;
+    - accanto, il **salotto**: biliardo sotto due lampade a sospensione, divano beige e poltrone rosse verso la vetrata, bar con sgabelli e mensola di bottiglie illuminata di rosso, dischi d'oro sulla parete della cabina;
+    - dietro, oltre un varco, la **zona living**: TV a parete con divano e poltrone rosse, chitarre elettriche sui supporti, dischi d'oro, tavolo da pranzo con sedie di velluto, cucina con isola, sgabelli e paraschizzi rosso luminoso, le porte rosse dell'ascensore;
+    - i mobili e l'attrezzatura sono scolpiti (`src/sculpt-studio.js`); le luci interne si accendono solo quando la camera è dentro l'attico;
   - sul tetto la **terrazza** con parapetto in vetro;
   - al piano terra l'ingresso illuminato di rosso con il pulsante.
 - **Residenza bianca** ad angoli arrotondati. Al sesto piano (16 m) c'è la **camera rosa**: letto queen, onda al neon sopra la testiera, vetrata a tutta altezza sulle torri.
 - **Torri bianche rotonde** con i balconi ad anello, torri ritorte, grattacieli in vetro e il **downtown** in fondo al viale.
 
 Per ora il progetto contiene **solo l'ambientazione**: niente personaggi, niente auto, niente scritte.
-I 9 shot sono inquadrature vuote dei luoghi:
+Gli 11 shot sono inquadrature vuote dei luoghi:
 1. il boulevard al tramonto;
 2. la vista aerea;
 3. Neon Street di notte;
@@ -66,7 +68,9 @@ I 9 shot sono inquadrature vuote dei luoghi:
 6. la camera rosa;
 7. il boulevard dal marciapiede;
 8. l'ingresso dello studio;
-9. la cabina di registrazione.
+9. la cabina di registrazione;
+10. il salotto con il biliardo;
+11. la zona living con cucina e pranzo.
 
 Gli shot notturni accendono il cielo stellato con `showKinds` e `hideKinds`: un campo dello shot che mostra o nasconde pezzi solo in quello shot.
 Le palme reali (tronco con anelli e chioma di fronde seghettate) e la coupé rossa sono **scolpite** (vedi *Scultura da codice*). La coupé resta disponibile in *Aggiungi → Lova City* (4,8 × 1,9 × 1,35 m, interni rossi), ma non è nel progetto.

@@ -14,7 +14,7 @@ document.body.classList.toggle('touch', touch);
 const VIEW_NAMES = {
   SC01_SH01: 'Boulevard al tramonto', SC01_SH02: 'Vista aerea', SC01_SH03: 'Neon Street di notte',
   SC01_SH04: 'Studio di registrazione', SC01_SH05: 'Terrazza sul tetto', SC01_SH06: 'Camera rosa',
-  SC01_SH07: 'Dal marciapiede', SC01_SH08: 'Ingresso dello studio', SC01_SH09: 'Cabina di registrazione',
+  SC01_SH07: 'Dal marciapiede', SC01_SH08: 'Ingresso dello studio', SC01_SH09: 'Cabina di registrazione', SC01_SH10: 'Salotto e biliardo', SC01_SH11: 'Sala, cucina e pranzo',
 };
 
 // ------------------------------------------------------------------ three
@@ -72,6 +72,13 @@ function updateLight() {
 
 // ------------------------------------------------------------------ city
 let project, pieces = new Map(), night = false;
+const rooms = [];
+function updateRooms() {
+  for (const r of rooms) {
+    const on = r.box.containsPoint(camera.position);
+    if (on !== r.on) { r.on = on; for (const l of r.lamps) l.visible = on; }
+  }
+}
 async function load() {
   project = await (await fetch('projects/lova.blocking.json', { cache: 'no-cache' })).json();
   const list = project.objects.filter(o => o.role === 'set');
@@ -82,6 +89,9 @@ async function load() {
     g.rotation.set(o.base.r[0] * D2R, o.base.r[1] * D2R, o.base.r[2] * D2R);
     g.scale.fromArray(o.base.s);
     scene.add(g); pieces.set(o.kind, g);
+    // Point lights of an interior (the studio) only light the scene while the camera is inside that piece.
+    const lamps = []; g.traverse(c => { if (c.isPointLight) lamps.push(c); });
+    if (lamps.length) { g.updateMatrixWorld(true); rooms.push({ box: new THREE.Box3().setFromObject(g).expandByScalar(0.5), lamps, on: true }); }
     $('#bar i').style.width = `${Math.round((i + 1) / list.length * 100)}%`;
     await new Promise(r => setTimeout(r, 0));
   }
@@ -216,6 +226,7 @@ renderer.setAnimationLoop((now) => {
   else if (mode === 'walk') stepWalk(dt);
   else controls.update();
   updateLight();
+  updateRooms();
   renderer.render(scene, camera);
 });
 

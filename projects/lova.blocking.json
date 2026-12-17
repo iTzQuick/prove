@@ -1240,6 +1240,136 @@
       "hideKinds": [
         "lova_sky"
       ]
+    },
+    {
+      "id": "SC01_SH10",
+      "duration": 8,
+      "aspect": "16:9",
+      "resolution": "1080p",
+      "model": "cs4",
+      "rig": "tripod",
+      "easing": "smooth",
+      "panel": {
+        "genre": "General",
+        "era": "2020s",
+        "tempo": "Single shot",
+        "body": "35mm Film",
+        "lens": "Clean Sharp",
+        "aperture": "f/4 Moderate",
+        "light": "Custom",
+        "palette": "sunset pink, orange, neon magenta and cyan"
+      },
+      "light": {
+        "az": 200,
+        "el": 40,
+        "intensity": 0.5,
+        "color": "#ff6a7e",
+        "fill": 0.3,
+        "soft": 0.6
+      },
+      "camBase": {
+        "p": [
+          56,
+          51.8,
+          -50.4
+        ],
+        "target": [
+          66,
+          51,
+          -58.5
+        ],
+        "focal": 18
+      },
+      "camKeys": [],
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty studio lounge: the pool table under the pendants, the bar with its red-lit bottle shelf, the sofa and armchairs facing the skyline window",
+      "audio": "Low music through the wall, ice in a glass.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
+      "loc": {
+        "tag": "@loc_lova_studio_lounge_night_v1",
+        "time": "night",
+        "desc": "Low-poly penthouse lounge of a recording studio at night: a pool table with red felt under two black dome pendants, a beige sofa and red velvet armchairs around a round black coffee table on a dark rug, a bar with red velvet stools and a red-lit bottle shelf, gold records framed on a black wall, magenta neon coves, floor-to-ceiling windows onto glass high-rises under a purple starry sky"
+      },
+      "onlyPieces": [
+        "lova_studio",
+        "lova_downtown"
+      ],
+      "musicVideo": false,
+      "useBlockingVideo": true,
+      "useStartFrame": true,
+      "move": "static",
+      "showKinds": [
+        "lova_sky_night"
+      ],
+      "hideKinds": [
+        "lova_sky"
+      ]
+    },
+    {
+      "id": "SC01_SH11",
+      "duration": 8,
+      "aspect": "16:9",
+      "resolution": "1080p",
+      "model": "cs4",
+      "rig": "tripod",
+      "easing": "smooth",
+      "panel": {
+        "genre": "General",
+        "era": "2020s",
+        "tempo": "Single shot",
+        "body": "35mm Film",
+        "lens": "Clean Sharp",
+        "aperture": "f/4 Moderate",
+        "light": "Custom",
+        "palette": "sunset pink, orange, neon magenta and cyan"
+      },
+      "light": {
+        "az": 200,
+        "el": 40,
+        "intensity": 0.5,
+        "color": "#ff6a7e",
+        "fill": 0.3,
+        "soft": 0.6
+      },
+      "camBase": {
+        "p": [
+          55.5,
+          52.2,
+          -48.5
+        ],
+        "target": [
+          62,
+          51,
+          -40
+        ],
+        "focal": 18
+      },
+      "camKeys": [],
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty penthouse living area: the dining table under the pendants, the kitchen island and the glowing splashback, the red sofa corner",
+      "audio": "Fridge hum, distant city.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
+      "loc": {
+        "tag": "@loc_lova_penthouse_living_night_v1",
+        "time": "night",
+        "desc": "Low-poly penthouse living area at night: a red velvet sofa and armchairs facing a big wall TV, electric guitars on stands by the window, a long dark dining table with red velvet chairs under black dome pendants, an open kitchen with a white island and red bar stools, a glowing red splashback, red and magenta neon coves, floor-to-ceiling windows onto the night skyline"
+      },
+      "onlyPieces": [
+        "lova_studio",
+        "lova_downtown"
+      ],
+      "musicVideo": false,
+      "useBlockingVideo": true,
+      "useStartFrame": true,
+      "move": "static",
+      "showKinds": [
+        "lova_sky_night"
+      ],
+      "hideKinds": [
+        "lova_sky"
+      ]
     }
   ],
   "current": 0

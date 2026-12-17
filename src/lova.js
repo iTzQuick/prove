@@ -602,7 +602,10 @@ function studio() {
   boxW(out, glassMat('#9ab8ff', 0.1), win.x0, win.x1, win.y0, win.y1, CR.z0 - 0.12, CR.z0 - 0.1);
   // South wall (solid, acoustic panels) and the back wall toward the corridor, with the door.
   boxW(out, wall, x0 + 0.4, CR.x0, W.y0, W.y1, CR.z0 - 0.2, CR.z1);
-  boxW(out, wall, x0 + 0.05, x1 - 0.05, W.y0, W.y1, CR.z1, CR.z1 + 0.2);
+  boxW(out, wall, x0 + 0.05, 55.4, W.y0, W.y1, CR.z1, CR.z1 + 0.2);
+  boxW(out, wall, 57.8, x1 - 0.05, W.y0, W.y1, CR.z1, CR.z1 + 0.2);
+  boxW(out, wall, 55.4, 57.8, y + 2.6, W.y1, CR.z1, CR.z1 + 0.2);                      // opening lounge → north side
+  boxW(out, neon('#ff2fd2'), 55.4, 57.8, y + 2.56, y + 2.6, CR.z1 - 0.01, CR.z1 + 0.21);
   boxW(out, mat('#17141a'), 47.4, 48.6, y, y + 2.3, CR.z1 - 0.03, CR.z1 + 0.23);
   boxW(out, neon('#ff2a40'), 47.4, 48.6, y + 2.3, y + 2.34, CR.z1 - 0.04, CR.z1 - 0.02);
   const panels = [];
@@ -692,18 +695,140 @@ function studio() {
   glowLight(out, '#ff3048', 7, 6, 52.8, by - 0.3, -60.2);
   glowLight(out, '#eae4f0', 11, 6, 51.0, by - 0.5, -57.4);
 
-  // ---- lounge (east): beige L-sofa facing the window, glass coffee table, magenta coves
-  const zw = z0 + 0.6, beige = mat('#d8c3a5');
-  boxW(out, beige, 62, 69, y, y + 0.42, zw + 3.6, zw + 4.6); boxW(out, beige, 62, 69, y + 0.42, y + 0.9, zw + 4.35, zw + 4.6);
-  boxW(out, beige, 62, 63, y, y + 0.42, zw + 1.6, zw + 3.6); boxW(out, beige, 61.75, 62, y, y + 0.9, zw + 1.6, zw + 4.6);
-  boxW(out, glassMat('#cfe0ff', 0.4), 64, 67, y + 0.38, y + 0.42, zw + 1.8, zw + 3.0);
-  for (const xx of [64.1, 66.8]) for (const zz of [zw + 1.9, zw + 2.9]) boxW(out, mat('#cfcfcf', { metalness: 0.6 }), xx - 0.03, xx + 0.03, y, y + 0.38, zz - 0.03, zz + 0.03);
+  // ---- lounge (east, x 54.2–72): beige sofa and red armchairs facing the skyline window, pool table under
+  // pendants, bar against the back wall with a red-lit bottle shelf, gold records on the booth, plants.
+  const LO = { x0: BO.x1 + 0.2, x1: x1 - 0.05, z0: CR.z0, z1: CR.z1 };
+  const dark = mat('#141217', { roughness: 0.3, metalness: 0.4 }), gold = mat('#d9a93a', { metalness: 0.9, roughness: 0.25 });
+  placeSculpt(out, 'rugDark', 65.5, y + 0.02, -58.3, 0);
+  placeSculpt(out, 'sofaBeige', 65.5, y + 0.02, -56.75, 0);
+  placeSculpt(out, 'armchairRed', 63.05, y + 0.02, -58.6, -90);
+  placeSculpt(out, 'armchairRed', 67.95, y + 0.02, -58.6, 90);
+  placeSculpt(out, 'coffeeTable', 65.5, y + 0.03, -58.6, 0);
+  placeSculpt(out, 'sideTable', 63.7, y + 0.02, -56.85, 0);
+  placeSculpt(out, 'plantBig', 70.9, y + 0.02, -60.5, 20);
+  placeSculpt(out, 'plantTall', 60.8, y + 0.02, -60.8, 0);
+  placeSculpt(out, 'plantTall', 71.2, y + 0.02, -55.2, 90);
+  placeSculpt(out, 'poolTable', 59.6, y + 0.02, -52.5, 0);
+  for (const px of [58.9, 60.3]) placeSculpt(out, 'pendant', px, ceil - 1.98, -52.5, 0);
+  boxW(out, dark, 61.5, 62.1, y + 0.9, y + 2.2, LO.z1 - 0.05, LO.z1);                            // cue rack
+  for (let k = 0; k < 5; k++) { const c = cylW(out, mat('#b58a5a'), 0.008, 0.014, 1.45, 61.6 + k * 0.1, y + 0.75, LO.z1 - 0.08, 5); c.rotation.z = 0.05; }
+  // Bar: counter with a red LED kick, a lit bottle shelf on the wall behind, stools in front.
+  const bar = { x0: 63.4, x1: 69.6, z0: LO.z1 - 1.5, z1: LO.z1 - 0.95 };
+  boxW(out, mat('#1b1a20', { roughness: 0.5 }), bar.x0, bar.x1, y, y + 1.02, bar.z0, bar.z1);
+  boxW(out, mat('#0c0c0f', { roughness: 0.15, metalness: 0.5 }), bar.x0 - 0.05, bar.x1 + 0.05, y + 1.02, y + 1.07, bar.z0 - 0.12, bar.z1 + 0.02);
+  boxW(out, red, bar.x0, bar.x1, y + 0.05, y + 0.09, bar.z0 - 0.02, bar.z0);
+  boxW(out, mag, bar.x0, bar.x1, y + 0.98, y + 1.0, bar.z0 - 0.06, bar.z0 - 0.04);
+  boxW(out, mat('#2a1d22'), bar.x0 + 0.2, bar.x1 - 0.2, y, y + 0.9, LO.z1 - 0.45, LO.z1);        // back counter
+  const R = rng(31), bottles = [], shelf = mat('#101013', { metalness: 0.4, roughness: 0.3 });
+  for (const sh of [1.45, 1.85, 2.25]) {
+    boxW(out, shelf, bar.x0 + 0.4, bar.x1 - 0.4, y + sh - 0.03, y + sh, LO.z1 - 0.3, LO.z1);
+    boxW(out, red, bar.x0 + 0.4, bar.x1 - 0.4, y + sh - 0.035, y + sh - 0.03, LO.z1 - 0.28, LO.z1 - 0.25);
+    for (let bxp = bar.x0 + 0.5; bxp < bar.x1 - 0.45; bxp += 0.13 + R() * 0.05)
+      bottles.push({ x: bxp, y: y + sh, z: LO.z1 - 0.15, sx: 1, sy: 0.8 + R() * 0.5, sz: 1, c: ['#7a1020', '#2f5a2a', '#c98a2a', '#e8e2d0', '#3a1a40'][Math.floor(R() * 5)] });
+  }
+  out.push(instanced(new THREE.CylinderGeometry(0.035, 0.04, 0.3, 8).translate(0, 0.15, 0), glassMat('#ffffff', 0.85), bottles, { shadow: false }));
+  boxW(out, neon('#ff1f3a'), bar.x0 + 0.4, bar.x1 - 0.4, y + 1.2, y + 2.4, LO.z1 - 0.02, LO.z1);      // red-lit back panel
+  for (let k = 0; k < 6; k++) placeSculpt(out, 'barStool', bar.x0 + 0.55 + k * 1.02, y + 0.02, bar.z0 - 0.42, 0);
+  // Gold records framed on the booth's outer wall (facing the lounge).
+  const record = (list, ry) => {
+    boxW(list, mat('#0d0c10', { roughness: 0.4 }), -0.34, 0.34, -0.42, 0.42, -0.03, 0);
+    boxW(list, mat('#f1ece4'), -0.3, 0.3, -0.38, 0.38, -0.034, -0.03);
+    add(list, new THREE.CylinderGeometry(0.22, 0.22, 0.006, 32).rotateX(Math.PI / 2), gold, 0, 0.06, -0.04);
+    add(list, new THREE.CylinderGeometry(0.06, 0.06, 0.008, 20).rotateX(Math.PI / 2), mat('#c2182c'), 0, 0.06, -0.042);
+    boxW(list, gold, -0.18, 0.18, -0.3, -0.27, -0.04, -0.034);
+  };
+  for (const zc of [-60.2, -58.4, -56.6]) inFrame(out, LO.x0 + 0.01, y + 1.65, zc, -90, record);
+  // Lounge coves and floor LEDs.
   for (const [a, b] of [[z0 + 0.5, z0 + 0.65], [CR.z1 - 0.15, CR.z1 - 0.02]]) boxW(out, mag, 54.4, x1 - 0.3, y + roomH - 0.45, y + roomH - 0.35, a, b);
-  // Corridor behind: red-lit elevator doors.
+  boxW(out, red, LO.x0 + 0.02, LO.x0 + 0.05, y + 0.03, y + 0.07, LO.z0, BO.z1 + 0.2);
+  const dl2 = [];
+  for (let x = 57; x < 71; x += 2.2) for (const z of [-59.6, -55.8]) dl2.push({ x, y: ceil - 0.005, z, rx: Math.PI / 2 });
+  out.push(instanced(new THREE.CircleGeometry(0.07, 12), neon('#fff3e6'), dl2, { shadow: false }));
+  glowLight(out, '#ffd2b0', 18, 11, 65.5, y + 3.2, -57.8);
+  glowLight(out, '#ff3ad8', 16, 10, 67.5, y + 3.2, -52.6);
+  glowLight(out, '#ffc890', 10, 6, 59.6, y + 1.9, -52.5);
+
+  // ---- north side (behind the back wall, up to the elevators): media room to the west, an open kitchen and a
+  // dining table to the east, gold records in the middle. Same palette: dark walls, red and magenta neon.
+  const NZ = { z0: CR.z1 + 0.2, z1: z1 - 2.5 };                                                     // -49.2 … -34.5
+  // Opening from the lounge into the north side (the back wall is cut at x 55.4–57.8).
+  // Media room: TV on the back wall, low console, red sofa and armchairs on a rug, guitars on stands.
+  boxW(out, mat('#0b0b0e', { roughness: 0.2, metalness: 0.4 }), 42.3, 45.9, y + 0.95, y + 2.95, NZ.z0, NZ.z0 + 0.06);
+  boxW(out, neon('#2a3c78'), 42.4, 45.8, y + 1.0, y + 2.9, NZ.z0 + 0.061, NZ.z0 + 0.064);
+  boxW(out, neon('#ff2fd2'), 42.25, 45.95, y + 0.92, y + 0.95, NZ.z0, NZ.z0 + 0.03);
+  boxW(out, dark, 41.7, 46.5, y, y + 0.48, NZ.z0, NZ.z0 + 0.45);
+  boxW(out, red, 41.8, 46.4, y + 0.02, y + 0.05, NZ.z0 + 0.44, NZ.z0 + 0.47);
+  for (const sx of [41.95, 46.25]) placeSculpt(out, 'speakerTall', sx, y + 0.02, NZ.z0 + 0.45, 180);
+  placeSculpt(out, 'rugRed', 44.1, y + 0.02, -46.2, 0);
+  placeSculpt(out, 'sofaRed', 44.1, y + 0.02, -44.65, 0);
+  placeSculpt(out, 'armchairRed', 41.75, y + 0.02, -46.4, -90);
+  placeSculpt(out, 'armchairRed', 46.45, y + 0.02, -46.4, 90);
+  placeSculpt(out, 'coffeeTable', 44.1, y + 0.03, -46.5, 0);
+  placeSculpt(out, 'plantBig', 41.1, y + 0.02, -43.2, 0);
+  ['guitarRed', 'guitarWhite', 'guitarBlack'].forEach((gname, k) => {
+    const zc = -40.6 + k * 0.75;
+    placeSculpt(out, 'guitarStand', 41.0, y + 0.02, zc, -90);
+    inFrame(out, 41.0, y + 0.02, zc, -90, (l) => { const g = sculptModel(SCULPTS[gname]); g.position.set(0, 0, -0.07); g.rotation.x = 0.32; l.push(g); });
+  });
+  placeSculpt(out, 'plantTall', 41.1, y + 0.02, -38.2, 0);
+  // Gold records on the back wall between the media room and the opening.
+  for (const xc of [49.4, 50.6, 51.8, 53.0]) inFrame(out, xc, y + 1.7, NZ.z0 + 0.01, 180, record);
+  boxW(out, red, 48.8, 53.6, y + 2.35, y + 2.38, NZ.z0, NZ.z0 + 0.03);
+  // Planters beside the elevators.
+  placeSculpt(out, 'plantTall', 53.3, y + 0.02, NZ.z1 - 0.5, 0);
+  placeSculpt(out, 'plantTall', 58.6, y + 0.02, NZ.z1 - 0.5, 0);
+  // Kitchen along the elevator wall: base units, a dark worktop, wall cabinets with a red light under them.
+  const K = { x0: 60.4, x1: 71.6 }, cab = mat('#1e1c22', { roughness: 0.45, metalness: 0.2 }), top = mat('#0e0e11', { roughness: 0.12, metalness: 0.5 });
+  boxW(out, cab, K.x0, K.x1, y, y + 0.88, NZ.z1 - 0.65, NZ.z1);
+  boxW(out, top, K.x0 - 0.02, K.x1, y + 0.88, y + 0.92, NZ.z1 - 0.68, NZ.z1);
+  boxW(out, cab, K.x0, K.x1, y + 1.55, y + 2.35, NZ.z1 - 0.38, NZ.z1);
+  boxW(out, red, K.x0, K.x1, y + 1.53, y + 1.55, NZ.z1 - 0.36, NZ.z1 - 0.33);
+  boxW(out, neon('#ff4a5a'), K.x0, K.x1, y + 0.93, y + 1.5, NZ.z1 - 0.01, NZ.z1);                   // glowing splashback
+  const handles = [];
+  for (let hx = K.x0 + 0.3; hx < K.x1; hx += 0.6) handles.push(bx(hx - 0.2, hx + 0.2, y + 0.78, y + 0.8, NZ.z1 - 0.67, NZ.z1 - 0.65), bx(hx - 0.2, hx + 0.2, y + 1.6, y + 1.62, NZ.z1 - 0.4, NZ.z1 - 0.38));
+  out.push(instanced(unitBox(), mat('#9a9aa2', { metalness: 0.8, roughness: 0.3 }), handles, { shadow: false }));
+  boxW(out, mat('#2b2b31', { metalness: 0.6, roughness: 0.3 }), 66.0, 66.8, y + 0.92, y + 0.935, NZ.z1 - 0.55, NZ.z1 - 0.1);   // hob
+  boxW(out, mat('#26252b', { metalness: 0.7, roughness: 0.25 }), 70.6, 71.6, y, y + 2.35, NZ.z1 - 0.7, NZ.z1);              // tall fridge
+  // Island with a waterfall top and a red LED kick, four stools.
+  const IS = { x0: 63.4, x1: 67.8, z0: -39.2, z1: -38.2 };
+  boxW(out, cab, IS.x0 + 0.05, IS.x1 - 0.05, y + 0.1, y + 0.9, IS.z0 + 0.25, IS.z1);
+  boxW(out, mat('#ece6e0', { roughness: 0.2, metalness: 0.1 }), IS.x0, IS.x1, y + 0.9, y + 0.95, IS.z0, IS.z1);
+  for (const ex of [IS.x0, IS.x1 - 0.05]) boxW(out, mat('#ece6e0', { roughness: 0.2, metalness: 0.1 }), ex, ex + 0.05, y, y + 0.9, IS.z0, IS.z1);
+  boxW(out, red, IS.x0 + 0.1, IS.x1 - 0.1, y + 0.03, y + 0.07, IS.z0 + 0.23, IS.z0 + 0.25);
+  for (let k = 0; k < 4; k++) placeSculpt(out, 'barStool', IS.x0 + 0.65 + k * 1.03, y + 0.02, IS.z0 - 0.4, 0);
+  for (const px of [64.4, 65.6, 66.8]) placeSculpt(out, 'pendant', px, ceil - 1.98 + 0.25, -38.7, 0);
+  // Dining: long dark table for eight, velvet chairs, three pendants.
+  const DT = { x: 65.6, z: -44.2 };
+  boxW(out, mat('#121115', { roughness: 0.2, metalness: 0.3 }), DT.x - 1.4, DT.x + 1.4, y + 0.72, y + 0.76, DT.z - 0.5, DT.z + 0.5);
+  for (const lx of [DT.x - 1.1, DT.x + 1.1]) boxW(out, mat('#0c0b0e', { metalness: 0.5 }), lx - 0.04, lx + 0.04, y, y + 0.72, DT.z - 0.4, DT.z + 0.4);
+  for (const cx of [-0.9, 0, 0.9]) {
+    placeSculpt(out, 'diningChair', DT.x + cx, y + 0.02, DT.z + 0.68, 0);
+    placeSculpt(out, 'diningChair', DT.x + cx, y + 0.02, DT.z - 0.68, 180);
+  }
+  placeSculpt(out, 'diningChair', DT.x - 1.75, y + 0.02, DT.z, 90);
+  placeSculpt(out, 'diningChair', DT.x + 1.75, y + 0.02, DT.z, -90);
+  for (const px of [-0.8, 0, 0.8]) placeSculpt(out, 'pendant', DT.x + px, ceil - 1.98 + 0.1, DT.z, 0);
+  placeSculpt(out, 'plantBig', 71.0, y + 0.02, -48.4, -30);
+  placeSculpt(out, 'rugLong', 56.6, y + 0.02, -44.0, 90);
+  placeSculpt(out, 'loveseatRed', 58.1, y + 0.02, -44.0, 90);
+  placeSculpt(out, 'sideTable', 58.1, y + 0.02, -42.4, 0);
+  // Corridor wall with the red-lit elevator doors and its call button.
   boxW(out, mat('#2a1418'), x0 + 0.05, x1 - 0.05, y, ceil, z1 - 2.5, z1 - 2.3);
   boxW(out, neon('#ff1f3a'), 54, 57.2, y, y + 2.6, z1 - 2.52, z1 - 2.5);
   add(out, new THREE.CylinderGeometry(0.05, 0.05, 0.03, 12).rotateX(Math.PI / 2), neon('#ff3030'), 57.7, y + 1.15, z1 - 2.53);
-  boxW(out, neon('#ff2a40'), x0 + 0.3, x1 - 0.3, y + roomH - 0.4, y + roomH - 0.3, CR.z1 + 0.3, CR.z1 + 0.4);
+  // Neon coves along the back wall and the elevator wall, red LEDs at the floor, downlights.
+  boxW(out, neon('#ff2a40'), x0 + 0.3, x1 - 0.3, y + roomH - 0.4, y + roomH - 0.3, NZ.z0 + 0.1, NZ.z0 + 0.2);
+  boxW(out, mag, x0 + 0.3, x1 - 0.3, y + roomH - 0.4, y + roomH - 0.3, NZ.z1 - 0.2, NZ.z1 - 0.1);
+  boxW(out, red, x0 + 0.3, 55.4, y + 0.03, y + 0.07, NZ.z0, NZ.z0 + 0.03);
+  boxW(out, red, 57.8, K.x0, y + 0.03, y + 0.07, NZ.z1 - 0.03, NZ.z1);
+  const dl3 = [];
+  for (let x = 42; x < 71; x += 2.4) for (const z of [-46.8, -41.6, -37.2]) dl3.push({ x, y: ceil - 0.005, z, rx: Math.PI / 2 });
+  out.push(instanced(new THREE.CircleGeometry(0.07, 12), neon('#fff3e6'), dl3, { shadow: false }));
+  glowLight(out, '#ff2a3e', 20, 12, 44.1, y + 3.2, -45.2);
+  glowLight(out, '#ffd2b0', 16, 10, 65.6, y + 2.6, -44.2);
+  glowLight(out, '#ff3ad8', 16, 11, 66.0, y + 3.2, -37.6);
+  glowLight(out, '#ff4a5a', 12, 10, 52.0, y + 3.0, -45.5);
+  glowLight(out, '#ffd2b0', 8, 9, 43.0, y + 3.0, -39.5);
   return out;
 }
 function rooftop() {
