@@ -28,6 +28,7 @@ for (const f of modules) {
 }
 
 const page = `<title>Lova City</title>
+<meta name="claude:search" content="A 3D viewer of Lova City, a low-poly neon city at 1:1 scale. Pick a viewpoint, switch between sunset and night, orbit or walk through palm boulevards, towers and a furnished penthouse recording studio. Like a walkable virtual film set.">
 <meta name="app-version" content="${version}">
 ${style}
 <script type="importmap">${JSON.stringify({ imports }, null, 2)}</script>
