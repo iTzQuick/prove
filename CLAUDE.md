@@ -58,6 +58,8 @@ Comandi tipici dell'utente: "aggiorna libreria", "genera keyframe SC01_SH02", "g
   energia, testo con i tempi (librosa + faster-whisper, `pip install -r tools/requirements-audio.txt`). Testo misto
   ita/eng/spa: usa `--lang it` + `--prompt` (non traduce); senza, il rilevamento lingua sbaglia. Il testo scritto
   dall'utente vale più della trascrizione.
+- `python3 tools/lyrics-align.py <audio> <testo.txt>` → `<testo>.json`: mette a tempo il testo scritto dall'utente riga per riga
+  (`start`, `end`, `sure`; righe con `sure` < 0,5 sono stimate). Usalo al posto della trascrizione quando c'è il testo.
 - `music/` è git-ignored (audio e testi inediti dell'utente). Storia e piano di UNDRESSED: `music/undressed-storia.md`.
 
 ## Set di ripresa (videoclip solo col software)
