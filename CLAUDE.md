@@ -60,6 +60,19 @@ Comandi tipici dell'utente: "aggiorna libreria", "genera keyframe SC01_SH02", "g
   dall'utente vale più della trascrizione.
 - `music/` è git-ignored (audio e testi inediti dell'utente). Storia e piano di UNDRESSED: `music/undressed-storia.md`.
 
+## Set di ripresa (videoclip solo col software)
+- `film.html?scene=<id>` + `src/film.js`: rendering fotogramma per fotogramma. Ogni fotogramma è la media di N campioni
+  (`samples`, default 24): obiettivo spostato nel diaframma (profondità di campo vera, focale su sensore full frame 16:9,
+  f/stop), otturatore 180° (mosso), jitter dei pixel (anti-aliasing), sole a disco (ombre morbide); poi bloom, grana, vignetta.
+  I valori Inf/NaN dei riflessi vanno scartati prima dell'accumulo (altrimenti blocchi neri dal bloom).
+- `src/film-scenes.js`: sequenze (attori con `rig`, `outfit`, `clips`, `path`, `timeScale`; shot con `follow`, offset nel
+  sistema dell'attore (+Z avanti, +X sua sinistra), `focal`, `fstop`, `focus`). Tempi a battute (136 BPM per UNDRESSED).
+- `src/film-figure.js`: personaggi low poly a pezzi rigidi appesi alle ossa Mixamo (`OUTFITS`: andres, nina, kai, roxy, lu).
+  La velocità di camminata si misura dal piede a terra (niente scivolamento) e i passi partono dall'appoggio del tallone.
+- Motion capture: `sh tools/fetch-mocap.sh` → `assets/mocap/` (git-ignored, licenza Mixamo).
+- `node tools/film-render.cjs <scena> [--stills 0,60] [--samples 24]` → `film/<scena>.mp4` con l'audio (`film/` git-ignored).
+  Swiftshader: ~15 s a fotogramma in 1080p con 24 campioni; per controlli veloci `--samples 1 --stills ...`.
+
 ## Test
 Server: `python3 -m http.server 8765`; Playwright è preinstallato (`require('playwright')`).
 
