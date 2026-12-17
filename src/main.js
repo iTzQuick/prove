@@ -669,7 +669,7 @@ function buildAddMenu() {
     ['Forme', ['cube', 'sphere', 'cylinder', 'cone']],
     ['Set', ['plane', 'wall', 'doorway', 'window', 'stairs', 'column', 'table', 'chair', 'sofa', 'bed', 'tree', 'lamp']],
     ['Oggetti', ['car', 'phone', 'bottle', 'case']],
-    ['Lova City (scala reale)', ['lova_boulevard', 'lova_shops', 'lova_neon_street', 'lova_monorail', 'lova_studio_tower', 'lova_studio', 'lova_rooftop', 'lova_residence', 'lova_bedroom', 'lova_towers', 'lova_downtown', 'lova_palms', 'lova_lights', 'lova_ground', 'lova_sky', 'lova_sky_night', 'lova_car']],
+    ['Lova City (scala reale)', ['lova_boulevard', 'lova_shops', 'lova_neon_street', 'lova_monorail', 'lova_studio_tower', 'lova_studio', 'lova_rooftop', 'lova_residence', 'lova_bedroom', 'lova_villa', 'lova_towers', 'lova_downtown', 'lova_palms', 'lova_lights', 'lova_ground', 'lova_sky', 'lova_sky_night', 'lova_car']],
   ];
   const menu = el('div', { class: 'menu left', id: 'addMenuList' });
   for (const [cat, kinds] of cats) {

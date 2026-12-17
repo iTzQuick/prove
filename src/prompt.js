@@ -393,6 +393,7 @@ function isOutdoor(state) { return state.objects.some(o => !o.hidden && /^lova_|
 const isLova = (state) => state.objects.some(o => !o.hidden && /^lova_/.test(o.kind) && o.role === 'set');
 // Lova City: the first listed piece that a shot really shows decides what moves on its own.
 const LOVA_AMBIENT = {
+  lova_villa: 'The pool water ripples and glows cyan, the string lights sway slightly in a warm breeze, palm fronds move; the garden stays empty.',
   lova_bedroom: 'The pink neon wave hums softly above the bed; outside the window the city lights twinkle; the room stays empty.',
   lova_studio: 'The meters on the console flicker to the beat; the red neon ceiling glows steadily; the studio stays empty.',
   lova_rooftop: 'A warm night wind moves the palm fronds in the planters; the skyline lights twinkle; the terrace stays empty.',
@@ -400,6 +401,7 @@ const LOVA_AMBIENT = {
   lova_boulevard: 'Palm fronds sway in a warm breeze, the monorail glides across the bridge, heat shimmer over the asphalt; the boulevard stays empty.',
 };
 const LOVA_PHYSICS = {
+  lova_villa: 'the pool surface ripples gently, caustic light moves on the tiles; string lights sway slightly',
   lova_bedroom: 'the neon tube light stays steady; curtains and bedding stay still',
   lova_studio: 'console meters and screens animate; the speaker cone pulses slightly',
   lova_rooftop: 'palm fronds sway in the wind; the glass railing reflects the city lights',

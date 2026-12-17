@@ -34,6 +34,10 @@ export const STUDIO = { x0: 40, x1: 72, z0: -62, z1: -32, floorY: 50.4, roomH: 4
 export const RESID = { x0: -64, x1: -30, z0: 14, z1: 46, h: 32, storey: 3.2, floor: 5 };
 export const BEDROOM = { x0: -44, x1: -38.5, z0: 14.6, z1: 19.6 }; // 5.5 x 5 m room, floor-to-ceiling window on the z0 (west) wall
 
+// Villa with pool (UNDRESSED party at night): walled lot behind the west shops, gate on the cross street at z = 90,
+// pool in the garden, two-storey white house at the back. Ground level y = 0.
+export const VILLA = { x0: -100, x1: -44, z0: 104, z1: 186, house: [-94, -54, 154, 180], pool: [-86, -62, 124, 140] };
+
 // Downtown: the tower cluster at the end of the boulevard; the sun sets right on the boulevard axis.
 export const DOWNTOWN = { z0: -420, z1: -1400, x: 260 };
 export const SUN = { el: 3 }; // straight down the boulevard (-Z), 3 degrees above the horizon
@@ -45,6 +49,7 @@ export const XING = { x: 0, z: NEON_Z };
 export const RESERVED = [
   [STUDIO.x0 - 4, STUDIO.x1 + 4, STUDIO.z0 - 4, STUDIO.z1 + 4],
   [RESID.x0 - 4, RESID.x1 + 4, RESID.z0 - 4, RESID.z1 + 4],
+  [VILLA.x0 - 2, VILLA.x1 + 2, VILLA.z0 - 2, VILLA.z1 + 2],
 ];
 export const inRect = (x, z, [x0, x1, z0, z1], m = 0) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
 export const onRoad = (x, z, m = 0) =>
@@ -69,4 +74,5 @@ export const LOVA_CENTER = {
   lova_rooftop: [(STUDIO.x0 + STUDIO.x1) / 2, (STUDIO.z0 + STUDIO.z1) / 2],
   lova_residence: [(RESID.x0 + RESID.x1) / 2, (RESID.z0 + RESID.z1) / 2],
   lova_bedroom: [(BEDROOM.x0 + BEDROOM.x1) / 2, (BEDROOM.z0 + BEDROOM.z1) / 2],
+  lova_villa: [(VILLA.x0 + VILLA.x1) / 2, (VILLA.z0 + VILLA.z1) / 2],
 };

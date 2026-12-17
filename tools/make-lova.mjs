@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { LOVA_CENTER, BLVD, NEON_Z, STUDIO, RESID, BEDROOM } from '../src/lova-map.js';
+import { LOVA_CENTER, BLVD, NEON_Z, STUDIO, RESID, BEDROOM, VILLA } from '../src/lova-map.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let n = 0;
@@ -30,6 +30,7 @@ const kit = [
   ['lova_rooftop', 'Terrazza sul tetto', '#5b4f4a'],
   ['lova_residence', 'Residenza bianca', '#f1ece6'],
   ['lova_bedroom', 'Camera rosa', '#e9b3c6'],
+  ['lova_villa', 'Villa con piscina', '#36e0ff'],
 ];
 const objects = kit.map(([kind, name, color, hidden = false]) => ({
   id: id(), kind, name, tag: '', role: 'set', color, desc: '', hidden,
@@ -64,6 +65,8 @@ const LOC = {
     desc: 'Low-poly penthouse lounge of a recording studio at night: a pool table with red felt under two black dome pendants, a beige sofa and red velvet armchairs around a round black coffee table on a dark rug, a bar with red velvet stools and a red-lit bottle shelf, gold records framed on a black wall, magenta neon coves, floor-to-ceiling windows onto glass high-rises under a purple starry sky' },
   living: { tag: '@loc_lova_penthouse_living_night_v1', time: 'night',
     desc: 'Low-poly penthouse living area at night: a red velvet sofa and armchairs facing a big wall TV, electric guitars on stands by the window, a long dark dining table with red velvet chairs under black dome pendants, an open kitchen with a white island and red bar stools, a glowing red splashback, red and magenta neon coves, floor-to-ceiling windows onto the night skyline' },
+  villa: { tag: '@loc_lova_villa_pool_night_v1', time: 'night',
+    desc: 'Low-poly villa garden at night: a long rectangular pool glowing cyan with underwater lights, white loungers with neon-coloured towels, a stone deck, an outdoor bar with glowing bottles, a DJ table between tall speakers, a fire pit with sofas, warm string lights sagging between poles, palm trees along a white garden wall, a modern two-storey white house with a cantilevered upper floor, a pink neon line and a glass front glowing warm' },
   lobby: { tag: '@loc_lova_studio_lobby_night_v1', time: 'night',
     desc: 'Low-poly glass tower lobby on a neon street at night: dark base, canopy with a pink light bar, a doorway glowing deep red, a single round red call button beside it' },
 };
@@ -171,6 +174,14 @@ shots.push(shot(11, {
   audio: 'Fridge hum, distant city.',
 }));
 
+// 12 — Villa with pool at night (UNDRESSED party).
+const [vpx0, vpx1, vpz0, vpz1] = VILLA.pool;
+shots.push(shot(12, {
+  night: true, rig: 'crane', move: 'push', focal: 24, light: { ...NIGHT, az: 200, el: 25 }, loc: LOC.villa, pieces: ['lova_villa', 'lova_palms', 'lova_towers'],
+  cam: [{ t: 0, p: [vpx0 - 3, 3.2, vpz0 - 8], target: [(vpx0 + vpx1) / 2 + 2, 1.2, VILLA.house[2]] }, { t: 8, p: [vpx0 - 1, 2.4, vpz0 - 5], target: [(vpx0 + vpx1) / 2 + 2, 1.2, VILLA.house[2]] }],
+  purpose: 'Empty villa garden at night: the glowing pool, the loungers, the string lights, the bar and the DJ table, the white house glowing warm at the back',
+  audio: 'Pool filter hum, crickets, distant city.',
+}));
 const project = {
   version: 1,
   meta: {

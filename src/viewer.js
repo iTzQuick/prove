@@ -14,7 +14,7 @@ document.body.classList.toggle('touch', touch);
 const VIEW_NAMES = {
   SC01_SH01: 'Boulevard al tramonto', SC01_SH02: 'Vista aerea', SC01_SH03: 'Neon Street di notte',
   SC01_SH04: 'Studio di registrazione', SC01_SH05: 'Terrazza sul tetto', SC01_SH06: 'Camera rosa',
-  SC01_SH07: 'Dal marciapiede', SC01_SH08: 'Ingresso dello studio', SC01_SH09: 'Cabina di registrazione', SC01_SH10: 'Salotto e biliardo', SC01_SH11: 'Sala, cucina e pranzo',
+  SC01_SH07: 'Dal marciapiede', SC01_SH08: 'Ingresso dello studio', SC01_SH09: 'Cabina di registrazione', SC01_SH10: 'Salotto e biliardo', SC01_SH11: 'Sala, cucina e pranzo', SC01_SH12: 'Villa con piscina',
 };
 
 // ------------------------------------------------------------------ three
@@ -233,6 +233,6 @@ renderer.setAnimationLoop((now) => {
 load().catch((e) => { $('#loading').innerHTML = `<div>Impossibile caricare la città.<br><small>${e.message}</small></div>`; });
 // Headless hooks (tests, screenshots): viewer.goTo('SC01_SH04'), viewer.look([x,y,z], [tx,ty,tz], focal).
 window.viewer = {
-  goTo: (id) => goTo(project.shots.find(s => s.id === id), true), setMode, setNight,
+  goTo: (id) => goTo(project.shots.find(s => s.id === id), true), setMode, setNight, pieces,
   look: (p, target, focal = 24) => goTo({ ...project.shots[3], id: 'look', camBase: { p, target, focal } }, true),
 };

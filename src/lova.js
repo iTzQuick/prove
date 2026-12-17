@@ -2,7 +2,7 @@
 // Every piece is built in world coordinates and shifted so its origin sits at LOVA_CENTER[kind].
 import * as THREE from 'three';
 import {
-  rng, CITY, BLVD, BLVD_EDGE, CROSS_Z, CROSS, AVE_X, AVE, NEON_Z, NEON, MONO, STUDIO, RESID, BEDROOM,
+  rng, CITY, BLVD, BLVD_EDGE, CROSS_Z, CROSS, AVE_X, AVE, NEON_Z, NEON, MONO, STUDIO, RESID, BEDROOM, VILLA,
   DOWNTOWN, SUN, RESERVED, inRect, onRoad, LOVA_CENTER,
 } from './lova-map.js';
 import { sculptGeometry, sculptModel } from './sculpt.js';
@@ -909,6 +909,128 @@ function bedroom() {
   return out;
 }
 
+// ------------------------------------------------------------------ villa with pool (night party)
+// Walled garden, lit pool, deck with loungers, bar and DJ table under string lights, modern white house at the back
+// whose glass front glows warm. Ground y = 0, deck top 0.15, water surface 0.02.
+function villa() {
+  const out = [], { x0, x1, z0, z1 } = VILLA, [hx0, hx1, hz0, hz1] = VILLA.house, [px0, px1, pz0, pz1] = VILLA.pool;
+  const white = mat(C.towerWhite), stone = mat('#d8cfc4'), dark = mat('#26222c'), R = rng(71);
+  const warm = mat('#ffcf96', { emissive: '#ffb066', emissiveIntensity: 0.9 });
+  // Lawn and garden wall with the gate on the street side (z0).
+  const gx0 = -76, gx1 = -68;
+  for (const [a, b, c, d] of [[x0, gx0, z0, z0 + 0.3], [gx1, x1, z0, z0 + 0.3], [x0, x1, z1 - 0.3, z1], [x0, x0 + 0.3, z0, z1], [x1 - 0.3, x1, z0, z1]]) {
+    boxW(out, white, a, b, 0, 2.4, c, d);
+    boxW(out, mat('#e9e2da'), a - 0.05, b + 0.05, 2.4, 2.5, c - 0.05, d + 0.05);
+  }
+  for (const gx of [gx0, gx1]) boxW(out, white, gx - 0.5, gx + 0.5, 0, 3.0, z0 - 0.2, z0 + 0.5);
+  boxW(out, neon(C.pink), gx0, gx1, 2.9, 3.0, z0 - 0.25, z0 - 0.15);
+  // Stone path from the gate to the deck.
+  for (let z = z0 + 1.2; z < pz0 - 4; z += 1.3) boxW(out, stone, -73.6, -70.4, 0, 0.08, z, z + 0.9);
+  // Deck around the pool and up to the house, with the pool cut out.
+  const dx0 = px0 - 5, dx1 = px1 + 7, dz0 = pz0 - 4, dz1 = hz0;
+  const lawn = mat('#3e7a47'); // lawn around the deck (never over the pool)
+  boxW(out, lawn, x0, x1, 0, 0.04, z0, dz0); boxW(out, lawn, x0, x1, 0, 0.04, dz1, z1);
+  boxW(out, lawn, x0, dx0, 0, 0.04, dz0, dz1); boxW(out, lawn, dx1, x1, 0, 0.04, dz0, dz1);
+  boxW(out, stone, dx0, dx1, 0, 0.15, dz0, pz0);
+  boxW(out, stone, dx0, dx1, 0, 0.15, pz1, dz1);
+  boxW(out, stone, dx0, px0, 0, 0.15, pz0, pz1);
+  boxW(out, stone, px1, dx1, 0, 0.15, pz0, pz1);
+  // Pool: tiled basin, glowing water, coping and underwater lights.
+  const tile = mat('#7fd6e6');
+  boxW(out, tile, px0, px1, -1.6, -1.5, pz0, pz1);
+  for (const [a, b, c, d] of [[px0, px1, pz0, pz0 + 0.1], [px0, px1, pz1 - 0.1, pz1], [px0, px0 + 0.1, pz0, pz1], [px1 - 0.1, px1, pz0, pz1]]) boxW(out, tile, a, b, -1.6, 0.0, c, d);
+  boxW(out, new THREE.MeshStandardMaterial({ color: '#0b86c4', emissive: '#0fa6ee', emissiveIntensity: 0.75, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.9, flatShading: true }), px0 + 0.1, px1 - 0.1, -0.08, 0.02, pz0 + 0.1, pz1 - 0.1);
+  const cop = mat('#f2ede6');
+  for (const [a, b, c, d] of [[px0 - 0.4, px1 + 0.4, pz0 - 0.4, pz0], [px0 - 0.4, px1 + 0.4, pz1, pz1 + 0.4], [px0 - 0.4, px0, pz0, pz1], [px1, px1 + 0.4, pz0, pz1]]) boxW(out, cop, a, b, 0.15, 0.2, c, d);
+  const ul = [];
+  for (let x = px0 + 2; x < px1 - 1; x += 4) for (const zz of [pz0 + 0.12, pz1 - 0.12]) ul.push({ x, y: -0.6, z: zz, sx: 0.4, sy: 0.25, sz: 0.04 });
+  out.push(instanced(unitBox(), neon('#bff6ff'), ul, { shadow: false }));
+  // Loungers along both long sides of the pool, towels in neon colours.
+  const towel = ['#ff3fa4', '#2ff3ff', '#ffc77a', '#a54bff'];
+  let k = 0;
+  for (let x = px0 + 1.5; x < px1 - 1; x += 3.2) for (const [zz, dir] of [[pz0 - 2.2, 1], [pz1 + 2.2, -1]]) {
+    inFrame(out, x, 0.15, zz, dir > 0 ? 0 : 180, (L) => {
+      boxW(L, mat('#f4f1ec'), -0.35, 0.35, 0.2, 0.38, -0.9, 0.6);
+      const b = boxW(L, mat('#f4f1ec'), -0.35, 0.35, 0.38, 0.95, 0.55, 0.65); b.rotation.x = 0.5;
+      boxW(L, mat(towel[k++ % 4]), -0.3, 0.3, 0.38, 0.41, -0.7, 0.4);
+      for (const [lx, lz] of [[-0.3, -0.8], [0.3, -0.8], [-0.3, 0.5], [0.3, 0.5]]) boxW(L, dark, lx - 0.03, lx + 0.03, 0, 0.2, lz - 0.03, lz + 0.03);
+    });
+  }
+  // House: glass ground floor, white cantilevered upper floor, flat roof, neon accent lines.
+  boxW(out, white, hx0, hx1, 0, 0.3, hz0, hz1);
+  boxW(out, warm, hx0 + 0.6, hx1 - 0.6, 0.3, 3.6, hz0 + 3, hz1 - 0.4); // warm lit interior volume
+  boxW(out, glassMat('#ffe2b8', 0.28), hx0 + 0.4, hx1 - 0.4, 0.3, 3.6, hz0 + 2.9, hz0 + 2.95);
+  for (let x = hx0 + 0.4; x <= hx1 - 0.3; x += 4) boxW(out, white, x - 0.08, x + 0.08, 0.3, 3.6, hz0 + 2.85, hz0 + 3.0);
+  boxW(out, white, hx0, hx0 + 0.4, 0.3, 3.6, hz0 + 2.9, hz1);
+  boxW(out, white, hx1 - 0.4, hx1, 0.3, 3.6, hz0 + 2.9, hz1);
+  boxW(out, white, hx0, hx1, 0.3, 3.6, hz1 - 0.4, hz1);
+  const ux0 = hx0 + 4, ux1 = hx1 - 2, uz0 = hz0 - 4;
+  boxW(out, white, ux0, ux1, 3.6, 4.0, uz0, hz1);                 // upper floor slab, 4 m over the terrace
+  boxW(out, warm, ux0 + 0.5, ux1 - 0.5, 4.0, 7.0, uz0 + 3, hz1 - 0.5);
+  boxW(out, glassMat('#ffe2b8', 0.25), ux0 + 0.3, ux1 - 0.3, 4.0, 7.0, uz0 + 2.9, uz0 + 2.95);
+  boxW(out, white, ux0, ux0 + 0.4, 4.0, 7.0, uz0 + 2.9, hz1); boxW(out, white, ux1 - 0.4, ux1, 4.0, 7.0, uz0 + 2.9, hz1);
+  boxW(out, white, ux0, ux1, 4.0, 7.0, hz1 - 0.4, hz1);
+  boxW(out, glassMat('#d6ecff', 0.3), ux0, ux1, 4.0, 5.1, uz0, uz0 + 0.05); // balcony rail
+  boxW(out, white, ux0 - 0.5, ux1 + 0.5, 7.0, 7.4, uz0 - 0.5, hz1 + 0.3);   // roof
+  boxW(out, neon(C.pink), ux0, ux1, 3.5, 3.6, uz0 - 0.02, uz0 + 0.04);      // pink line under the cantilever
+  boxW(out, neon(C.cyan), ux0 - 0.5, ux1 + 0.5, 7.4, 7.48, uz0 - 0.52, uz0 - 0.46);
+  for (const sx of [ux0 + 0.4, ux1 - 0.4]) boxW(out, white, sx - 0.15, sx + 0.15, 0.15, 3.6, uz0 + 0.3, uz0 + 0.6); // columns
+  // Outdoor bar on the east side of the deck, DJ table on the terrace facing the pool.
+  inFrame(out, px1 + 4.5, 0.15, (pz0 + pz1) / 2, 90, (L) => {
+    boxW(L, dark, -2.5, 2.5, 0, 1.1, -0.4, 0.4);
+    boxW(L, mat('#f2ede6'), -2.6, 2.6, 1.1, 1.16, -0.5, 0.5);
+    boxW(L, neon(C.purple), -2.5, 2.5, 0.08, 0.14, -0.42, -0.4);
+    boxW(L, dark, -2.5, 2.5, 0, 2.2, 1.6, 1.9);                                // back shelf
+    const bottles = [];
+    for (let i = 0; i < 22; i++) bottles.push({ x: -2.3 + i * 0.21, y: 1.25, z: 1.55, sx: 0.07, sy: 0.28 + (i % 3) * 0.05, sz: 0.07, c: ['#ff3fa4', '#2ff3ff', '#ffc77a', '#7dff8a'][i % 4] });
+    L.push(instanced(unitBox(), neon(), bottles, { shadow: false }));
+    for (let i = -2; i <= 2; i++) placeSculpt(L, 'barStool', i * 1.0, 0, -1.0, 0);
+  });
+  inFrame(out, (px0 + px1) / 2, 0.15, pz1 + 6.5, 180, (L) => {
+    boxW(L, dark, -1.2, 1.2, 0, 1.0, -0.4, 0.4);
+    boxW(L, neon(C.cyan), -1.2, 1.2, 0.5, 0.56, -0.42, -0.4);
+    for (const dx of [-0.6, 0.6]) cylW(L, mat('#141317'), 0.22, 0.22, 0.04, dx, 1.0, 0, 18);
+    boxW(L, mat('#2a2a32'), -0.2, 0.2, 1.0, 1.06, -0.15, 0.15);
+    for (const dx of [-1.8, 1.8]) placeSculpt(L, 'speakerTall', dx, 0, 0, 0);
+  });
+  // Lounge corner with sofas around a fire pit, west of the pool.
+  const fx = px0 - 2.5, fz = pz1 + 5;
+  cylW(out, mat('#3a3640'), 0.9, 1.0, 0.45, fx, 0.15, fz, 12);
+  add(out, new THREE.ConeGeometry(0.5, 0.9, 5), neon('#ff8a2a'), fx, 0.95, fz);
+  placeSculpt(out, 'sofaBeige', fx, 0.15, fz - 2.4, 0);
+  placeSculpt(out, 'sofaBeige', fx + 2.4, 0.15, fz, -90);
+  placeSculpt(out, 'armchairRed', fx, 0.15, fz + 2.4, 180);
+  // String lights: poles at the deck corners, warm bulbs sagging between them.
+  const poles = [[dx0 + 0.3, dz0 + 0.3], [dx1 - 0.3, dz0 + 0.3], [dx1 - 0.3, uz0 - 0.5], [dx0 + 0.3, uz0 - 0.5]];
+  for (const [x, z] of poles) cylW(out, dark, 0.05, 0.06, 4.6, x, 0.15, z, 6);
+  const bulbs = [], tops = poles.map(([x, z]) => new THREE.Vector3(x, 4.75, z));
+  const runs = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]];
+  const wire = mat('#18181c');
+  for (const [a, b] of runs) {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, p = tops[a].clone().lerp(tops[b], t); p.y -= Math.sin(Math.PI * t) * 1.1; pts.push(p);
+      if (i > 0 && i < 24) bulbs.push({ x: p.x, y: p.y - 0.1, z: p.z, sx: 0.07, sy: 0.1, sz: 0.07 });
+    }
+    add(out, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.012, 4), wire).castShadow = false;
+  }
+  out.push(instanced(unitBox(), neon('#ffd9a0'), bulbs, { shadow: false }));
+  // Palms along the garden wall and small shrubs.
+  for (const [x, z] of [[x0 + 2, z0 + 3], [x1 - 2, z0 + 3], [x0 + 2, (z0 + z1) / 2], [x1 - 2, (z0 + z1) / 2], [x0 + 2, z1 - 3], [x1 - 2, z1 - 3], [gx0 - 2, z0 + 2.5], [gx1 + 2, z0 + 2.5]])
+    placeSculpt(out, 'palm', x, 0, z, R() * 360);
+  for (let i = 0; i < 14; i++) {
+    const x = x0 + 1.2 + R() * (x1 - x0 - 2.4), z = z0 + 1.2 + R() * 14;
+    if (Math.abs(x + 72) < 3) continue;
+    add(out, new THREE.IcosahedronGeometry(0.6 + R() * 0.5, 0), mat(C.frondDark), x, 0.4, z);
+  }
+  // Night lights: pool glow, terrace, bar (shown only with the camera inside the villa).
+  glowLight(out, '#3fd6ff', 30, 22, (px0 + px1) / 2, 0.8, (pz0 + pz1) / 2);
+  glowLight(out, '#ffb066', 22, 18, (px0 + px1) / 2, 3.2, uz0 + 1);
+  glowLight(out, '#c06bff', 14, 12, px1 + 4.5, 2.4, (pz0 + pz1) / 2);
+  glowLight(out, '#ff8a2a', 10, 9, fx, 1.4, fz);
+  return out;
+}
+
 // ------------------------------------------------------------------ props
 // Red muscle coupe (about 4.8 x 1.9 x 1.35 m), front toward -Z: sculpted model from sculpt-library.js.
 const car = () => [sculptModel(SCULPTS.coupe)];
@@ -917,6 +1039,7 @@ const BUILDERS = {
   lova_sky: sky, lova_sky_night: skyNight, lova_ground: ground, lova_boulevard: boulevard, lova_palms: palms, lova_lights: lights,
   lova_shops: shops, lova_neon_street: neonStreet, lova_monorail: monorail, lova_towers: towers, lova_downtown: downtown,
   lova_studio_tower: studioTower, lova_studio: studio, lova_rooftop: rooftop, lova_residence: residence, lova_bedroom: bedroom,
+  lova_villa: villa,
 };
 const PROPS = { lova_car: car };
 // Pieces that only frame the world: not part of the location pack box.

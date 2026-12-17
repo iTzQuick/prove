@@ -457,6 +457,34 @@
         ],
         "pose": null
       }
+    },
+    {
+      "id": "l000h",
+      "kind": "lova_villa",
+      "name": "Villa con piscina",
+      "tag": "",
+      "role": "set",
+      "color": "#36e0ff",
+      "desc": "",
+      "hidden": false,
+      "base": {
+        "p": [
+          -72,
+          0,
+          145
+        ],
+        "r": [
+          0,
+          0,
+          0
+        ],
+        "s": [
+          1,
+          1,
+          1
+        ],
+        "pose": null
+      }
     }
   ],
   "shots": [
@@ -1364,6 +1392,101 @@
       "useBlockingVideo": true,
       "useStartFrame": true,
       "move": "static",
+      "showKinds": [
+        "lova_sky_night"
+      ],
+      "hideKinds": [
+        "lova_sky"
+      ]
+    },
+    {
+      "id": "SC01_SH12",
+      "duration": 8,
+      "aspect": "16:9",
+      "resolution": "1080p",
+      "model": "cs4",
+      "rig": "crane",
+      "easing": "smooth",
+      "panel": {
+        "genre": "General",
+        "era": "2020s",
+        "tempo": "Single shot",
+        "body": "35mm Film",
+        "lens": "Clean Sharp",
+        "aperture": "f/4 Moderate",
+        "light": "Custom",
+        "palette": "sunset pink, orange, neon magenta and cyan"
+      },
+      "light": {
+        "az": 200,
+        "el": 25,
+        "intensity": 1,
+        "color": "#9a86ff",
+        "fill": 0.75,
+        "soft": 0.6
+      },
+      "camBase": {
+        "p": [
+          -89,
+          3.2,
+          116
+        ],
+        "target": [
+          -72,
+          1.2,
+          154
+        ],
+        "focal": 24
+      },
+      "camKeys": [
+        {
+          "t": 0,
+          "p": [
+            -89,
+            3.2,
+            116
+          ],
+          "target": [
+            -72,
+            1.2,
+            154
+          ],
+          "focal": 24
+        },
+        {
+          "t": 8,
+          "p": [
+            -87,
+            2.4,
+            119
+          ],
+          "target": [
+            -72,
+            1.2,
+            154
+          ],
+          "focal": 24
+        }
+      ],
+      "tracks": {},
+      "beats": [],
+      "purpose": "Empty villa garden at night: the glowing pool, the loungers, the string lights, the bar and the DJ table, the white house glowing warm at the back",
+      "audio": "Pool filter hum, crickets, distant city.",
+      "locks": "no people; no vehicles; no text or logos; keep the low-poly look",
+      "loc": {
+        "tag": "@loc_lova_villa_pool_night_v1",
+        "time": "night",
+        "desc": "Low-poly villa garden at night: a long rectangular pool glowing cyan with underwater lights, white loungers with neon-coloured towels, a stone deck, an outdoor bar with glowing bottles, a DJ table between tall speakers, a fire pit with sofas, warm string lights sagging between poles, palm trees along a white garden wall, a modern two-storey white house with a cantilevered upper floor, a pink neon line and a glass front glowing warm"
+      },
+      "onlyPieces": [
+        "lova_villa",
+        "lova_palms",
+        "lova_towers"
+      ],
+      "musicVideo": false,
+      "useBlockingVideo": true,
+      "useStartFrame": true,
+      "move": "push",
       "showKinds": [
         "lova_sky_night"
       ],

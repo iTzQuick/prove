@@ -62,6 +62,7 @@ export const CATALOG = {
   lova_rooftop: { label: 'Terrazza sul tetto', role: 'set', color: '#5b4f4a', en: 'rooftop terrace with a glass railing', lova: true },
   lova_residence: { label: 'Residenza bianca', role: 'set', color: '#f1ece6', en: 'white residential building with rounded corners', lova: true },
   lova_bedroom: { label: 'Camera rosa', role: 'set', color: '#e9b3c6', en: 'pink bedroom with a neon wave sign and a floor-to-ceiling window', lova: true },
+  lova_villa: { label: 'Villa con piscina', role: 'set', color: '#36e0ff', en: 'walled villa garden with a glowing pool, loungers, a bar, a DJ table under string lights and a modern white house', lova: true },
   lova_car: { label: 'Coupé rossa', role: 'prop', color: '#d01f26', en: 'red muscle coupe', tag: '@prop_red_coupe_v1', cm: 478 },
 };
 for (const [k, v] of Object.entries(CATALOG)) {
