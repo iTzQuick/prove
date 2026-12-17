@@ -53,6 +53,13 @@ Comandi tipici dell'utente: "aggiorna libreria", "genera keyframe SC01_SH02", "g
   (scelta da verificare sul primo risultato reale).
 - Kling 4.0 e Veo 3.1: solo prompt da interfaccia web, nessuna richiesta via connettore.
 
+## Musica e videoclip
+- `python3 tools/song-analyze.py <audio> [--lang it --prompt "parole note"]` → `music/<nome>.json`: BPM, battute, sezioni,
+  energia, testo con i tempi (librosa + faster-whisper, `pip install -r tools/requirements-audio.txt`). Testo misto
+  ita/eng/spa: usa `--lang it` + `--prompt` (non traduce); senza, il rilevamento lingua sbaglia. Il testo scritto
+  dall'utente vale più della trascrizione.
+- `music/` è git-ignored (audio e testi inediti dell'utente). Storia e piano di UNDRESSED: `music/undressed-storia.md`.
+
 ## Test
 Server: `python3 -m http.server 8765`; Playwright è preinstallato (`require('playwright')`).
 
