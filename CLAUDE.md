@@ -71,6 +71,11 @@ Comandi tipici dell'utente: "aggiorna libreria", "genera keyframe SC01_SH02", "g
   sistema dell'attore (+Z avanti, +X sua sinistra), `focal`, `fstop`, `focus`). Tempi a battute (136 BPM per UNDRESSED).
 - `src/film-figure.js`: personaggi low poly a pezzi rigidi appesi alle ossa Mixamo (`OUTFITS`: andres, nina, kai, roxy, lu).
   La velocità di camminata si misura dal piede a terra (niente scivolamento) e i passi partono dall'appoggio del tallone.
+- Scene più ricche (`undressed-auto`): `props` (veicoli, `drive` su percorso con accelerazione/frenata, `glass` = vetri
+  trasparenti col tetto opaco), attori con `ride` (seduti: `seat` nel sistema del veicolo, -Z = muso, -X = lato guida, `pose`
+  `POSES.sit`), `reach` (mani su un punto, IK a due ossa: volante `WHEEL`, telefono all'orecchio), `show` [t0,t1], `at`/`yaw`
+  fissi; shot `in:'car'` (camera nel sistema del veicolo), `target` = attore o veicolo, `split:[A,B]` (split screen),
+  `glitches` [{t,dur}] (glitch digitale in post). Outfit `lova`/`kringe` provvisori, `girl` dalla reference dell'utente.
 - Motion capture: `sh tools/fetch-mocap.sh` → `assets/mocap/` (git-ignored, licenza Mixamo).
 - `node tools/film-render.cjs <scena> [--stills 0,60] [--samples 24]` → `film/<scena>.mp4` con l'audio (`film/` git-ignored).
   Swiftshader: ~15 s a fotogramma in 1080p con 24 campioni; per controlli veloci `--samples 1 --stills ...`.

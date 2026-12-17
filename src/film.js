@@ -58,6 +58,29 @@ composer.addPass(accumPass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.3, 0.55, 0.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+// Digital glitch (UNDRESSED teleport between the real world and the trip): torn rows, RGB split, scanlines,
+// colour blocks. SC.glitches: [{ t, dur, amp }], a triangle envelope around t.
+const glitch = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, amt: { value: 0 }, seed: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float amt, seed; varying vec2 vUv;
+    float h(float n){ return fract(sin(n * 12.9898 + seed * 78.233) * 43758.5453); }
+    void main(){ vec2 uv = vUv; float bl = floor(uv.y * 14.0), fine = floor(uv.y * 90.0);
+      uv.x += (h(bl) - 0.5) * 0.25 * amt * step(0.55, h(bl + 7.0)) + (h(fine) - 0.5) * 0.02 * amt;
+      float sp = 0.014 * amt;
+      vec3 c = vec3(texture2D(tDiffuse, uv + vec2(sp, 0.0)).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - vec2(sp, 0.0)).b);
+      c *= 1.0 - 0.3 * amt * step(0.5, fract(vUv.y * ${(H / 3).toFixed(1)}));
+      vec2 cell = floor(vUv * vec2(16.0, 9.0));
+      float on = step(1.0 - 0.18 * amt, h(cell.x * 3.1 + cell.y * 17.7));
+      c = mix(c, vec3(h(cell.x + 1.0), 0.15, 1.0 - h(cell.y + 2.0)) * 1.4, on * 0.6);
+      gl_FragColor = vec4(c, 1.0); }`,
+});
+composer.addPass(glitch);
+function glitchAt(t) {
+  let a = 0;
+  for (const g of SC.glitches || []) a = Math.max(a, (g.amp ?? 1) * Math.max(0, 1 - Math.abs(t - g.t) / (g.dur / 2)));
+  return a;
+}
 // Film look: soft vignette, fine grain; the seed changes every frame.
 const grade = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, seed: { value: 0 }, grain: { value: 0.03 }, vig: { value: 0.3 } },
@@ -77,12 +100,12 @@ function setLens(focal, fstop, focusDist) {
   lens.f = focal / 1000; lens.N = fstop; lens.s = Math.max(focusDist, lens.f * 4);
   camera.fov = 2 * Math.atan(SENSOR.h / (2 * lens.f)) * 180 / Math.PI; camera.updateProjectionMatrix();
 }
-function applyAperture(u, v, jx, jy) {
+function applyAperture(u, v, jx, jy, vw = W) {
   const r = lens.f / (2 * lens.N), ox = u * r, oy = v * r;
   camera.translateX(ox); camera.translateY(oy); camera.updateMatrixWorld();
   camera.updateProjectionMatrix();
   const e = camera.projectionMatrix.elements;
-  e[8] = -e[0] * ox / lens.s + jx * 2 / W; e[9] = -e[5] * oy / lens.s + jy * 2 / H;
+  e[8] = -e[0] * ox / lens.s + jx * 2 / vw; e[9] = -e[5] * oy / lens.s + jy * 2 / H;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 // Low-discrepancy samples: lens points on a disc (golden angle), time and pixel jitter from other sequences.
@@ -113,6 +136,60 @@ async function loadCity() {
   // Interior lamps never matter outdoors; they cost a lot.
   scene.traverse(o => { if (o.isPointLight && !SC.interior) o.visible = false; });
 }
+
+// ------------------------------------------------------------------ props (vehicles)
+// SC.props: [{ name, kind, at:[x,y,z], yaw, drive: { path:[[x,z],...], y, t0, t1, accel, decel } }]. A drive follows a
+// smooth curve through the path with a trapezoid speed profile (start from rest, cruise, stop at the end).
+const D2R = Math.PI / 180;
+const props = [];
+function loadProps() {
+  for (const pr of SC.props || []) {
+    const g = buildObject(pr.kind, '#ffffff'); scene.add(g);
+    // glass: see-through windows (interior shots); ghost: the whole vehicle half transparent (pose checks).
+    const glassMeshes = [];
+    g.traverse(m => { if (m.isMesh && m.name === 'glass') glassMeshes.push(m); });
+    if (pr.glass != null) for (const m of glassMeshes) {
+      // The greenhouse is one sculpt with a body-colour roof painted on: keep the painted (non-glass) faces opaque.
+      const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, col = geo.attributes.color, n = geo.attributes.position.count;
+      const keep = (want) => {
+        const g2 = new THREE.BufferGeometry(), idx = [];
+        for (let i = 0; i < n; i += 3) { const r = (col.getX(i) + col.getX(i + 1) + col.getX(i + 2)) / 3; if ((r > 0.2) === want) idx.push(i, i + 1, i + 2); }
+        for (const k in geo.attributes) g2.setAttribute(k, geo.attributes[k]);
+        g2.setIndex(idx); return g2;
+      };
+      const roof = new THREE.Mesh(keep(true), m.material); roof.castShadow = true; roof.receiveShadow = true;
+      roof.position.copy(m.position); roof.rotation.copy(m.rotation); roof.scale.copy(m.scale); m.parent.add(roof);
+      m.geometry = keep(false);
+      m.material = m.material.clone(); m.material.transparent = true; m.material.depthWrite = false; m.material.opacity = pr.glass; m.castShadow = false;
+    }
+    if (pr.ghost) g.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.2; m.material.depthWrite = false; } });
+    const P = { ...pr, obj: g };
+    if (pr.drive) {
+      const d = P.drive = { ...pr.drive };
+      d.curve = new THREE.CatmullRomCurve3(d.path.map(q => new THREE.Vector3(q[0], d.y || 0, q[1])), false, 'centripetal');
+      d.L = d.curve.getLength();
+      const T = d.t1 - d.t0, A = 1 / (2 * d.accel) + 1 / (2 * d.decel);
+      d.v = (T - Math.sqrt(Math.max(0, T * T - 4 * A * d.L))) / (2 * A);   // cruise speed that covers L in T
+    }
+    props.push(P);
+  }
+}
+function driveS(d, t) {
+  const T = d.t1 - d.t0, tt = Math.min(Math.max(t - d.t0, 0), T), ta = d.v / d.accel, tb = d.v / d.decel;
+  if (tt < ta) return 0.5 * d.accel * tt * tt;
+  if (tt < T - tb) return 0.5 * d.accel * ta * ta + d.v * (tt - ta);
+  const r = T - tt; return d.L - 0.5 * d.decel * r * r;
+}
+function placeProp(pr, t) {
+  if (pr.drive) {
+    const d = pr.drive, u = THREE.MathUtils.clamp(driveS(d, t) / d.L, 0, 1);
+    pr.obj.position.copy(d.curve.getPointAt(u));
+    const tan = d.curve.getTangentAt(u);
+    pr.obj.rotation.set(0, Math.atan2(-tan.x, -tan.z), 0);            // vehicles face -Z
+  } else { pr.obj.position.fromArray(pr.at); pr.obj.rotation.set(0, (pr.yaw || 0) * D2R, 0); }
+  pr.obj.updateMatrixWorld(true);
+}
+const propByName = (n) => props.find(p => p.name === n);
 
 // ------------------------------------------------------------------ actors
 const gltfCache = new Map();
@@ -160,7 +237,46 @@ function heelStrike(actor, k) {
   return best;
 }
 // Piecewise path: [{t, p:[x,y,z]}] walked at the measured speed; the actor turns along it smoothly.
+// Extra bone rotations (degrees, local XYZ) on top of the motion capture: sitting, hands on the wheel, phone at the ear.
+function applyPose(a, pose) {
+  for (const [bn, e] of Object.entries(pose || {})) {
+    const b = a.fig.root.getObjectByName('mixamorig' + bn);
+    if (b) b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0] * D2R, e[1] * D2R, e[2] * D2R)));
+  }
+}
+// Two-bone IK: turns the arm so the hand reaches `target` (world), elbow bent toward `pole` (world).
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+function aimBone(bone, from, to) {           // rotate bone (world space) so the direction `from` turns into `to`
+  const dq = _q.setFromUnitVectors(from.clone().normalize(), to.clone().normalize());
+  const pw = bone.parent.getWorldQuaternion(_q2.clone()), bw = bone.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(pw.invert().multiply(dq.multiply(bw)));
+  bone.updateMatrixWorld(true);
+}
+function reachIK(root, side, target, pole) {
+  const up = root.getObjectByName(`mixamorig${side}Arm`), lo = root.getObjectByName(`mixamorig${side}ForeArm`), en = root.getObjectByName(`mixamorig${side}Hand`);
+  const W = (o) => o.getWorldPosition(new THREE.Vector3());
+  const a = W(up), b = W(lo), c = W(en), l1 = a.distanceTo(b), l2 = b.distanceTo(c);
+  const d = THREE.MathUtils.clamp(a.distanceTo(target), 0.05, l1 + l2 - 1e-3);
+  const dir = target.clone().sub(a).normalize();
+  const cosA = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  const pv = pole.clone().sub(a); pv.addScaledVector(dir, -pv.dot(dir)).normalize();
+  const elbow = a.clone().addScaledVector(dir, l1 * cosA).addScaledVector(pv, l1 * sinA);
+  aimBone(up, b.clone().sub(a), elbow.clone().sub(a));
+  aimBone(lo, W(en).sub(W(lo)), target.clone().sub(W(lo)));
+}
+// reach: { Left|Right: [x,y,z] } hand targets in the vehicle frame (riders) or in the actor's own frame (+Z ahead, +X his left).
+function applyReach(a, reach, frame) {
+  if (!reach) return;
+  const root = a.fig.root;
+  for (const [side, p] of Object.entries(reach)) {
+    const target = frame.localToWorld(new THREE.Vector3(...p));
+    const sh = root.getObjectByName(`mixamorig${side}Arm`).getWorldPosition(new THREE.Vector3());
+    const out = root.localToWorld(new THREE.Vector3(side === 'Left' ? 0.6 : -0.6, -0.9, -0.2)).sub(root.position);
+    reachIK(root, side, target, sh.clone().add(out));
+  }
+}
 function placeActor(a, t) {
+  a.fig.root.visible = !a.show || (t >= a.show[0] && t < (a.show[1] ?? 1e9));
   const tw = Math.max(0, t - (a.start || 0));
   const scale = a.timeScale || 1;
   // Animation weights: one clip at a time with crossfades from a.timeline [{t, clip, fade}]
@@ -171,6 +287,22 @@ function placeActor(a, t) {
   const fade = cur.fade || 0.3, w = prev ? Math.min(1, (t - cur.t) / fade) : 1;
   a.actions.forEach((x, i) => x.setEffectiveWeight(i === cur.clip ? w : prev && i === prev.clip ? 1 - w : 0));
   a.mixer.setTime(tw * scale + (a.strike || 0));
+  const riding = a.ride && t >= (a.ride.t0 ?? -1e9);
+  applyPose(a, riding ? a.ride.pose : a.pose);
+  if (riding) {                                   // seated in a vehicle: the hips land on the seat point (vehicle frame)
+    const pr = propByName(a.ride.prop), root = a.fig.root;
+    root.position.set(0, 0, 0); root.rotation.set(0, pr.obj.rotation.y + (a.ride.yaw ?? 180) * D2R, 0); root.updateMatrixWorld(true);
+    const hips = root.getObjectByName('mixamorigHips').getWorldPosition(new THREE.Vector3());
+    root.position.copy(pr.obj.localToWorld(new THREE.Vector3(...a.ride.seat))).sub(hips);
+    root.updateMatrixWorld(true);
+    applyReach(a, a.ride.reach, pr.obj);
+    return;
+  }
+  if (!a.path) {
+    a.fig.root.position.fromArray(a.at || [0, 0, 0]); a.fig.root.rotation.set(0, (a.yaw || 0) * D2R, 0); a.fig.root.updateMatrixWorld(true);
+    applyReach(a, a.reach, a.fig.root);
+    return;
+  }
   // Position along the polyline at the walking speed.
   const pts = a.path.map(p => new THREE.Vector3(...p));
   let d = tw * a.speed * scale, i = 0;
@@ -192,12 +324,19 @@ function actorPoint(name, part = 'head') {
   const bone = a.fig.root.getObjectByName(part === 'head' ? 'mixamorigHead' : part === 'chest' ? 'mixamorigSpine2' : 'mixamorigHips');
   return bone.getWorldPosition(new THREE.Vector3());
 }
-// A shot: { t0, t1, focal, fstop, follow:'Andres', offset:[[k, x,y,z], ...] (in the actor's frame: +Z = where he walks),
-//           look:'head'|'chest', or p0/p1 + target; shake: metres; focus: actor | metres }
-function cameraAt(t) {
-  const s = SC.shots.find(x => t >= x.t0 && t < x.t1) || SC.shots[SC.shots.length - 1];
-  const k = ease(Math.min(1, Math.max(0, (t - s.t0) / (s.t1 - s.t0))));
-  let pos, target;
+// A shot: { t0, t1, focal, fstop, shake, focus: actor | prop | metres (focusDist), and one of:
+//   follow:'Andres', from/to offsets in the actor's frame (+Z = where he walks, +X his left), look:'head'|'chest'
+//   in:'car', from/to and aim (or look: actor) in the vehicle's own frame (-Z = nose, -X = driver side)
+//   p0/p1 fixed positions, target: [x,y,z] | actor | prop
+// split: [shotA, shotB] puts two views side by side (left, right).
+const shotAt = (t) => SC.shots.find(x => t >= x.t0 && t < x.t1) || SC.shots[SC.shots.length - 1];
+function pointOf(name, part = 'head') {
+  const pr = propByName(name);
+  if (pr) return pr.obj.localToWorld(new THREE.Vector3(0, 0.8, 0));
+  return actorPoint(name, part);
+}
+function aimCamera(s, t, k) {
+  let pos, target, subject;
   if (s.follow) {
     const a = actors.find(x => x.name === s.follow), root = a.fig.root;
     const off = v3(s.from).lerp(v3(s.to || s.from), k);
@@ -208,17 +347,33 @@ function cameraAt(t) {
     target = actorPoint(s.follow, s.look || 'head');
     target.x = THREE.MathUtils.lerp(target.x, base.x, 0.6); target.z = THREE.MathUtils.lerp(target.z, base.z, 0.6);
     if (s.lookOffset) target.add(v3(s.lookOffset));
+    subject = base;
+  } else if (s.in) {
+    const pr = propByName(s.in);
+    pos = pr.obj.localToWorld(v3(s.from).lerp(v3(s.to || s.from), k));
+    target = s.aim ? pr.obj.localToWorld(v3(s.aim)) : actorPoint(s.look, 'head');
+    if (s.lookOffset) target.add(v3(s.lookOffset));
+    subject = pr.obj.position;
   } else {
-    pos = v3(s.p0).lerp(v3(s.p1 || s.p0), k); target = v3(s.t0p || s.target).lerp(v3(s.t1p || s.target), k);
+    pos = v3(s.p0).lerp(v3(s.p1 || s.p0), k);
+    target = typeof s.target === 'string' ? pointOf(s.target) : v3(s.t0p || s.target).lerp(v3(s.t1p || s.target), k);
+    if (s.lookOffset) target.add(v3(s.lookOffset));
+    subject = typeof s.target === 'string' ? target : pos;
   }
   const amp = s.shake ?? 0.01;
   pos.add(new THREE.Vector3(sn(t, 1.1, 1) * amp, sn(t, 0.9, 2) * amp * 0.7, sn(t, 0.7, 3) * amp * 0.5));
   camera.position.copy(pos); camera.up.set(0, 1, 0); camera.lookAt(target);
-  camera.rotateZ(sn(t, 0.6, 5) * amp * 0.6);
-  // Focus on the actor (z-depth of the head) or at a fixed distance.
+  camera.rotateZ(sn(t, 0.6, 5) * amp * 0.6 + (s.roll || 0) * D2R);
+  // Focus on an actor (z-depth of the head), a vehicle, or a fixed distance.
   let fd = s.focusDist || 8;
-  if (s.focus) { const fp = actorPoint(s.focus, 'head'); fd = fp.sub(camera.position).dot(camera.getWorldDirection(new THREE.Vector3())); }
+  if (s.focus) { const fp = pointOf(s.focus, 'head'); fd = fp.sub(camera.position).dot(camera.getWorldDirection(new THREE.Vector3())); }
   setLens(s.focal, s.fstop, fd);
+  return subject;
+}
+function cameraAt(t) {
+  const s = shotAt(t);
+  const k = ease(Math.min(1, Math.max(0, (t - s.t0) / (s.t1 - s.t0))));
+  if (!s.split) aimCamera(s, t, k);
   return s;
 }
 
@@ -239,27 +394,39 @@ function frame(i) {
   const t = i / FPS;
   renderer.setRenderTarget(accumRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setRenderTarget(null);
   let shot;
+  shot = shotAt(t);
   for (const sm of PLAN) {
-    const ts = t + sm.dt * SHUTTER / FPS;
-    for (const a of actors) placeActor(a, ts);
-    shot = cameraAt(ts);
     // Stay inside one shot: a sample never reaches across a cut.
-    if (cameraAt(t) !== shot) shot = cameraAt(t);
-    applyAperture(sm.u, sm.v, sm.jx, sm.jy);
-    setSun(actors.length ? actors[0].fig.root.position : camera.position, sm);
-    renderer.setRenderTarget(sampleRT); renderer.render(scene, camera);
+    const ts = THREE.MathUtils.clamp(t + sm.dt * SHUTTER / FPS, shot.t0, shot.t1 - 1e-4);
+    for (const pr of props) placeProp(pr, ts);
+    for (const a of actors) placeActor(a, ts);
+    const k = ease(Math.min(1, Math.max(0, (ts - shot.t0) / (shot.t1 - shot.t0))));
+    const views = shot.split ? shot.split.map((v, i) => ({ s: v, x: i ? W / 2 + 3 : 0, w: W / 2 - 3 })) : [{ s: shot, x: 0, w: W }];
+    renderer.setRenderTarget(sampleRT);
+    if (shot.split) { sampleRT.scissorTest = false; sampleRT.viewport.set(0, 0, W, H); renderer.clear(); }
+    for (const v of views) {
+      sampleRT.viewport.set(v.x, 0, v.w, H); sampleRT.scissor.set(v.x, 0, v.w, H); sampleRT.scissorTest = !!shot.split;
+      renderer.setRenderTarget(sampleRT);
+      camera.aspect = v.w / H;
+      const subject = aimCamera(v.s, ts, k);
+      applyAperture(sm.u, sm.v, sm.jx, sm.jy, v.w);
+      setSun(subject, sm);
+      renderer.render(scene, camera);
+    }
+    sampleRT.viewport.set(0, 0, W, H); sampleRT.scissorTest = false; camera.aspect = W / H;
     addQuad.material.uniforms.w.value = 1 / PLAN.length;
     renderer.setRenderTarget(accumRT); renderer.autoClear = false; addQuad.render(renderer); renderer.autoClear = true;
   }
   renderer.setRenderTarget(null);
   grade.uniforms.seed.value = (i * 7.31) % 100;
+  glitch.uniforms.amt.value = glitchAt(t); glitch.uniforms.seed.value = Math.floor(i / 2) * 1.37 % 50;
   composer.render();
-  document.getElementById('info').textContent = `${SC.title} · ${t.toFixed(2)} s · ${shot.name || ''} ${shot.focal} mm f/${shot.fstop}`;
+  document.getElementById('info').textContent = `${SC.title} · ${t.toFixed(2)} s · ${shot.name || ''} ${shot.split ? 'split' : shot.focal + ' mm f/' + shot.fstop}`;
   return canvas.toDataURL('image/png');
 }
 
 const ready = (async () => {
-  await loadCity(); await loadActors();
+  await loadCity(); loadProps(); await loadActors();
   return true;
 })();
 window.film = {

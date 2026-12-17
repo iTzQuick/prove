@@ -39,7 +39,7 @@ const coupe = {
       ],
     } },
     // Greenhouse: dark glass with a body-colour roof (windscreen base well behind the front axle).
-    { color: GLASS, rough: 0.12, metal: 0.4, sculpt: {
+    { name: 'glass', color: GLASS, rough: 0.12, metal: 0.4, sculpt: {
       base: { type: 'loft', axis: 'z', steps: 64, seg: 64, sections: [
         { at: -0.62, w: 1.6, h: 0.1, y: 0.92, n: 4 },
         { at: 0.0, w: 1.42, h: 0.84, y: 0.93, n: 4, tw: 0.8 },

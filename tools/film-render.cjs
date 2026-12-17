@@ -25,7 +25,7 @@ const srv = http.createServer((req, res) => {
     await page.waitForFunction(() => window.film, null, { timeout: 30000 });
     await page.evaluate(() => window.film.ready);
     const info = await page.evaluate(() => window.film.info());
-    console.log(`${info.title}: ${info.frames} fotogrammi ${info.width}x${info.height} @ ${info.fps} fps · velocità camminata ${info.speeds.map(s => s.toFixed(2)).join(', ')} m/s`);
+    console.log(`${info.title}: ${info.frames} fotogrammi ${info.width}x${info.height} @ ${info.fps} fps · velocità camminata ${info.speeds.filter(Boolean).map(s => s.toFixed(2)).join(', ')} m/s`);
     const save = async (i, file) => { const d = await page.evaluate((i) => window.film.frame(i), i); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64')); };
     if (opt('--stills')) {
       const dir = path.dirname(out); fs.mkdirSync(dir, { recursive: true });

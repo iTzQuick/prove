@@ -420,6 +420,7 @@ export function sculptModel(model) {
     const geo = sculptGeometry(recipe, { flat: !!p.flat }), mat = partMaterial(p);
     const place = (pos, ry = 0, mx = 1, rx = 0) => {
       const mesh = new THREE.Mesh(geo, mat);
+      if (p.name) mesh.name = p.name;
       mesh.position.set(...(pos || [0, 0, 0]));
       const r = p.rot || [0, 0, 0];
       mesh.rotation.set((r[0] + rx) * Math.PI / 180, (r[1] + ry) * Math.PI / 180, r[2] * Math.PI / 180, 'YXZ');
