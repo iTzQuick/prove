@@ -231,11 +231,15 @@ function placeProp(pr, t) {
       m.decompose(pr.obj.position, pr.obj.quaternion, new THREE.Vector3());
     }
   }
-  // Animated parts by name (doors): { doorR: [[t, deg], ...] } eased between keys, rotation about Y at the hinge.
+  // Animated parts by name: { doorR: [[t, deg], ...] } rotates about Y at the hinge; [[t, [x,y,z]], ...] adds an euler
+  // rotation (degrees) to the part's own (gear lever, ignition key, mirror).
   for (const [part, keys] of Object.entries(pr.parts || {})) {
-    let deg = keys[0][1];
-    for (let i = 0; i < keys.length - 1; i++) if (t >= keys[i][0]) deg = t >= keys[i + 1][0] ? keys[i + 1][1] : keys[i][1] + (keys[i + 1][1] - keys[i][1]) * ease((t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]));
-    pr.obj.traverse(m => { if (m.name === part) m.rotation.y = deg * D2R; });
+    const v = keyed(keys, t), e = typeof v === 'number' ? [0, v, 0] : v;
+    pr.obj.traverse(m => {
+      if (m.name !== part) return;
+      const r0 = m.userData.r0 || (m.userData.r0 = m.rotation.clone());
+      m.rotation.set(r0.x + e[0] * D2R, r0.y + e[1] * D2R, r0.z + e[2] * D2R, r0.order);
+    });
   }
   pr.obj.updateMatrixWorld(true);
 }
@@ -330,12 +334,26 @@ function applyReach(a, reach, frame) {
   if (!reach) return;
   if (a.reachWorld) frame = WORLD;
   const root = a.fig.root;
-  for (const [side, pk] of Object.entries(reach)) {
-    const p = keyed(pk, a._t);
+  for (const [side, pk0] of Object.entries(reach)) {
+    // A target, keyed targets, or { at, w, roll }: w blends the IK over the motion capture, roll (degrees) turns the hand
+    // about the forearm (turning a key).
+    const pk = Array.isArray(pk0) ? { at: pk0 } : pk0;
+    const w = THREE.MathUtils.clamp(keyed(pk.w ?? 1, a._t), 0, 1);
+    if (w < 1e-3) continue;
+    const p = keyed(pk.at, a._t);
     const target = frame.localToWorld(new THREE.Vector3(...p));
-    const sh = root.getObjectByName(`mixamorig${side}Arm`).getWorldPosition(new THREE.Vector3());
+    const up = root.getObjectByName(`mixamorig${side}Arm`), lo = root.getObjectByName(`mixamorig${side}ForeArm`), hd = root.getObjectByName(`mixamorig${side}Hand`);
+    const q0 = up.quaternion.clone(), q1 = lo.quaternion.clone();
+    const sh = up.getWorldPosition(new THREE.Vector3());
     const out = root.localToWorld(new THREE.Vector3(side === 'Left' ? 0.6 : -0.6, -0.9, -0.2)).sub(root.position);
     reachIK(root, side, target, sh.clone().add(out));
+    if (w < 1) { up.quaternion.slerpQuaternions(q0, up.quaternion.clone(), w); lo.quaternion.slerpQuaternions(q1, lo.quaternion.clone(), w); up.updateMatrixWorld(true); }
+    const roll = pk.roll ? keyed(pk.roll, a._t) : 0;
+    if (roll) {
+      const ax = hd.getWorldPosition(new THREE.Vector3()).sub(lo.getWorldPosition(new THREE.Vector3())).normalize();
+      const pw = hd.parent.getWorldQuaternion(new THREE.Quaternion()), bw = hd.getWorldQuaternion(new THREE.Quaternion());
+      hd.quaternion.copy(pw.invert().multiply(new THREE.Quaternion().setFromAxisAngle(ax, roll * D2R).multiply(bw))); hd.updateMatrixWorld(true);
+    }
   }
 }
 // look: { at: [[t,[x,y,z]],...], w: [[t,0..1],...] } turns neck and head toward a point (vehicle frame for riders,
@@ -374,6 +392,7 @@ function placeActor(a, t) {
   const wIn = riding && en ? ease(Math.min(1, (t - a.ride.t0) / en)) : 1;
   if (riding) {                                   // seated in a vehicle: the hips land on the seat point (vehicle frame)
     applyPose(a, a.ride.pose, wIn);
+    for (const x of a.poseKeys || []) applyPose(a, x.pose, keyed(x.w, t));   // extra keyed poses (a start, a lean)
     const pr = propByName(a.ride.prop);
     root.position.set(0, 0, 0); root.rotation.set(0, pr.obj.rotation.y + (a.ride.yaw ?? 180) * D2R, 0); root.updateMatrixWorld(true);
     const hips = root.getObjectByName('mixamorigHips').getWorldPosition(new THREE.Vector3());
@@ -508,7 +527,7 @@ function aimCamera(s, t, k) {
     if (s.lookOffset) target.add(v3(s.lookOffset));
     subject = typeof s.target === 'string' ? target : pos;
   }
-  const amp = s.shake ?? 0.01;
+  const amp = keyed(s.shake ?? 0.01, t);
   pos.add(new THREE.Vector3(sn(t, 1.1, 1) * amp, sn(t, 0.9, 2) * amp * 0.7, sn(t, 0.7, 3) * amp * 0.5));
   camera.position.copy(pos); camera.up.set(0, 1, 0); camera.lookAt(target);
   camera.rotateZ(sn(t, 0.6, 5) * amp * 0.6 + (s.roll || 0) * D2R);

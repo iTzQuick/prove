@@ -106,8 +106,14 @@ export const camaro = {
     { color: BLACK, rough: 0.7, pos: [0, 0, -0.42], sculpt: { base: { type: 'loft', axis: 'x', steps: 8, seg: 16, sections: [
       { at: -0.8, w: 0.42, h: 0.3, y: 0.86, n: 4 }, { at: 0.8, w: 0.42, h: 0.3, y: 0.86, n: 4 }] } } },
     // Rear-view mirror under the top of the windscreen, angled toward the driver.
-    { color: BLACK, rough: 0.5, pos: [0.02, 1.25, 0.06], rot: [-6, -38, 0], sculpt: { base: { type: 'box', size: [0.25, 0.07, 0.03], seg: [2, 1, 1] } } },
-    { color: '#b9c2cc', rough: 0.08, metal: 1, pos: [0.017, 1.25, 0.075], rot: [-6, -38, 0], sculpt: { base: { type: 'box', size: [0.23, 0.055, 0.006], seg: [1, 1, 1] } } },
+    { name: 'rvm', color: BLACK, rough: 0.5, pos: [0.02, 1.25, 0.06], rot: [-6, -38, 0], sculpt: { base: { type: 'box', size: [0.25, 0.07, 0.03], seg: [2, 1, 1] } } },
+    { name: 'rvm', color: '#b9c2cc', rough: 0.08, metal: 1, pos: [0.017, 1.25, 0.075], rot: [-6, -38, 0], sculpt: { base: { type: 'box', size: [0.23, 0.055, 0.006], seg: [1, 1, 1] } } },
+    // Ignition key in the dash right of the column (turns about Z), and the gear lever on the tunnel (pivots at its base).
+    { name: 'key', color: '#c9ccd2', rough: 0.2, metal: 1, pos: [-0.22, 0.8, -0.19], sculpt: { base: { type: 'box', size: [0.014, 0.032, 0.05], seg: [1, 1, 1] } } },
+    { color: '#ff1e3c', rough: 0.4, pos: [-0.22, 0.775, -0.165], sculpt: { base: { type: 'sphere', radii: [0.012, 0.018, 0.012], seg: [8, 6] } } },
+    { color: BLACK, rough: 0.6, pos: [-0.05, 0.44, 0.17], sculpt: { base: { type: 'box', size: [0.16, 0.04, 0.2], seg: [1, 1, 1] } } },
+    { name: 'gear', color: '#9a9ea6', rough: 0.35, metal: 0.2, pos: [-0.05, 0.46, 0.17], sculpt: { base: { type: 'lathe', seg: 12,
+      profile: [[0, 0], [0.011, 0], [0.011, 0.21], [0.028, 0.225], [0.03, 0.25], [0.02, 0.27], [0, 0.275]] } } },
     { color: BLACK, rough: 0.5, pos: [0.02, 1.31, 0.03], sculpt: { base: { type: 'box', size: [0.025, 0.08, 0.025], seg: [1, 1, 1] } } },
     { color: BLACK, rough: 0.5, pos: [-0.4, 0.9, -0.1], rot: [-62, 0, 0], sculpt: { base: { type: 'tube', path: circle(0.18, 24), r: 0.022, seg: [8, 48], caps: false } } },
   ],

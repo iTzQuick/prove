@@ -16,6 +16,8 @@ POSES.slump = { Spine: [5, 0, 0], Spine1: [5, 0, 0], Spine2: [4, 0, 0], Neck: [6
 export const WHEEL = { Left: [-0.57, 0.93, -0.08], Right: [-0.23, 0.93, -0.08] };
 // Camaro interior points (car frame): where Lova holds his hands up to look at them, and the rear-view mirror.
 const HANDS_AT = [-0.4, 1.0, 0.27], MIRROR = [0.02, 1.25, 0.06];
+const MIRROR_GRIP = [-0.08, 1.22, 0.05], KEY_GRIP = [-0.224, 0.816, -0.1], KNOB = [-0.08, 0.71, 0.25], KNOB_1ST = [-0.125, 0.695, 0.175];
+const DOOR_R = [0.6, 1.1, 0.45], KRINGE_FACE = [0.4, 1.17, 0.5], AHEAD = [-0.4, 1.12, -4];
 
 export const SCENES = {
   'pose-test': {
@@ -109,25 +111,36 @@ export const SCENES = {
       drive: { path: [[6.3, 150], [5.6, 130], [4.0, 90], [3.8, 30], [4.0, 0], [5.5, -10], [10, -16.5], [18, -20], [30, -23.2], [54, -23.8]],
         t0: 15.6, t1: 41.6, accel: 4.5, decel: 2.6 },
       // Kringe opens the passenger door, gets in, closes it.
-      parts: { doorR: [[0, 0], [8.45, 0], [8.95, 62], [10.2, 62], [10.7, 0]] },
+      // Lova tilts the rear-view mirror; turns the key (bar 6); first gear (bar 7).
+      parts: { doorR: [[0, 0], [8.5, 0], [8.85, 62], [9.8, 62], [10.3, 0]], rvm: [[7.45, [0, 0, 0]], [7.75, [4, -9, 0]]],
+        key: [[11.5, [0, 0, 0]], [11.75, [0, 0, -75]], [12.2, [0, 0, -75]], [12.35, [0, 0, -60]]], gear: [[13.55, [0, 0, 0]], [13.9, [-18, 0, 10]]] },
     }],
     actors: [
       // Rematerializes in the driver seat (fragments assembling), pendant still blazing, then looks around lost.
-      // Then (6-9 s, no vocals) he lifts his hands to his face and looks at them, and checks himself in the rear-view
-      // mirror to see what he has turned into; he turns to the passenger door as Kringe opens it.
+      // 6-9 s (no vocals): he lifts his hands and looks at them, grabs the rear-view mirror with his right hand and
+      // studies his new face; a man drops into the passenger seat: Lova starts, recognizes Kringe ("Kringo Wassup?"),
+      // fist bump; he turns the key (bar 6), puts it in first (bar 7), and on "Bounce!" they peel out.
       { name: 'Lova', rig: 'Xbot', outfit: 'lova', clips: [{ name: 'idle' }, { name: 'headShake' }], show: [2.0],
         timeline: [{ t: 0, clip: 0 }, { t: 3.4, clip: 1, fade: 0.4 }, { t: 5.3, clip: 0, fade: 0.5 }],
         fx: [{ t: 2.0, dur: 1.1, mode: 'in' }], glow: [[2.0, 14], [3.2, 6], [5.0, 1.5], [9, 1.5]],
-        look: { at: [[5.6, HANDS_AT], [6.85, HANDS_AT], [7.15, MIRROR], [8.3, MIRROR], [8.65, [0.8, 1.15, 0.5]]],
-          w: [[5.45, 0], [5.95, 1], [9.9, 1], [10.7, 0]] },
+        look: { at: [[5.6, HANDS_AT], [6.85, HANDS_AT], [7.2, MIRROR], [8.7, MIRROR], [8.84, DOOR_R], [9.25, DOOR_R], [9.55, KRINGE_FACE],
+          [10.6, KRINGE_FACE], [11.0, [-0.22, 0.8, -0.19]], [11.9, [-0.22, 0.8, -0.19]], [12.3, AHEAD], [12.75, AHEAD], [13.0, [-0.05, 0.72, 0.17]], [13.95, [-0.09, 0.71, 0.1]], [14.3, AHEAD]],
+          w: [[5.45, 0], [5.95, 1], [15.4, 1], [16.2, 0]] },
+        poseKeys: [{ pose: { Spine: [-7, 0, 0], Spine1: [-5, 0, 0], Neck: [-4, 0, 0] }, w: [[8.7, 0], [8.84, 1], [9.3, 1], [9.8, 0]] }],
         ride: { prop: 'car', seat: [-0.4, 0.55, 0.47], pose: POSES.drive, reach: {
-          Left: [[5.6, WHEEL.Left], [6.05, [-0.6, 1.0, 0.27]], [6.45, [-0.56, 1.04, 0.24]], [6.8, [-0.6, 0.99, 0.27]], [7.25, WHEEL.Left]],
-          Right: [[5.6, WHEEL.Right], [6.05, [-0.2, 1.0, 0.27]], [6.45, [-0.24, 0.96, 0.29]], [6.8, [-0.2, 1.01, 0.26]], [7.3, WHEEL.Right]] } } },
-      // Walks up the east sidewalk to the passenger door, opens it ("Kringo Wassup?", 9.0 s), gets in.
-      { name: 'Kringe', rig: 'Xbot', outfit: 'kringe', clips: [{ name: 'walk' }, { name: 'idle' }, { name: 'agree' }], show: [3.6],
+          Left: [[5.6, WHEEL.Left], [6.05, [-0.6, 1.0, 0.27]], [6.45, [-0.56, 1.04, 0.24]], [6.8, [-0.6, 0.99, 0.27]], [7.25, WHEEL.Left],
+            [8.7, WHEEL.Left], [8.84, [-0.6, 1.1, 0.2]], [9.4, [-0.58, 1.0, 0.25]], [9.85, WHEEL.Left]],
+          Right: { at: [[5.6, WHEEL.Right], [6.05, [-0.2, 1.0, 0.27]], [6.45, [-0.24, 0.96, 0.29]], [6.8, [-0.2, 1.01, 0.26]],
+            [7.45, MIRROR_GRIP], [7.75, MIRROR_GRIP], [8.7, MIRROR_GRIP], [8.84, [-0.26, 1.12, 0.2]], [9.4, [-0.26, 1.02, 0.25]],
+            [9.95, [-0.05, 1.0, 0.25]], [10.4, [-0.05, 1.0, 0.25]], [10.85, WHEEL.Right], [11.3, KEY_GRIP], [12.25, KEY_GRIP], [12.6, WHEEL.Right],
+            [13.0, KNOB], [13.55, KNOB], [13.9, KNOB_1ST], [14.6, KNOB_1ST], [15.0, WHEEL.Right]],
+            roll: [[11.5, 0], [11.75, -75], [12.2, -75], [12.35, 0]] } } } },
+      // Unseen until he opens the passenger door and drops in (8.5 s); fist bump with Lova.
+      { name: 'Kringe', rig: 'Xbot', outfit: 'kringe', clips: [{ name: 'walk' }, { name: 'idle' }, { name: 'agree' }], show: [8.5],
         timeScale: 0.97 / (BEAT * 2), start: 3.6, path: [[9.4, 0.15, 160.5], [9.4, 0.15, 152.2], [7.8, 0.15, 150.4]],
         timeline: [{ t: 0, clip: 0 }, { t: 8.6, clip: 1, fade: 0.3 }, { t: 10.4, clip: 2, fade: 0.3 }, { t: 12.8, clip: 1, fade: 0.8 }],
-        ride: { t0: 9.0, enter: 1.2, prop: 'car', seat: [0.4, 0.55, 0.5], pose: POSES.sit } },
+        ride: { t0: 8.55, enter: 1.0, prop: 'car', seat: [0.4, 0.55, 0.5], pose: POSES.sit,
+          reach: { Left: { at: [[9.6, [0.03, 1.0, 0.25]]], w: [[9.55, 0], [9.95, 1], [10.4, 1], [10.8, 0]] } } } },
       // The girl on the phone, in her pink bedroom (sixth floor of the white residence): sweet, then let down.
       { name: 'Ragazza', rig: 'Xbot', outfit: 'girl', clips: [{ name: 'idle' }, { name: 'sad_pose' }], show: [23.5, 41.2],
         timeline: [{ t: 0, clip: 0 }, { t: 36.7, clip: 1, fade: 1.2 }],
@@ -143,20 +156,32 @@ export const SCENES = {
       { name: 'Le mani', t0: bar(3), t1: bar(3) + 3 * BEAT, focal: 24, fstop: 2, in: 'car', from: [-0.36, 1.15, -0.24], to: [-0.37, 1.14, -0.19], aim: [-0.4, 1.06, 0.4],
         focus: [[bar(3), 0.48], [6.35, 'Lova']], pull: 0.45, shake: 0.003,
         rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.2 }, { type: 'rim', on: 'Lova', color: '#9a7cff', power: 0.8 }] },
-      // In the rear-view mirror (flipped, framed by the housing): his new face, low poly; he studies himself.
-      { name: 'Lo specchietto', t0: bar(3) + 3 * BEAT, t1: bar(4) + 2 * BEAT, mirror: true, focal: 35, fstop: 2.8, in: 'car', from: [0.02, 1.245, 0.085], to: [0.02, 1.245, 0.095], look: 'Lova', focus: 'Lova', shake: 0.002,
+      // From the passenger seat: his right hand goes up and grabs the rear-view mirror, tilts it toward himself.
+      { name: 'Afferra lo specchietto', t0: bar(3) + 3 * BEAT, t1: bar(4) + BEAT, focal: 28, fstop: 2.2, in: 'car', from: [0.38, 1.13, 0.25], to: [0.36, 1.13, 0.2], aim: [-0.14, 1.2, 0.2], focus: 'Lova', shake: 0.003,
+        rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.2 }, { type: 'rim', on: 'Lova', color: '#9a7cff', power: 0.8 }] },
+      // As soon as he holds it: close-up of his face in the mirror (flipped, framed by the housing).
+      { name: 'Il viso nello specchio', t0: bar(4) + BEAT, t1: bar(4) + 3 * BEAT, mirror: true, focal: 50, fstop: 2.8, in: 'car', from: [0.005, 1.25, 0.092], to: [0.0, 1.25, 0.1], look: 'Lova', focus: 'Lova', shake: 0.002,
         rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.3 }, { type: 'rim', on: 'Lova', color: '#9a7cff', power: 0.9 }] },
-      // Outside, ahead of the car on the sidewalk: Kringe reaches the car and opens the passenger door.
-      { name: 'Arriva Kringe', t0: bar(4) + 2 * BEAT, t1: bar(5), focal: 50, fstop: 2, p0: [10.7, 1.3, 143.4], p1: [10.6, 1.3, 143.8], target: 'Kringe', look: 'chest', focus: 'Kringe', shake: 0.004,
-        rig: [{ type: 'rim', on: 'Kringe', color: '#ffb27a', power: 1.5 }] },
-      // "Kringo Wassup?": from the driver's side of the dash toward the open passenger door; he ducks in and sits.
-      { name: 'Kringo Wassup', t0: bar(5), t1: bar(6), focal: 24, fstop: 2.2, in: 'car', from: [-0.3, 1.08, -0.62], look: 'Kringe', focus: 'Kringe', shake: 0.003,
-        rig: [{ type: 'key', on: 'Kringe', side: 'short', color: '#ffb27a', power: 1.2 }] },
-      // Two-shot through the windscreen (hood mount, the windscreen side of the line): the friends greet.
-      { name: 'Due amici', t0: bar(6), t1: bar(8), focal: 35, fstop: 2.8, in: 'car', from: [0, 1.12, -1.35], aim: [0, 1.0, 0.5], focus: 'Lova', shake: 0.002,
+      // Two-shot from the driver's side of the dash: the passenger door opens, a man drops in, Lova jumps; then he sees
+      // it is Kringe: "Kringo Wassup?".
+      { name: 'Lo spavento', t0: bar(4) + 3 * BEAT, t1: bar(5) + 2 * BEAT, focal: 24, fstop: 2.2, in: 'car', from: [-0.22, 1.1, -0.6], to: [-0.2, 1.1, -0.55], aim: [0.12, 1.02, 0.45], focus: 'Lova', shake: 0.004,
+        rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.2 }, { type: 'rim', on: 'Kringe', color: '#ffb27a', power: 1.0 }] },
+      // Through the windscreen (hood mount): the fist bump.
+      { name: 'Il saluto', t0: bar(5) + 2 * BEAT, t1: bar(6), focal: 40, fstop: 2.8, in: 'car', from: [0, 1.12, -1.35], aim: [0, 1.04, 0.4], focus: 'Lova', shake: 0.002,
         rig: [{ type: 'fill', on: 'Lova', color: '#c9a0ff', power: 0.6 }] },
+      // On Lova turning the key, from the passenger seat: his profile and his hand at the ignition; the dash lights up.
+      { name: 'La chiave', t0: bar(6), t1: bar(7), focal: 28, fstop: 2.2, in: 'car', from: [0.3, 1.06, -0.45], to: [0.28, 1.06, -0.41], aim: [-0.3, 0.98, 0.18],
+        focus: 'Lova', shake: [[11.7, 0.002], [11.85, 0.006]],
+        rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.1 }, { type: 'point', on: 'car', local: [-0.3, 0.92, -0.26], color: '#ff3a5a', power: [[11.72, 0], [11.85, 0.12]] }] },
+      // Low by the tunnel: his hand on the gear knob, into first.
+      { name: 'La marcia', t0: bar(7), t1: bar(8), focal: 28, fstop: 2.2, in: 'car', from: [0.2, 1.05, -0.02], to: [0.19, 1.03, 0.01], aim: [-0.06, 0.71, 0.16], focusDist: 0.45, shake: 0.005,
+        rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.0 }, { type: 'point', on: 'car', local: [-0.3, 0.92, -0.26], color: '#ff3a5a', power: 0.12 },
+          { type: 'point', on: 'car', local: [0.12, 0.98, 0.0], color: '#ffc49a', power: 0.08 }] },
+      // "FANTASTIC!": Lova at the wheel, eyes on the road, ready.
+      { name: 'Pronti', t0: bar(8), t1: bar(8) + 2 * BEAT, focal: 50, fstop: 2, in: 'car', from: [0.18, 1.06, -0.62], to: [0.16, 1.06, -0.58], look: 'Lova', focus: 'Lova', shake: 0.006,
+        rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.2 }, { type: 'rim', on: 'Lova', color: '#9a7cff', power: 0.8 }] },
       // Low on the road by the rear wheel: on "Bounce!" the car tears out of frame.
-      { name: 'Sgommata', t0: bar(8), t1: bar(9), focal: 35, fstop: 2.8, p0: [4.1, 0.28, 153.8], target: [5.35, 0.4, 151.4], focusDist: 2.8, shake: 0.004 },
+      { name: 'Sgommata', t0: bar(8) + 2 * BEAT, t1: bar(9), focal: 35, fstop: 2.8, p0: [4.1, 0.28, 153.8], target: [5.35, 0.4, 151.4], focusDist: 2.8, shake: 0.004 },
       // Camera car ahead, 3/4 front: on the acceleration the Camaro closes in, then the follower settles.
       { name: 'Camera car', t0: bar(9), t1: bar(11), focal: 35, fstop: 2.8, in: 'car', lag: 0.55, from: [-2.3, 1.05, -6.0], to: [-1.9, 1.0, -5.0], aim: [0, 0.9, 0], focus: 'car', shake: 0.01 },
       // Single on Lova driving, from the passenger side of the dash (still the windscreen side): sun on his short side.
