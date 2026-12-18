@@ -49,13 +49,13 @@ export const SCENES = {
       // The desk lamp is the key of the room (warm, 8:1 against the moon); it dies when the pendant takes over.
       { type: 'point', at: [0.31, 1.1, -1.8], color: '#ffb066', power: [[0, 2.4], [PRO - 1.6, 2.4], [PRO - 1.3, 0.8], [PRO - 1.0, 1.9], [PRO - 0.5, 0.25], [PRO, 0]] },
       { type: 'point', at: [0.05, 0.95, -1.55], color: '#8fb0ff', power: 0.18 },           // laptop screen
-      { type: 'glow', on: 'Lova', color: '#ff1e3c', power: 0.05, dist: 0.1 },              // the pendant (keyed glow)
+      { type: 'glow', on: 'Lova', color: '#ff1e3c', power: 0.2, dist: 0.3 },              // the pendant (keyed glow)
     ],
     props: [
       { name: 'stanza', kind: 'film_room', at: [0, 0, 0] },
       // SWAG on the desk; he picks it up (16.2) and holds it to read (cover toward him).
-      { name: 'swag', kind: 'film_swag', at: [[16.2, [0.22, 0.776, -1.5]], [17.6, [0.0, 0.9, -1.3]]],
-        rot: [[16.2, [0, 15, 0]], [17.6, [50, 0, 0]]] },
+      { name: 'swag', kind: 'film_swag', at: [[16.2, [0.22, 0.776, -1.5]], [17.6, [0.0, 0.9, -1.3]], [21.6, [0.0, 0.9, -1.3]], [22.4, [0.02, 0.776, -1.52]]],
+        rot: [[16.2, [0, 15, 0]], [17.6, [50, 0, 0]], [21.6, [50, 0, 0]], [22.4, [0, 4, 0]]] },
     ],
     actors: [
       { name: 'Lova', rig: 'Xbot', outfit: 'lovaReal', clips: [{ name: 'idle' }, { name: 'headShake' }],
@@ -64,11 +64,11 @@ export const SCENES = {
         reachWorld: true,
         reach: {
           // Facing -Z, his right hand is on world +X.
-          Right: [[15.0, [0.2, 0.8, -1.43]], [15.8, [0.24, 0.79, -1.5]], [16.2, [0.24, 0.79, -1.5]], [17.6, [0.12, 0.9, -1.3]]],
-          Left: [[16.8, [-0.2, 0.8, -1.43]], [17.6, [-0.12, 0.9, -1.3]]],
+          Right: [[15.0, [0.2, 0.8, -1.43]], [15.8, [0.24, 0.79, -1.5]], [16.2, [0.24, 0.79, -1.5]], [17.6, [0.12, 0.9, -1.3]], [21.6, [0.12, 0.9, -1.3]], [22.4, [0.16, 0.8, -1.48]]],
+          Left: [[16.8, [-0.2, 0.8, -1.43]], [17.6, [-0.12, 0.9, -1.3]], [21.6, [-0.12, 0.9, -1.3]], [22.4, [-0.16, 0.8, -1.48]]],
         },
         // The pendant: dark, a first flicker while he looks at SWAG, pulses, then blazes as the song starts.
-        glow: [[0, 0], [19.6, 0], [20.2, 1.5], [20.7, 0.2], [21.6, 2.5], [22.1, 0.5], [23.0, 3.5], [23.8, 1.5], [25.0, 6], [PRO, 10], [PRO + 1.2, 16]],
+        glow: [[0, 0], [19.6, 0], [20.2, 1.2], [20.7, 0.15], [21.6, 1.8], [22.1, 0.4], [23.0, 2.5], [23.8, 1.0], [25.0, 3.5], [PRO, 6], [PRO + 1.2, 10]],
         fx: [{ t: PRO + 1.0, dur: 1.0, mode: 'out' }] },
     ],
     shots: [
@@ -84,7 +84,7 @@ export const SCENES = {
       { name: 'Il ciondolo si accende', t0: 18.5, t1: 22.5, focal: 35, fstop: 1.8, p0: [0.16, 1.13, -2.0], p1: [0.14, 1.13, -1.95], target: 'Lova', look: 'chest', lookOffset: [0, 0.12, 0],
         focus: [[18.5, 0.72], [20.0, 'Lova']], pull: 0.8, shake: 0.002 },
       // Close-up of the pendant: its red light grows and becomes the key; the lamp dies.
-      { name: 'Luce rossa', t0: 22.5, t1: PRO, focal: 100, fstop: 2, p0: [-0.42, 1.24, -1.95], p1: [-0.4, 1.23, -1.9], target: 'Lova', look: 'chest', lookOffset: [0, -0.1, 0], focus: 'Lova', shake: 0.002 },
+      { name: 'Luce rossa', t0: 22.5, t1: PRO, focal: 85, fstop: 2, p0: [-0.42, 1.24, -1.95], p1: [-0.4, 1.23, -1.9], target: 'Lova', look: 'chest', lookOffset: [0, -0.07, 0], focus: 'Lova', shake: 0.002 },
       // Song: "I'm doing this 4 LOVERS" — push-in on his face in red light; he breaks apart into fragments.
       { name: '4 the lovers', t0: PRO, t1: PRO + 2.0, focal: 35, fstop: 2, p0: [-0.05, 1.22, -2.02], p1: [-0.04, 1.2, -1.85], target: 'Lova', focus: 'Lova', shake: 0.004 },
     ],
