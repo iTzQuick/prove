@@ -105,6 +105,10 @@ export const camaro = {
       { at: 0, w: 0.5, h: 0.14, y: 0, n: 4 }, { at: 0.45, w: 0.52, h: 0.16, y: 0, n: 4 }, { at: 0.62, w: 0.34, h: 0.14, y: 0, n: 3 }, { at: 0.78, w: 0.28, h: 0.12, y: 0, n: 3 }] } } },
     { color: BLACK, rough: 0.7, pos: [0, 0, -0.42], sculpt: { base: { type: 'loft', axis: 'x', steps: 8, seg: 16, sections: [
       { at: -0.8, w: 0.42, h: 0.3, y: 0.86, n: 4 }, { at: 0.8, w: 0.42, h: 0.3, y: 0.86, n: 4 }] } } },
+    // Rear-view mirror under the top of the windscreen, angled toward the driver.
+    { color: BLACK, rough: 0.5, pos: [0.02, 1.25, 0.06], rot: [-6, -38, 0], sculpt: { base: { type: 'box', size: [0.25, 0.07, 0.03], seg: [2, 1, 1] } } },
+    { color: '#b9c2cc', rough: 0.08, metal: 1, pos: [0.017, 1.25, 0.075], rot: [-6, -38, 0], sculpt: { base: { type: 'box', size: [0.23, 0.055, 0.006], seg: [1, 1, 1] } } },
+    { color: BLACK, rough: 0.5, pos: [0.02, 1.31, 0.03], sculpt: { base: { type: 'box', size: [0.025, 0.08, 0.025], seg: [1, 1, 1] } } },
     { color: BLACK, rough: 0.5, pos: [-0.4, 0.9, -0.1], rot: [-62, 0, 0], sculpt: { base: { type: 'tube', path: circle(0.18, 24), r: 0.022, seg: [8, 48], caps: false } } },
   ],
 };

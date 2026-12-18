@@ -87,11 +87,17 @@ function glitchAt(t) {
 }
 // Film look: soft vignette, fine grain; the seed changes every frame.
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, seed: { value: 0 }, grain: { value: 0.03 }, vig: { value: 0.3 } },
+  uniforms: { tDiffuse: { value: null }, seed: { value: 0 }, grain: { value: 0.03 }, vig: { value: 0.3 }, mir: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float seed, grain, vig; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float seed, grain, vig, mir; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
-    void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 d = vUv - 0.5; d.x *= ${(W / H).toFixed(4)};
+    void main(){ vec2 uv = vUv; if (mir > 0.5) uv.x = 1.0 - uv.x;
+      vec4 c = texture2D(tDiffuse, uv); vec2 d = vUv - 0.5; d.x *= ${(W / H).toFixed(4)};
+      if (mir > 0.5) {               // seen in the rear-view mirror: flipped, inside a rounded black housing, slight tint
+        vec2 q = abs(d) - vec2(0.80, 0.40); float r = 0.09, sd = length(max(q + r, 0.0)) - r;
+        c.rgb *= vec3(0.93, 0.95, 1.0);
+        c.rgb = mix(c.rgb, vec3(0.018), smoothstep(0.0, 0.006, sd));
+      }
       c.rgb *= 1.0 - vig * smoothstep(0.35, 1.05, length(d) * 1.25);
       c.rgb += (h(vUv * 1000.0) - 0.5) * grain; gl_FragColor = c; }`,
 });
@@ -332,6 +338,23 @@ function applyReach(a, reach, frame) {
     reachIK(root, side, target, sh.clone().add(out));
   }
 }
+// look: { at: [[t,[x,y,z]],...], w: [[t,0..1],...] } turns neck and head toward a point (vehicle frame for riders,
+// world otherwise); w blends it in and out over the motion capture.
+function applyLook(a, frame) {
+  const L = a.look; if (!L) return;
+  const w = THREE.MathUtils.clamp(keyed(L.w ?? 1, a._t), 0, 1); if (w < 1e-3) return;
+  const root = a.fig.root; root.updateMatrixWorld(true);
+  const head = root.getObjectByName('mixamorigHead'), neck = root.getObjectByName('mixamorigNeck');
+  if (!a._faceFwd) a._faceFwd = new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()).invert());
+  const target = (L.world ? WORLD : frame).localToWorld(new THREE.Vector3(...keyed(L.at, a._t)));
+  for (const [b, share] of [[neck, 0.4], [head, 1]]) {
+    const F = a._faceFwd.clone().applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));
+    const Dv = target.clone().sub(head.getWorldPosition(new THREE.Vector3())).normalize();
+    const dq = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(F.normalize(), Dv), share * w);
+    const pw = b.parent.getWorldQuaternion(new THREE.Quaternion()), bw = b.getWorldQuaternion(new THREE.Quaternion());
+    b.quaternion.copy(pw.invert().multiply(dq.multiply(bw))); b.updateMatrixWorld(true);
+  }
+}
 function placeActor(a, t) {
   a.fig.root.visible = !a.show || (t >= a.show[0] && t < (a.show[1] ?? 1e9));
   const tw = Math.max(0, t - (a.start || 0));
@@ -364,6 +387,7 @@ function placeActor(a, t) {
     } else root.position.copy(seat);
     root.updateMatrixWorld(true);
     applyReach(a, a.ride.reach, pr.obj);
+    applyLook(a, pr.obj);
     applyFx(a, t);
     return;
   }
@@ -375,6 +399,7 @@ function placeActor(a, t) {
       root.position.add(v3(a.sitAt).sub(hips)); root.updateMatrixWorld(true);
     }
     applyReach(a, a.reach, root);
+    applyLook(a, WORLD);
     applyFx(a, t);
     return;
   }
@@ -587,6 +612,7 @@ function frame(i) {
   }
   renderer.setRenderTarget(null);
   grade.uniforms.seed.value = (i * 7.31) % 100;
+  grade.uniforms.mir.value = shot.mirror ? 1 : 0;
   glitch.uniforms.amt.value = glitchAt(t); glitch.uniforms.seed.value = Math.floor(i / 2) * 1.37 % 50;
   composer.render();
   document.getElementById('info').textContent = `${SC.title} · ${t.toFixed(2)} s · ${shot.name || ''} ${shot.split ? 'split' : shot.focal + ' mm f/' + shot.fstop}`;
@@ -598,7 +624,7 @@ const ready = (async () => {
   return true;
 })();
 window.film = {
-  ready, frame, scene, camera, actors, placeActor, info: () => ({ title: SC.title, fps: FPS, frames: Math.round(SC.duration * FPS), width: W, height: H, audio: SC.audio, speeds: actors.map(a => a.speed) }),
+  ready, frame, scene, camera, actors, props, placeActor, placeProp, info: () => ({ title: SC.title, fps: FPS, frames: Math.round(SC.duration * FPS), width: W, height: H, audio: SC.audio, speeds: actors.map(a => a.speed) }),
 };
 // Preview in a browser: plays in real time.
 if (!navigator.webdriver) ready.then(() => { const t0 = performance.now(); const loop = () => { frame(Math.floor((performance.now() - t0) / 1000 * FPS) % Math.round(SC.duration * FPS)); requestAnimationFrame(loop); }; loop(); });

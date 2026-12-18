@@ -80,7 +80,8 @@ Comandi tipici dell'utente: "aggiorna libreria", "genera keyframe SC01_SH02", "g
   nello split, lenti per intenzione, tagli sulle battute `bar(n)`). Nel set: `rig` per scena/shot (`key` `side:'short'`,
   `rim`, `fill`, `point` pratiche, `glow` dal ciondolo o `piece:'phoneScreen'`), `light` per shot, `focus:[[t,soggetto|m],...]`
   (rack focus), `lag` (camera car / panoramica in ritardo), `fx` (smaterializza/rimaterializza a frammenti), `glow` (ciondolo),
-  `ride.enter` (sale in auto), prop `parts` (portiere), `at`/`rot`/`reach` a chiavi, `sitAt`, `noCity` + `src/film-sets.js`
+  `ride.enter` (sale in auto), `look` attore (`at`/`w` a chiavi: testa verso un punto), shot `mirror:true` (visto nello
+  specchietto retrovisore: immagine ribaltata nella cornice), prop `parts` (portiere), `at`/`rot`/`reach` a chiavi, `sitAt`, `noCity` + `src/film-sets.js`
   (stanza reale del prologo, rivista SWAG), `audio.delay` (la canzone parte dopo il prologo). Auto: `SCULPTS.camaro`
   (`src/sculpt-camaro.js`, chiusa, `doorL`/`doorR`). Mixamo: +X del modello = sua sinistra (mano destra a -X nel suo sistema).
 - UNDRESSED: `undressed-prologo` (PRO=26 s + 2 s di canzone) poi `undressed-auto --frames 48-1022` (dal teletrasporto a 2,0 s).
