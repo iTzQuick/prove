@@ -42,7 +42,13 @@ const srv = http.createServer((req, res) => {
       fs.mkdirSync(path.dirname(out), { recursive: true });
       const ff = ['-y', '-loglevel', 'error', '-framerate', String(info.fps), '-i', path.join(tmp, 'f%05d.png')];
       const audio = info.audio && path.join(ROOT, info.audio.file);
-      if (audio && fs.existsSync(audio)) ff.push('-ss', String(info.audio.start + a / info.fps), '-i', audio, '-shortest', '-c:a', 'aac', '-b:a', '256k');
+      if (audio && fs.existsSync(audio)) {
+        // audio.delay: the song starts that many seconds into the sequence (silence before: the prologue).
+        const t = info.audio.start + a / info.fps - (info.audio.delay || 0);
+        if (t >= 0) ff.push('-ss', String(t), '-i', audio, '-shortest');
+        else ff.push('-i', audio, '-af', `adelay=${Math.round(-t * 1000)}:all=1,apad`, '-shortest');
+        ff.push('-c:a', 'aac', '-b:a', '256k');
+      }
       ff.push('-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out);
       execFileSync('ffmpeg', ff, { stdio: 'inherit' });
       fs.rmSync(tmp, { recursive: true, force: true });

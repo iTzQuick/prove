@@ -1,6 +1,7 @@
 // Sculpt library: realistic models sculpted from recipes (see sculpt.js). Real sizes in metres, +Y up,
 // vehicles face -Z. Look at any of them with: node tools/sculpt-view.cjs <name>
 import { STUDIO_SCULPTS } from './sculpt-studio.js';
+import { camaro } from './sculpt-camaro.js';
 
 const RED = '#c8151d', BLACK = '#15161a', GLASS = '#1a2232', CHROME = '#b9bec7';
 const circle = (r, n = 24, y = 0) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * Math.PI * 2) * r, y, Math.sin(i / n * Math.PI * 2) * r]);
@@ -107,5 +108,5 @@ const palm = {
   ],
 };
 
-export const SCULPTS = { coupe, palm, ...STUDIO_SCULPTS };
+export const SCULPTS = { coupe, camaro, palm, ...STUDIO_SCULPTS };
 export const RECIPES = { palmTrunk, palmFrond };

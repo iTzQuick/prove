@@ -3,7 +3,9 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
-const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.7, metalness: o.metal ?? 0, flatShading: true, emissive: o.glow ? color : '#000', emissiveIntensity: o.glow ? 1.5 : 0 });
+// Q: the figure's finish. Low poly by default; smooth (outfit.smooth) for the realistic prologue: more sides, smooth normals.
+const Q = { sides: 1, detail: 0, flat: true };
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.7, metalness: o.metal ?? 0, flatShading: Q.flat, emissive: o.glow ? color : '#000', emissiveIntensity: o.glow ? 1.5 : 0 });
 
 // Outfit: colours of skin, hair, top, sleeves, pants, shoes, plus accessories.
 export const OUTFITS = {
@@ -21,13 +23,16 @@ export const OUTFITS = {
     chain: true, hairStyle: 'fade', glasses: true, build: 1.06 },
   girl: { skin: '#c48a64', hair: '#8a3b1c', top: '#f4a9cf', sleeves: '#c48a64', pants: '#f4a9cf', shoes: '#c48a64',
     hairStyle: 'curls', crop: true, shorts: true, phone: true, build: 0.9 },
+  // Lova in the real world (prologue): same clothes, smooth finish instead of facets.
+  lovaReal: { skin: '#c99272', hair: '#15100d', top: '#f3f1ec', sleeves: '#f3f1ec', pants: '#2b3f66', shoes: '#f2f0ea',
+    chain: true, pendant: true, hairStyle: 'fade', build: 1.0, smooth: true },
   lu: { skin: '#f0c7a8', hair: '#d8c08a', top: '#b9bcc6', topShine: true, sleeves: '#b9bcc6', pants: '#16151a', shoes: '#16151a', hairStyle: 'bob', build: 0.9 },
 };
 
 // Faceted tapered limb between two world points, built in world space then moved into the bone's frame.
 function limb(a, b, r0, r1, mat, sides = 7, flat = [1, 1]) {
   const len = a.distanceTo(b);
-  const g = new THREE.CylinderGeometry(r1, r0, len, sides, 1);
+  const g = new THREE.CylinderGeometry(r1, r0, len, sides * Q.sides, 1);
   g.scale(flat[0], 1, flat[1]);
   const m = new THREE.Mesh(g, mat);
   m.position.copy(a).add(b).multiplyScalar(0.5);
@@ -35,12 +40,13 @@ function limb(a, b, r0, r1, mat, sides = 7, flat = [1, 1]) {
   return m;
 }
 function blob(p, r, mat, detail = 0, s = [1, 1, 1]) {
-  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, detail), mat);
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, detail + Q.detail), mat);
   m.position.copy(p); m.scale.set(...s); return m;
 }
 
 export function buildFigure(source, outfitName) {
   const o = typeof outfitName === 'string' ? OUTFITS[outfitName] : outfitName;
+  Object.assign(Q, o.smooth ? { sides: 3, detail: 2, flat: false } : { sides: 1, detail: 0, flat: true });
   const root = SkeletonUtils.clone(source);
   root.traverse(c => { if (c.isSkinnedMesh || c.isMesh) c.visible = false; });
   root.updateMatrixWorld(true);
@@ -81,7 +87,7 @@ export function buildFigure(source, outfitName) {
   if (o.pendant) { // the heart pendant: glows red (it carries Lova into the trips)
     const sh = new THREE.Shape(); sh.moveTo(0, -0.02); sh.bezierCurveTo(0.03, 0.005, 0.02, 0.03, 0, 0.015); sh.bezierCurveTo(-0.02, 0.03, -0.03, 0.005, 0, -0.02);
     const h = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: false }), M('#ff1e3c', { glow: true }));
-    h.position.copy(P('Neck')).add(new THREE.Vector3(0, -0.14, 0.1)); h.scale.setScalar(1.3); add('Spine2', h);
+    h.name = 'pendant'; h.position.copy(P('Neck')).add(new THREE.Vector3(0, -0.15, 0.135 * k + 0.03)); h.scale.setScalar(1.3); add('Spine2', h);   // on the chest, outside the shirt
   }
   if (o.headphones) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.014, 4, 10, Math.PI), mats.black); h.position.copy(P('Neck')).add(new THREE.Vector3(0, -0.02, 0.03)); h.rotation.x = Math.PI / 2 + 0.2; add('Spine2', h); }
   // Arms and legs, both sides.
@@ -104,7 +110,10 @@ export function buildFigure(source, outfitName) {
     add(s + 'Foot', limb(heel, toe.clone().add(new THREE.Vector3(0, 0, 0.02)), 0.05, 0.042, mats.shoes, 6, [1, 0.75]));
     add(s + 'Foot', limb(ankle, heel.clone().lerp(toe, 0.35), 0.048, 0.05, mats.shoes, 6));
   }
-  if (o.phone) { const ph = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.155, 0.01), mats.black); const h = P('RightHand'); ph.position.copy(h.clone().lerp(P('RightHandMiddle1'), 0.6)); add('RightHand', ph); }
+  if (o.phone) { // black slab with a lit screen (the screen is a practical light source on the face in the call)
+    const ph = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.155, 0.01), mats.black); const h = P('RightHand'); ph.position.copy(h.clone().lerp(P('RightHandMiddle1'), 0.6)); add('RightHand', ph);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.14), M('#bcd6ff', { glow: true })); sc.name = 'phoneScreen'; sc.position.copy(ph.position).add(new THREE.Vector3(0, 0, 0.0055)); add('RightHand', sc);
+  }
   // Hang every piece on its bone, keeping its world placement in the bind pose.
   for (const [bone, mesh] of parts) {
     const b = B(bone);

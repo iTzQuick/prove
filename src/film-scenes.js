@@ -1,12 +1,17 @@
 // Sequences for the film set (film.html?scene=<id>). Times in seconds from the start of the sequence; audio.start is
 // where the sequence begins in the song. Actor frame for camera offsets: +Z = where the actor walks, +X = his left.
 const BPM = 136, BEAT = 60 / BPM, BAR = BEAT * 4;
+// UNDRESSED bar lines (music/undressed.json downbeats): bar(n) = 0.302 + n bars; bar(1) ≈ 2.07 is the teleport.
+const bar = (n) => +(0.302 + n * BAR).toFixed(3);
+const PRO = 26;                                       // prologue length before the song starts (s)
 
 // Bone poses on top of the motion capture (degrees, local XYZ of the Mixamo bones). Tuned on the coupe's seats.
 export const POSES = {
   sit: { Spine: [-6, 0, 0], LeftUpLeg: [-85, 0, 0], RightUpLeg: [-85, 0, 0], LeftLeg: [50, 0, 0], RightLeg: [50, 0, 0], LeftFoot: [-15, 0, 0], RightFoot: [-15, 0, 0] },
 };
 POSES.drive = POSES.sit;
+// Slumped over the desk, head down (the crisis): on top of sit.
+POSES.slump = { Spine: [5, 0, 0], Spine1: [5, 0, 0], Spine2: [4, 0, 0], Neck: [6, 0, 0], Head: [12, 0, 0] };
 // Hands on the coupe's steering wheel (centre -0.4, 0.9, -0.1 in the car frame, rim radius 0.18, tilted back).
 export const WHEEL = { Left: [-0.57, 0.93, -0.08], Right: [-0.23, 0.93, -0.08] };
 
@@ -25,32 +30,96 @@ export const SCENES = {
       { name: 'davanti', t0: 0.5, t1: 1, focal: 28, fstop: 8, in: 'car', from: [0, 1.25, -3.6], aim: [0, 0.9, 0.4], shake: 0 },
     ],
   },
-  // UNDRESSED, episode 1 of "4 the lovers" — blocking of the opening, from the start of the song to the arrival under
-  // the studio (music/undressed-storia.md). Times = song time. Lova and Kringe wear stand-in outfits until the references.
+  // UNDRESSED, episode 1 of "4 the lovers" (music/undressed-storia.md). Shot grammar from docs/cinematografia.md:
+  // motivated light (one practical per space, key from the short side), lens by intent, cuts on bars/beats,
+  // 180° line kept (in the car the line runs Lova–Kringe: cameras stay on the windscreen side), eyelines that meet
+  // in the split screen and break when she is let down.
+  //
+  // Prologue — the real world: night, Lova alone at his desk, no music (ambience only). PRO seconds of prologue,
+  // then the song starts (audio.delay) on the heart pendant lighting up; at song 2.0 s he dematerializes.
+  'undressed-prologo': {
+    title: 'UNDRESSED — prologo (mondo reale)',
+    duration: PRO + 2.0, fps: 24,
+    audio: { file: 'music/undressed.wav', start: 0, delay: PRO },
+    exposure: 1.25, noCity: true,
+    // Moonlight through the west window (cold, it only enters through the opening), almost no ambient.
+    light: { dir: [-1, 0.42, 0.12], color: '#7d9be0', intensity: 0.9, fill: 0.06, sky: '#2a3a66', ground: '#1a1410', soft: 0.04 },
+    glitches: [{ t: PRO + 2.0, dur: 0.9, amp: 1 }],
+    rig: [
+      // The desk lamp is the key of the room (warm, 8:1 against the moon); it dies when the pendant takes over.
+      { type: 'point', at: [0.31, 1.1, -1.8], color: '#ffb066', power: [[0, 2.4], [PRO - 1.6, 2.4], [PRO - 1.3, 0.8], [PRO - 1.0, 1.9], [PRO - 0.5, 0.25], [PRO, 0]] },
+      { type: 'point', at: [0.05, 0.95, -1.55], color: '#8fb0ff', power: 0.18 },           // laptop screen
+      { type: 'glow', on: 'Lova', color: '#ff1e3c', power: 0.05, dist: 0.1 },              // the pendant (keyed glow)
+    ],
+    props: [
+      { name: 'stanza', kind: 'film_room', at: [0, 0, 0] },
+      // SWAG on the desk; he picks it up (16.2) and holds it to read (cover toward him).
+      { name: 'swag', kind: 'film_swag', at: [[16.2, [0.22, 0.776, -1.5]], [17.6, [0.0, 0.9, -1.3]]],
+        rot: [[16.2, [0, 15, 0]], [17.6, [50, 0, 0]]] },
+    ],
+    actors: [
+      { name: 'Lova', rig: 'Xbot', outfit: 'lovaReal', clips: [{ name: 'idle' }, { name: 'headShake' }],
+        timeline: [{ t: 0, clip: 0 }, { t: 10.6, clip: 1, fade: 0.4 }, { t: 13.4, clip: 0, fade: 0.6 }],
+        at: [0, 0, -0.92], yaw: 180, sitAt: [0, 0.56, -0.95], pose: { ...POSES.sit, ...POSES.slump },
+        reachWorld: true,
+        reach: {
+          // Facing -Z, his right hand is on world +X.
+          Right: [[15.0, [0.2, 0.8, -1.43]], [15.8, [0.24, 0.79, -1.5]], [16.2, [0.24, 0.79, -1.5]], [17.6, [0.12, 0.9, -1.3]]],
+          Left: [[16.8, [-0.2, 0.8, -1.43]], [17.6, [-0.12, 0.9, -1.3]]],
+        },
+        // The pendant: dark, a first flicker while he looks at SWAG, pulses, then blazes as the song starts.
+        glow: [[0, 0], [19.6, 0], [20.2, 1.5], [20.7, 0.2], [21.6, 2.5], [22.1, 0.5], [23.0, 3.5], [23.8, 1.5], [25.0, 6], [PRO, 10], [PRO + 1.2, 16]],
+        fx: [{ t: PRO + 1.0, dur: 1.0, mode: 'out' }] },
+    ],
+    shots: [
+      // Establishing: wide from the door, slow push-in. The lamp's pool in a dark room, the cold window behind.
+      { name: 'La stanza', t0: 0, t1: 6, focal: 24, fstop: 2.8, p0: [1.35, 1.62, 1.85], p1: [1.05, 1.55, 1.15], target: 'Lova', focus: 'Lova', shake: 0.003 },
+      // Insert over the shoulder: the music project open, nothing written.
+      { name: 'Schermo', t0: 6, t1: 10, focal: 50, fstop: 2, p0: [0.28, 1.28, -1.02], p1: [0.22, 1.24, -1.18], target: [0.05, 0.9, -1.74], focus: 0.75, shake: 0.003 },
+      // Profile from the window side: the lamp lights the far side of his face (short side), the moon rims him.
+      { name: 'Profilo', t0: 10, t1: 14.5, focal: 50, fstop: 1.8, p0: [-1.62, 1.2, -1.22], p1: [-1.55, 1.19, -1.18], target: 'Lova', lookOffset: [0, 0.06, 0], focus: 'Lova', shake: 0.002 },
+      // Over the shoulder: his hand goes to SWAG; a slow push.
+      { name: 'Prende SWAG', t0: 14.5, t1: 18.5, focal: 35, fstop: 2.2, p0: [0.5, 1.5, -0.35], p1: [0.38, 1.42, -0.52], target: [0.1, 0.85, -1.4], focus: 1.0, shake: 0.003 },
+      // From the desk, the magazine soft in the foreground: focus racks from SWAG to him as the pendant flickers.
+      { name: 'Il ciondolo si accende', t0: 18.5, t1: 22.5, focal: 35, fstop: 1.8, p0: [0.16, 1.13, -2.0], p1: [0.14, 1.13, -1.95], target: 'Lova', look: 'chest', lookOffset: [0, 0.12, 0],
+        focus: [[18.5, 0.72], [20.0, 'Lova']], pull: 0.8, shake: 0.002 },
+      // Close-up of the pendant: its red light grows and becomes the key; the lamp dies.
+      { name: 'Luce rossa', t0: 22.5, t1: PRO, focal: 100, fstop: 2, p0: [-0.42, 1.24, -1.95], p1: [-0.4, 1.23, -1.9], target: 'Lova', look: 'chest', lookOffset: [0, -0.1, 0], focus: 'Lova', shake: 0.002 },
+      // Song: "I'm doing this 4 LOVERS" — push-in on his face in red light; he breaks apart into fragments.
+      { name: '4 the lovers', t0: PRO, t1: PRO + 2.0, focal: 35, fstop: 2, p0: [-0.05, 1.22, -2.02], p1: [-0.04, 1.2, -1.85], target: 'Lova', focus: 'Lova', shake: 0.004 },
+    ],
+  },
+  // From the teleport to the arrival under the studio. Times = song time; render from song 2.0 s (frame 48): the
+  // prologue covers 0–2.0.
   'undressed-auto': {
-    title: 'UNDRESSED — macchina e chiamata (0:00-0:42)',
+    title: 'UNDRESSED — macchina e chiamata (0:02-0:42)',
     duration: 42.6, fps: 24,
     audio: { file: 'music/undressed.wav', start: 0 },
     exposure: 1.05,
+    // Low sun ahead down the boulevard (the car faces it while parked): warm, with a violet sky fill.
     light: { dir: [0.06, 0.12, -1], color: '#ffae6e', intensity: 3.2, fill: 1.2, sky: '#ffd9c2', ground: '#6a5060' },
     skipPieces: ['lova_studio', 'lova_rooftop', 'lova_villa'],
-    glitches: [{ t: 2.0, dur: 0.9, amp: 1 }],                       // teleport from the real world at 2.0 s
+    glitches: [{ t: 2.0, dur: 0.9, amp: 1 }],
     props: [{
       name: 'car', kind: 'lova_car', glass: 0.18,
-      // Parked on the east kerb of the boulevard, nose to the sun; peels out on "Bounce!" (15.7 s), right turn into
+      // Closed Camaro SS parked on the east kerb, nose to the sun; peels out on "Bounce!" (15.7 s), right turn into
       // Neon Street under the monorail, stops across from the studio as the call ends.
       drive: { path: [[6.3, 150], [5.6, 130], [4.0, 90], [3.8, 30], [4.0, 0], [5.5, -10], [10, -16.5], [18, -20], [30, -23.2], [54, -23.8]],
         t0: 15.6, t1: 41.6, accel: 4.5, decel: 2.6 },
+      // Kringe opens the passenger door, gets in, closes it.
+      parts: { doorR: [[0, 0], [8.45, 0], [8.95, 62], [10.2, 62], [10.7, 0]] },
     }],
     actors: [
+      // Rematerializes in the driver seat (fragments assembling), pendant still blazing, then looks around lost.
       { name: 'Lova', rig: 'Xbot', outfit: 'lova', clips: [{ name: 'idle' }, { name: 'headShake' }], show: [2.0],
-        timeline: [{ t: 0, clip: 1 }, { t: 8.6, clip: 0, fade: 0.6 }],
+        timeline: [{ t: 0, clip: 0 }, { t: 3.4, clip: 1, fade: 0.4 }, { t: 8.6, clip: 0, fade: 0.6 }],
+        fx: [{ t: 2.0, dur: 1.1, mode: 'in' }], glow: [[2.0, 14], [3.2, 6], [5.0, 1.5], [9, 1.5]],
         ride: { prop: 'car', seat: [-0.4, 0.55, 0.47], pose: POSES.drive, reach: WHEEL } },
-      // Walks up the east sidewalk to the passenger door (arrives at "Kringo Wassup?", 9.0 s), then sits.
+      // Walks up the east sidewalk to the passenger door, opens it ("Kringo Wassup?", 9.0 s), gets in.
       { name: 'Kringe', rig: 'Xbot', outfit: 'kringe', clips: [{ name: 'walk' }, { name: 'idle' }, { name: 'agree' }], show: [3.6],
-        timeScale: 0.97 / (BEAT * 2), start: 3.6, path: [[9.4, 0.15, 160.5], [9.4, 0.15, 152.2], [7.9, 0.15, 150.6]],
-        timeline: [{ t: 0, clip: 0 }, { t: 9.0, clip: 2, fade: 0.2 }, { t: 12.5, clip: 1, fade: 0.8 }],
-        ride: { t0: 9.0, prop: 'car', seat: [0.4, 0.55, 0.5], pose: POSES.sit } },
+        timeScale: 0.97 / (BEAT * 2), start: 3.6, path: [[9.4, 0.15, 160.5], [9.4, 0.15, 152.2], [7.8, 0.15, 150.4]],
+        timeline: [{ t: 0, clip: 0 }, { t: 8.6, clip: 1, fade: 0.3 }, { t: 10.4, clip: 2, fade: 0.3 }, { t: 12.8, clip: 1, fade: 0.8 }],
+        ride: { t0: 9.0, enter: 1.2, prop: 'car', seat: [0.4, 0.55, 0.5], pose: POSES.sit } },
       // The girl on the phone, in her pink bedroom (sixth floor of the white residence): sweet, then let down.
       { name: 'Ragazza', rig: 'Xbot', outfit: 'girl', clips: [{ name: 'idle' }, { name: 'sad_pose' }], show: [23.5, 41.2],
         timeline: [{ t: 0, clip: 0 }, { t: 36.7, clip: 1, fade: 1.2 }],
@@ -58,22 +127,48 @@ export const SCENES = {
     ],
     shots: [
       { name: 'Macchina vuota', t0: 0, t1: 2.0, focal: 35, fstop: 2.8, p0: [10.6, 1.5, 141.4], p1: [10.4, 1.5, 141.9], target: 'car', focus: 'car', shake: 0.004 },
-      { name: 'Lova spaesato', t0: 2.0, t1: 5.3, focal: 24, fstop: 2, in: 'car', from: [0.42, 1.06, -0.15], to: [0.38, 1.05, -0.05], look: 'Lova', focus: 'Lova', shake: 0.004 },
-      { name: 'Arriva Kringe', t0: 5.3, t1: 9.0, focal: 40, fstop: 2, p0: [10.6, 1.35, 145.2], p1: [10.5, 1.35, 145.8], target: 'Kringe', focus: 'Kringe', shake: 0.006 },
-      { name: 'Kringo Wassup', t0: 9.0, t1: 15.6, focal: 24, fstop: 2.8, in: 'car', from: [0, 1.12, -1.3], to: [0, 1.1, -1.15], aim: [0, 1.0, 0.5], focus: 'Lova', shake: 0.004 },
-      { name: 'Sgommata', t0: 15.6, t1: 19.5, focal: 24, fstop: 2.8, p0: [8.6, 0.35, 154.6], target: 'car', focus: 'car', shake: 0.012 },
-      { name: 'Carrello laterale', t0: 19.5, t1: 21.8, focal: 35, fstop: 2.8, in: 'car', from: [2.6, 0.9, 0.7], to: [2.4, 0.8, -0.5], aim: [0, 0.85, 0], focus: 'car', shake: 0.02 },
-      { name: 'Drone sul boulevard', t0: 21.8, t1: 24.1, focal: 24, fstop: 4, in: 'car', from: [6, 14, 16], to: [3, 9, 5], aim: [0, 0, -12], focus: 'car', shake: 0.03 },
-      { name: 'Chiamata 1', t0: 24.1, t1: 29.3, split: [
-        { focal: 35, fstop: 2, in: 'car', from: [-0.4, 1.12, -1.2], to: [-0.4, 1.1, -1.05], look: 'Lova', focus: 'Lova', shake: 0.006 },
-        { focal: 40, fstop: 2, p0: [-39.5, 17.55, 18.6], p1: [-39.7, 17.5, 18.2], target: 'Ragazza', focus: 'Ragazza', shake: 0.004 }] },
-      { name: 'Chiamata 2', t0: 29.3, t1: 34.6, split: [
-        { focal: 85, fstop: 2.2, in: 'car', from: [-1.9, 1.12, -0.9], to: [-1.8, 1.1, -0.75], look: 'Lova', focus: 'Lova', shake: 0.008 },
-        { focal: 85, fstop: 2, p0: [-39.9, 17.62, 17.4], p1: [-40.0, 17.6, 17.2], target: 'Ragazza', focus: 'Ragazza', shake: 0.004 }] },
-      { name: 'Chiamata 3', t0: 34.6, t1: 41.0, split: [
-        { focal: 28, fstop: 2, in: 'car', from: [0.32, 1.1, 0.05], to: [0.28, 1.08, -0.05], look: 'Lova', focus: 'Lova', shake: 0.005 },
-        { focal: 28, fstop: 2, p0: [-42.4, 17.3, 18.1], p1: [-42.2, 17.35, 17.8], target: 'Ragazza', focus: 'Ragazza', shake: 0.004 }] },
-      { name: 'Arrivo sotto lo studio', t0: 41.0, t1: 42.6, focal: 28, fstop: 4, p0: [63, 3.6, -29.5], p1: [62.5, 3.2, -29.2], target: 'car', focus: 'car', shake: 0.01 },
+      // From the passenger seat: the fragments fly in and assemble into Lova at the wheel. Key from the windscreen
+      // (the sun) on his short side, violet rim from the rear window.
+      { name: 'Rimaterializzazione', t0: 2.0, t1: bar(3), focal: 28, fstop: 2.2, in: 'car', from: [0.35, 1.08, -0.15], to: [0.33, 1.07, -0.2], look: 'Lova', focus: 'Lova', shake: 0.003,
+        rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.4 }, { type: 'rim', on: 'Lova', color: '#9a7cff', power: 1.0 }, { type: 'glow', on: 'Lova', color: '#ff1e3c', power: 0.05 }] },
+      // Outside, ahead of the car on the sidewalk: Kringe walks up toward the lens, the car parked on the left.
+      { name: 'Arriva Kringe', t0: bar(3), t1: bar(5), focal: 50, fstop: 2, p0: [10.7, 1.3, 143.4], p1: [10.6, 1.3, 143.8], target: 'Kringe', look: 'chest', focus: 'Kringe', shake: 0.004,
+        rig: [{ type: 'rim', on: 'Kringe', color: '#ffb27a', power: 1.5 }] },
+      // "Kringo Wassup?": from the driver's side of the dash toward the open passenger door; he ducks in and sits.
+      { name: 'Kringo Wassup', t0: bar(5), t1: bar(6), focal: 24, fstop: 2.2, in: 'car', from: [-0.3, 1.08, -0.62], look: 'Kringe', focus: 'Kringe', shake: 0.003,
+        rig: [{ type: 'key', on: 'Kringe', side: 'short', color: '#ffb27a', power: 1.2 }] },
+      // Two-shot through the windscreen (hood mount, the windscreen side of the line): the friends greet.
+      { name: 'Due amici', t0: bar(6), t1: bar(8), focal: 35, fstop: 2.8, in: 'car', from: [0, 1.12, -1.35], aim: [0, 1.0, 0.5], focus: 'Lova', shake: 0.002,
+        rig: [{ type: 'fill', on: 'Lova', color: '#c9a0ff', power: 0.6 }] },
+      // Low on the road by the rear wheel: on "Bounce!" the car tears out of frame.
+      { name: 'Sgommata', t0: bar(8), t1: bar(9), focal: 35, fstop: 2.8, p0: [4.1, 0.28, 153.8], target: [5.35, 0.4, 151.4], focusDist: 2.8, shake: 0.004 },
+      // Camera car ahead, 3/4 front: on the acceleration the Camaro closes in, then the follower settles.
+      { name: 'Camera car', t0: bar(9), t1: bar(11), focal: 35, fstop: 2.8, in: 'car', lag: 0.55, from: [-2.3, 1.05, -6.0], to: [-1.9, 1.0, -5.0], aim: [0, 0.9, 0], focus: 'car', shake: 0.01 },
+      // Single on Lova driving, from the passenger side of the dash (still the windscreen side): sun on his short side.
+      { name: 'Lova guida', t0: bar(11), t1: bar(12), focal: 50, fstop: 2, in: 'car', from: [0.18, 1.06, -0.62], look: 'Lova', focus: 'Lova', shake: 0.006,
+        rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.2 }, { type: 'rim', on: 'Lova', color: '#9a7cff', power: 0.8 }] },
+      // High and wide: the red car small on the palm boulevard, the follower drone catching up.
+      { name: 'Drone', t0: bar(12), t1: 24.1, focal: 24, fstop: 4, in: 'car', lag: 0.8, from: [-6, 16, 20], to: [-3, 10, 9], aim: [0, 0, -14], focus: 'car', shake: 0.02 },
+      // The call. Sweet: medium close-ups at eye level, eyelines meet across the split (he looks right, she left);
+      // her face lit by the phone screen.
+      { name: 'Chiamata — dolce', t0: 24.1, t1: bar(16), split: [
+        { focal: 50, fstop: 2, in: 'car', from: [0.28, 1.1, -0.7], to: [0.24, 1.09, -0.6], look: 'Lova', focus: 'Lova', shake: 0.005,
+          rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.2 }] },
+        { focal: 50, fstop: 2, p0: [-39.85, 17.92, 16.45], p1: [-39.95, 17.9, 16.35], target: 'Ragazza', focus: 'Ragazza', shake: 0.003,
+          rig: [{ type: 'key', on: 'Ragazza', side: 'short', color: '#ffc39a', power: 0.9 }, { type: 'glow', on: 'Ragazza', piece: 'phoneScreen', color: '#bcd6ff', power: 0.35 }] }] },
+      // Closer: close-ups, tighter lenses, the world falls away.
+      { name: 'Chiamata — vicini', t0: bar(16), t1: bar(19), split: [
+        { focal: 85, fstop: 2, in: 'car', from: [0.12, 1.08, -0.85], to: [0.1, 1.08, -0.78], look: 'Lova', focus: 'Lova', shake: 0.006,
+          rig: [{ type: 'key', on: 'Lova', side: 'short', color: '#ffb27a', power: 1.2 }] },
+        { focal: 85, fstop: 1.8, p0: [-39.6, 17.95, 16.75], p1: [-39.65, 17.93, 16.65], target: 'Ragazza', focus: 'Ragazza', shake: 0.003,
+          rig: [{ type: 'glow', on: 'Ragazza', piece: 'phoneScreen', color: '#bcd6ff', power: 0.45 }] }] },
+      // Let down: he looks ahead at the road (eyelines break); she is seen from above and wider, alone in the room.
+      { name: 'Chiamata — delusa', t0: bar(19), t1: 41.0, split: [
+        { focal: 35, fstop: 2.8, in: 'car', from: [-0.4, 1.12, -1.25], to: [-0.4, 1.1, -1.12], look: 'Lova', focus: 'Lova', shake: 0.004 },
+        { focal: 24, fstop: 2.8, p0: [-38.8, 18.65, 19.3], p1: [-38.75, 18.8, 19.38], target: 'Ragazza', focus: 'Ragazza', shake: 0.002,
+          rig: [{ type: 'glow', on: 'Ragazza', piece: 'phoneScreen', color: '#bcd6ff', power: 0.3 }] }] },
+      // Arrival: low angle, moderate wide, the car pulls up in front of the studio.
+      { name: 'Arrivo sotto lo studio', t0: 41.0, t1: 42.6, focal: 35, fstop: 4, p0: [60.6, 0.45, -28.6], p1: [60.4, 0.5, -28.4], target: 'car', lag: 0.25, focus: 'car', shake: 0.005 },
     ],
   },
   // Test: Andres walks down the palm boulevard at sunset, steps on the beat. Two shots cut on the downbeat.

@@ -1032,8 +1032,8 @@ function villa() {
 }
 
 // ------------------------------------------------------------------ props
-// Red muscle coupe (about 4.8 x 1.9 x 1.35 m), front toward -Z: sculpted model from sculpt-library.js.
-const car = () => [sculptModel(SCULPTS.coupe)];
+// Red muscle coupe in the style of a Camaro SS (4.78 x 1.9 x 1.35 m), front toward -Z: src/sculpt-camaro.js.
+const car = () => [sculptModel(SCULPTS.camaro)];
 
 const BUILDERS = {
   lova_sky: sky, lova_sky_night: skyNight, lova_ground: ground, lova_boulevard: boulevard, lova_palms: palms, lova_lights: lights,

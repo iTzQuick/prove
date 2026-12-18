@@ -76,6 +76,14 @@ Comandi tipici dell'utente: "aggiorna libreria", "genera keyframe SC01_SH02", "g
   `POSES.sit`), `reach` (mani su un punto, IK a due ossa: volante `WHEEL`, telefono all'orecchio), `show` [t0,t1], `at`/`yaw`
   fissi; shot `in:'car'` (camera nel sistema del veicolo), `target` = attore o veicolo, `split:[A,B]` (split screen),
   `glitches` [{t,dur}] (glitch digitale in post). Outfit `lova`/`kringe` provvisori, `girl` dalla reference dell'utente.
+- Regole di ripresa e luce in `docs/cinematografia.md` (lato corto, rapporti chiave:riempimento, linea dei 180°, sguardi
+  nello split, lenti per intenzione, tagli sulle battute `bar(n)`). Nel set: `rig` per scena/shot (`key` `side:'short'`,
+  `rim`, `fill`, `point` pratiche, `glow` dal ciondolo o `piece:'phoneScreen'`), `light` per shot, `focus:[[t,soggetto|m],...]`
+  (rack focus), `lag` (camera car / panoramica in ritardo), `fx` (smaterializza/rimaterializza a frammenti), `glow` (ciondolo),
+  `ride.enter` (sale in auto), prop `parts` (portiere), `at`/`rot`/`reach` a chiavi, `sitAt`, `noCity` + `src/film-sets.js`
+  (stanza reale del prologo, rivista SWAG), `audio.delay` (la canzone parte dopo il prologo). Auto: `SCULPTS.camaro`
+  (`src/sculpt-camaro.js`, chiusa, `doorL`/`doorR`). Mixamo: +X del modello = sua sinistra (mano destra a -X nel suo sistema).
+- UNDRESSED: `undressed-prologo` (PRO=26 s + 2 s di canzone) poi `undressed-auto --frames 48-1022` (dal teletrasporto a 2,0 s).
 - Motion capture: `sh tools/fetch-mocap.sh` → `assets/mocap/` (git-ignored, licenza Mixamo).
 - `node tools/film-render.cjs <scena> [--stills 0,60] [--samples 24]` → `film/<scena>.mp4` con l'audio (`film/` git-ignored).
   Swiftshader: ~15 s a fotogramma in 1080p con 24 campioni; per controlli veloci `--samples 1 --stills ...`.
